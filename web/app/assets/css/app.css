@@ -39,3 +39,37 @@ html:has(dialog[open]) { overflow: hidden; }
 
 .sidebar-foot .btn { justify-content: flex-start; }
 @media (min-width: 761px) and (max-width: 1100px) { .sidebar-foot .btn { justify-content: center; padding: 0; } }
+
+/* Delivery 1: what Vue markup needs beyond the prototype classes. */
+.page-head p { margin: 6px 0 0; }
+.seg button[aria-checked="true"] { color: var(--text-1); background: var(--surface-3); }
+.seg.start { justify-self: start; align-self: flex-start; }
+.pref-block { margin: var(--s-2) 0 var(--s-5); }
+.field-label { font-size: var(--fs-13); font-weight: 500; color: var(--text-2); }
+.field .hint-warning { color: var(--warning); font-weight: 600; }
+.offline-note { margin-bottom: var(--s-3); }
+.total-card { margin-bottom: var(--s-3); }
+.total-value { margin-top: 6px; font: 600 var(--fs-32)/1.2 var(--font-display); letter-spacing: -.035em; }
+ul.entity-list, ul.group { list-style: none; margin: 0; }
+ul.group { padding: 0; }
+.card.entity-list, .card.statement-card { padding: var(--s-2); }
+.day-head { margin: 0; }
+.entity .grow > .entry-title, .entry-title { font-weight: 500; }
+.entry-meta { display: block; }
+.entity .name, .entry-meta { overflow-wrap: anywhere; }
+.chevron { width: 16px; height: 16px; flex: none; color: var(--text-3); }
+.statement-body { margin-top: var(--s-3); }
+.modal-alert { width: min(440px, calc(100vw - 32px)); }
+.modal-alert p { margin: 0 0 var(--s-2); overflow-wrap: anywhere; }
+.bottomnav .fab:disabled { opacity: .4; }
+.login-hero .brand { padding: 0; }
+.login-hero p { margin: 0; }
+.login-sub { margin: 0 0 var(--s-6); }
+.login-alert:not(:empty) { margin-bottom: var(--s-4); }
+.input .eye svg { width: 17px; height: 17px; }
+button.user { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; color: var(--text-1); }
+button.user > div { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 1100px) { button.user { justify-content: center; padding: 8px 0; } button.user > svg { display: none; } }
+@media (max-width: 900px) { .login { min-height: 100dvh; } }
+@media (max-width: 760px) { .modal-alert { width: 100vw; } }
+.field label .subtle { margin-left: 4px; }

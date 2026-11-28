@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { Sparkles } from '@lucide/vue'
+import { LogOut, Settings } from '@lucide/vue'
 
-defineEmits<{ preferences: [] }>()
+defineEmits<{ preferences: []; logout: [] }>()
 
 const { t } = useI18n()
+const route = useRoute()
 const soon = useSoon()
+const { user } = useSessionState()
 
 const soonLabel = (key: NavItem['key']) => t('nav.soonLabel', { name: t(`nav.${key}`) })
+const initials = computed(() =>
+  (user.value?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join(''),
+)
 </script>
 
 <template>
@@ -15,7 +20,7 @@ const soonLabel = (key: NavItem['key']) => t('nav.soonLabel', { name: t(`nav.${k
     <nav class="nav" :aria-label="t('nav.main')">
       <!-- aria-label and title keep the name when the sidebar shows icons only. -->
       <template v-for="item in MODULES" :key="item.key">
-        <NuxtLink v-if="item.to" :to="item.to" :style="{ '--mod': item.color }" :aria-label="t(`nav.${item.key}`)" :title="t(`nav.${item.key}`)">
+        <NuxtLink v-if="item.to" :to="item.to" :style="{ '--mod': item.color }" :aria-current="isActive(item, route.path) ? 'page' : undefined" :aria-label="t(`nav.${item.key}`)" :title="t(`nav.${item.key}`)">
           <component :is="item.icon" aria-hidden="true" />
           <span class="lbl">{{ t(`nav.${item.key}`) }}</span>
           <span v-if="item.key !== 'today'" class="dot" aria-hidden="true" />
@@ -34,9 +39,14 @@ const soonLabel = (key: NavItem['key']) => t('nav.soonLabel', { name: t(`nav.${k
       </button>
     </nav>
     <div class="sidebar-foot">
-      <UiButton variant="ghost" :label="t('preferences.effects')" :title="t('preferences.effects')" @press="$emit('preferences')">
-        <Sparkles aria-hidden="true" /><span class="lbl">{{ t('preferences.effects') }}</span>
+      <UiButton variant="ghost" :label="t('preferences.title')" :title="t('preferences.title')" @press="$emit('preferences')">
+        <Settings aria-hidden="true" /><span class="lbl">{{ t('preferences.title') }}</span>
       </UiButton>
+      <button v-if="user" type="button" class="user" :aria-label="t('auth.logoutAs', { name: user.name })" :title="t('auth.logout')" @click="$emit('logout')">
+        <span class="avatar" aria-hidden="true">{{ initials }}</span>
+        <div><b>{{ user.name }}</b><small>{{ t('auth.logout') }}</small></div>
+        <LogOut class="lbl" :size="16" aria-hidden="true" />
+      </button>
     </div>
   </aside>
 </template>

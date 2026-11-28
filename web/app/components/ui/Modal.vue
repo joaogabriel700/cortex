@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue'
 
-defineProps<{ title: string }>()
+const props = defineProps<{
+  title: string
+  /** Confirmation: no close button, Cancel holds the initial focus. */
+  alert?: boolean
+  /** While saving, the dialog cannot be dismissed. */
+  locked?: boolean
+}>()
 
 const open = defineModel<boolean>('open', { required: true })
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
@@ -14,6 +20,9 @@ function sync(value: boolean) {
   if (!element) return
   if (value && !element.open) {
     element.showModal()
+    if (!element.querySelector('[autofocus]')) {
+      element.querySelector<HTMLElement>('input:not([type="radio"]), select')?.focus()
+    }
     // Next frame, so the entrance transition runs.
     requestAnimationFrame(() => (visible.value = element.open))
   } else if (!value && element.open) {
@@ -24,6 +33,14 @@ function sync(value: boolean) {
 function onClose() {
   visible.value = false
   open.value = false
+}
+
+function dismiss() {
+  if (!props.locked) dialog.value?.close()
+}
+
+function onCancel(event: Event) {
+  if (props.locked) event.preventDefault()
 }
 
 // Only a press that starts and ends outside the panel closes it.
@@ -41,27 +58,31 @@ function onPointerDown(event: PointerEvent) {
 }
 
 function onClick(event: MouseEvent) {
-  if (pressedOutside && isOutside(event)) dialog.value?.close()
+  if (pressedOutside && isOutside(event)) dismiss()
 }
 
 watch(open, sync, { flush: 'post' })
 onMounted(() => sync(open.value))
+// Closing while still in the page lets the browser return the focus.
+onBeforeUnmount(() => dialog.value?.close())
 </script>
 
 <template>
   <dialog
     ref="dialog"
     class="modal"
-    :class="visible && 'open'"
+    :class="[visible && 'open', alert && 'modal-alert']"
+    :role="alert ? 'alertdialog' : undefined"
     :aria-labelledby="id"
     @close="onClose"
+    @cancel="onCancel"
     @pointerdown="onPointerDown"
     @click="onClick"
   >
     <div class="modal-head">
       <h2 :id="id" class="t-h2">{{ title }}</h2>
       <div class="spacer" />
-      <UiButton variant="ghost" size="sm" icon-only :label="t('common.close')" @press="dialog?.close()">
+      <UiButton v-if="!alert" variant="ghost" size="sm" icon-only :label="t('common.close')" @press="dismiss">
         <X aria-hidden="true" />
       </UiButton>
     </div>

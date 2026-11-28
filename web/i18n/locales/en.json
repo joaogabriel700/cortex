@@ -4,7 +4,25 @@
   },
   "common": {
     "close": "Close",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "delete": "Delete",
+    "archive": "Archive",
+    "undo": "Undo",
+    "reload": "Reload",
+    "retry": "Try again",
+    "loading": "Loading",
+    "optional": "(optional)",
+    "showArchived": "Show archived",
+    "archivedBadge": "archived",
+    "editName": "Edit {name}",
+    "archiveName": "Archive {name}",
+    "unarchiveName": "Unarchive {name}",
+    "archived": "{name} archived.",
+    "unarchived": "{name} is back in the list.",
+    "archiveText": "leaves the lists and new records. History is kept."
   },
   "nav": {
     "main": "Main navigation",
@@ -20,7 +38,8 @@
     "new": "New",
     "soon": "soon",
     "soonLabel": "{name} (coming soon)",
-    "soonMessage": "{name}: coming soon."
+    "soonMessage": "{name}: coming soon.",
+    "module": "Module"
   },
   "preferences": {
     "effects": "Visual effects",
@@ -28,7 +47,7 @@
     "motion": {
       "auto": {
         "name": "Follow the system",
-        "hint": "Uses “Full”, or “Reduced” when the device asks for less motion."
+        "hint": "“Full”, or “Reduced” if the device asks for it."
       },
       "full": {
         "name": "Full",
@@ -42,6 +61,267 @@
         "name": "Minimal",
         "hint": "No animation. Everything appears at once."
       }
+    },
+    "title": "Preferences"
+  },
+  "states": {
+    "errorTitle": "Could not load",
+    "errorText": "Check your connection and try again. Nothing was lost.",
+    "offline": "You are offline. You can read what is already on screen; creating, editing, archiving and deleting come back with the connection."
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Use your account email and password.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "showPassword": "Show password",
+    "emailError": "Enter a valid email.",
+    "passwordError": "Enter your password.",
+    "wait": "Wait {time}",
+    "logout": "Sign out",
+    "logoutAs": "Sign out of {name}",
+    "heroTitle": "Your {highlight}.",
+    "heroHighlight": "second brain",
+    "heroText": "Finance, tasks, studies, goals and career in one place.",
+    "notice": {
+      "invalid": {
+        "title": "Wrong email or password",
+        "text": "Check your details and try again."
+      },
+      "rate": {
+        "title": "Too many attempts",
+        "text": "Wait {time} before trying again."
+      },
+      "offline": {
+        "title": "No connection",
+        "text": "You need to be online to sign in."
+      },
+      "closed": {
+        "title": "This account was closed",
+        "text": "The deletion period ended, so you can no longer sign in."
+      },
+      "network": {
+        "title": "Cannot reach the server",
+        "text": "Check your connection and try again."
+      },
+      "unknown": {
+        "title": "Could not sign in",
+        "text": "Try again in a moment."
+      }
+    }
+  },
+  "errors": {
+    "conflictTitle": "Changed on another device",
+    "conflict": "This record changed after you opened it. Reload to see the current version.",
+    "gone": "This record no longer exists. Reload the list.",
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "rate": "Too many actions in a row. Wait a moment and try again.",
+    "busy": "The server is busy. Try again in a moment.",
+    "validation": "Check the highlighted fields.",
+    "category_depth": "Categories have at most 2 levels.",
+    "currency_immutable": "The currency cannot change once there are records.",
+    "invalid_reference": "A chosen item is no longer available. Close the form and open it again.",
+    "write_rejected": "The server refused this change. Reload before trying again.",
+    "identity_field_immutable": "The type cannot change after creation.",
+    "unknown": "Something went wrong. Try again.",
+    "required": "Fill in this field.",
+    "blank": "Fill in this field.",
+    "max": "This text is too long.",
+    "date": "Enter a valid date.",
+    "out_of_range": "Value out of range.",
+    "same_account": "The destination must be another account.",
+    "currency": "Currency not accepted.",
+    "prohibited": "This field does not apply here.",
+    "invalid": "Invalid value.",
+    "nameRequired": "Give it a name.",
+    "money": "Use a value such as 1,234.56.",
+    "positive": "Enter a value greater than zero.",
+    "dateRequired": "Enter the date.",
+    "accountRequired": "Choose an account.",
+    "sameAccount": "The destination must be another account."
+  },
+  "finance": {
+    "sections": "Finance sections",
+    "month": "Month view",
+    "statement": "Statement",
+    "accounts": "Accounts",
+    "categories": "Categories"
+  },
+  "kinds": {
+    "income": "Income",
+    "expense": "Expense",
+    "transfer": "Transfer"
+  },
+  "kindsPlural": {
+    "income": "Income",
+    "expense": "Expenses"
+  },
+  "accounts": {
+    "subtitle": "Where your money is. Accounts are never deleted: they are archived.",
+    "new": "New account",
+    "edit": "Edit account",
+    "create": "Create account",
+    "createFirst": "Create first account",
+    "created": "Account created.",
+    "saved": "Account saved.",
+    "archiveTitle": "Archive account?",
+    "total": "Total balance",
+    "outOfTotal": "not in total",
+    "archivedOption": "{name} (archived)",
+    "emptyTitle": "No accounts yet",
+    "emptyText": "Add where your money is: a bank, a wallet or cash.",
+    "noActiveTitle": "No active accounts",
+    "noActiveText": "Show the archived ones or create an account.",
+    "name": "Name",
+    "namePlaceholder": "E.g. Main account",
+    "type": "Type",
+    "institution": "Institution",
+    "openingBalance": "Opening balance",
+    "openingBalanceHint": "It can be negative.",
+    "openingDate": "Opening balance date",
+    "openingDateHint": "Applies at the start of this day.",
+    "currency": "Currency",
+    "brl": "Brazilian real (BRL)",
+    "currencyHint": "This version supports reais only.",
+    "include": "Include in total balance",
+    "includeHint": "Turn off to track this account apart.",
+    "types": {
+      "checking": "Checking",
+      "savings": "Savings",
+      "cash": "Cash",
+      "digital_wallet": "Digital wallet",
+      "other": "Other"
+    }
+  },
+  "categoriesPage": {
+    "subtitle": "Up to 2 levels. Categories are never deleted: they are archived.",
+    "new": "New category",
+    "newChild": "New subcategory",
+    "edit": "Edit category",
+    "create": "Create",
+    "created": "Category created.",
+    "saved": "Category saved.",
+    "addChild": "New subcategory in {name}",
+    "archiveTitle": "Archive category?",
+    "childrenStay": "Subcategories stay as they are.",
+    "emptyTitle": "No active categories",
+    "emptyText": "Categories organize income and expenses. Create one or show the archived ones.",
+    "defaultBadge": "default",
+    "defaultTitle": "Default category",
+    "defaultText": "You can rename it, change color and icon, or archive it. The type is fixed.",
+    "defaultNameHint": "Leave empty to use the default name, which follows the language.",
+    "name": "Name",
+    "namePlaceholder": "E.g. Pets",
+    "type": "Type",
+    "typeFixedAfter": "It cannot change after creation.",
+    "typeFromParent": "A subcategory has the same type as its parent.",
+    "typeImmutable": "The type does not change after creation.",
+    "parent": "Inside",
+    "noParent": "None (main category)",
+    "hasChildren": "It has subcategories, so it stays a main category (2 levels at most).",
+    "color": "Color",
+    "icon": "Icon",
+    "colors": {
+      "lightBlue": "light blue",
+      "blue": "blue",
+      "violet": "violet",
+      "pink": "pink",
+      "orange": "orange",
+      "amber": "amber",
+      "sand": "sand",
+      "lime": "lime",
+      "green": "green",
+      "teal": "teal",
+      "gray": "gray"
+    },
+    "icons": {
+      "tag": "tag",
+      "house": "house",
+      "utensils": "cutlery",
+      "shopping-bag": "shopping bag",
+      "bus": "bus",
+      "fuel": "fuel",
+      "plane": "plane",
+      "heart-pulse": "health",
+      "graduation-cap": "graduation cap",
+      "party-popper": "party",
+      "repeat": "repeat",
+      "receipt": "receipt",
+      "briefcase": "briefcase",
+      "sparkles": "sparkles",
+      "undo-2": "return",
+      "gift": "gift"
+    }
+  },
+  "statement": {
+    "subtitle": "Income, expenses and transfers of your accounts.",
+    "new": "New record",
+    "edit": "Edit record",
+    "created": "Record saved.",
+    "saved": "Changes saved.",
+    "deleted": "Record deleted.",
+    "needAccount": "To add a record, create an account first.",
+    "goToAccounts": "Go to Accounts",
+    "type": "Type",
+    "amount": "Amount",
+    "date": "Date",
+    "account": "Account",
+    "origin": "From account",
+    "destination": "To account",
+    "category": "Category",
+    "noCategory": "No category",
+    "description": "Description",
+    "notes": "Notes",
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "reversed": "The end date is before the start date.",
+    "allAccounts": "All",
+    "allCategories": "All",
+    "accountHint": "Source or destination.",
+    "categoryHint": "Shows only the chosen category.",
+    "withoutChildren": "Subcategories are not included.",
+    "filters": "Filters",
+    "filtersCount": "Filters ({count})",
+    "activeFilters": "{count} filter | {count} filters",
+    "clear": "Clear filters",
+    "emptyTitle": "No records yet",
+    "emptyText": "Add your first income, expense or transfer to see the statement here.",
+    "noMatchTitle": "Nothing matches these filters",
+    "noMatchText": "Change the period or clear the filters.",
+    "loadMore": "Load more",
+    "moreFailed": "Could not load more. Try again.",
+    "rowLabel": "{kind}: {title}, {amount}, {date}. Open to edit or delete.",
+    "deleteTitle": "Delete record?",
+    "deleteSingle": "The account balance is recalculated. This cannot be undone.",
+    "deleteTransfer": "Both account balances are recalculated. This cannot be undone."
+  },
+  "periods": {
+    "month": "This month",
+    "last": "Last month",
+    "d90": "Last 90 days",
+    "all": "All time",
+    "custom": "Custom dates"
+  },
+  "categories": {
+    "expense": {
+      "housing": "Housing",
+      "food": "Food",
+      "transport": "Transport",
+      "health": "Health",
+      "education": "Education",
+      "leisure": "Leisure",
+      "shopping": "Shopping",
+      "subscriptions": "Subscriptions",
+      "fees_taxes": "Fees and taxes",
+      "other": "Other expenses"
+    },
+    "income": {
+      "salary": "Salary",
+      "freelance": "Side income",
+      "refunds": "Refunds",
+      "other": "Other income"
     }
   }
 }

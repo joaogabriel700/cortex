@@ -8,7 +8,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   ssr: false,
   modules: ['@nuxtjs/i18n', '@vite-pwa/nuxt'],
-  css: ['fonts', 'tokens', 'base', 'shell', 'components', 'app', 'responsive'].map((name) => `~/assets/css/${name}.css`),
+  css: ['fonts', 'tokens', 'base', 'shell', 'components', 'crud', 'app', 'responsive'].map((name) => `~/assets/css/${name}.css`),
 
   app: {
     head: {

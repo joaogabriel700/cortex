@@ -19,3 +19,8 @@ export const LATER: NavItem[] = [
 ]
 export const MODULES: NavItem[] = [TODAY, FINANCE, TASKS, ...LATER]
 export const IDEAS: NavItem = { key: 'ideas', icon: Inbox }
+
+/** Finance stays marked on its inner screens. */
+export function isActive(item: NavItem, path: string): boolean {
+  return !!item.to && (item.to === '/' ? path === '/' : path === item.to || path.startsWith(`${item.to}/`))
+}

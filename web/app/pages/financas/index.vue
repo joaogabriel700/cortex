@@ -6,5 +6,5 @@ useHead({ title: () => t('nav.finance') })
 </script>
 
 <template>
-  <div />
+  <h1 class="sr-only">{{ t('nav.finance') }}</h1>
 </template>

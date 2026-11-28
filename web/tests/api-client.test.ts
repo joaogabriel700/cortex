@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, createApiClient, readCookie } from '../app/utils/api-client'
+import { ApiError, apiPath, createApiClient, readCookie } from '../app/utils/api-client'
 
 type Call = { url: string; init: RequestInit & { headers: Record<string, string> } }
 
 function setup(responses: Response[], { cookie = 'XSRF-TOKEN=abc%3D', userId = 'user-1' as string | null } = {}) {
   const calls: Call[] = []
+  const lost = { count: 0 }
   const client = createApiClient({
     fetch: async (url, init) => {
       calls.push({ url, init: init as Call['init'] })
@@ -15,8 +16,9 @@ function setup(responses: Response[], { cookie = 'XSRF-TOKEN=abc%3D', userId = '
     readCookies: () => cookie,
     locale: () => 'en',
     userId: () => userId,
+    onSessionLost: () => lost.count++,
   })
-  return { client, calls }
+  return { client, calls, lost }
 }
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -80,6 +82,32 @@ describe('api client', () => {
 
     await expect(client.request('GET', '/accounts')).rejects.toMatchObject({ status: 502, code: 'http_error' })
     await expect(client.request('GET', '/accounts')).rejects.toMatchObject({ status: 0, code: 'network_error' })
+  })
+
+  it('encodes ids and refuses a query, fragment or dot segment inside a path', async () => {
+    expect(apiPath`/accounts/${'../x?a=1#b'}`).toBe('/accounts/..%2Fx%3Fa%3D1%23b')
+    const { client, calls } = setup([])
+
+    for (const path of ['/accounts/1?x=1', '/accounts/1#x', '/accounts/%2E%2E/x', apiPath`/accounts/${'..'}`]) {
+      await expect(client.request('GET', path)).rejects.toMatchObject({ code: 'invalid_path' })
+    }
+    expect(calls).toHaveLength(0)
+  })
+
+  it('repeats array parameters and sends the version as If-Match', async () => {
+    const { client, calls } = setup([json({}), empty()])
+
+    await client.request('GET', '/transactions', { query: { kind: ['income', 'transfer'] } })
+    await client.request('DELETE', '/transactions/1', { version: 15 })
+    expect(calls[0]!.url).toBe('/api/v1/transactions?kind=income&kind=transfer')
+    expect(calls[1]!.init.headers['If-Match']).toBe('"15"')
+  })
+
+  it('reports a lost session on 401 and on another account, not on other errors', async () => {
+    const { client, lost } = setup([json({}, 401), json({ code: 'user_mismatch' }, 409), json({ code: 'invalid_credentials' }, 422)])
+
+    for (let i = 0; i < 3; i++) await client.request('GET', '/accounts').catch(() => {})
+    expect(lost.count).toBe(2)
   })
 
   it('stays inside /api/v1', async () => {

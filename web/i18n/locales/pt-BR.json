@@ -4,7 +4,25 @@
   },
   "common": {
     "close": "Fechar",
-    "skipToContent": "Pular para o conteúdo"
+    "skipToContent": "Pular para o conteúdo",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saveChanges": "Salvar alterações",
+    "delete": "Excluir",
+    "archive": "Arquivar",
+    "undo": "Desfazer",
+    "reload": "Recarregar",
+    "retry": "Tentar de novo",
+    "loading": "Carregando",
+    "optional": "(opcional)",
+    "showArchived": "Mostrar arquivadas",
+    "archivedBadge": "arquivada",
+    "editName": "Editar {name}",
+    "archiveName": "Arquivar {name}",
+    "unarchiveName": "Desarquivar {name}",
+    "archived": "{name} arquivada.",
+    "unarchived": "{name} voltou para a lista.",
+    "archiveText": "sai das listas e dos novos lançamentos. O histórico continua."
   },
   "nav": {
     "main": "Navegação principal",
@@ -20,7 +38,8 @@
     "new": "Novo",
     "soon": "em breve",
     "soonLabel": "{name} (em breve)",
-    "soonMessage": "{name}: em breve."
+    "soonMessage": "{name}: em breve.",
+    "module": "Módulo"
   },
   "preferences": {
     "effects": "Efeitos visuais",
@@ -28,7 +47,7 @@
     "motion": {
       "auto": {
         "name": "Seguir o sistema",
-        "hint": "Usa “Completo”, ou “Reduzido” se o aparelho pedir menos movimento."
+        "hint": "“Completo”, ou “Reduzido” se o aparelho pedir."
       },
       "full": {
         "name": "Completo",
@@ -42,6 +61,267 @@
         "name": "Mínimo",
         "hint": "Nenhuma animação. Tudo aparece direto."
       }
+    },
+    "title": "Preferências"
+  },
+  "states": {
+    "errorTitle": "Não deu para carregar",
+    "errorText": "Confira a conexão e tente de novo. Nada foi perdido.",
+    "offline": "Você está sem internet. Dá para consultar o que já está na tela; criar, editar, arquivar e excluir voltam quando a conexão voltar."
+  },
+  "auth": {
+    "title": "Entrar",
+    "subtitle": "Use o e-mail e a senha da sua conta.",
+    "email": "E-mail",
+    "password": "Senha",
+    "submit": "Entrar",
+    "showPassword": "Mostrar senha",
+    "emailError": "Informe um e-mail válido.",
+    "passwordError": "Informe a senha.",
+    "wait": "Aguarde {time}",
+    "logout": "Sair",
+    "logoutAs": "Sair da conta de {name}",
+    "heroTitle": "Seu {highlight}.",
+    "heroHighlight": "segundo cérebro",
+    "heroText": "Finanças, tarefas, estudos, objetivos e carreira em um só lugar.",
+    "notice": {
+      "invalid": {
+        "title": "E-mail ou senha incorretos",
+        "text": "Confira os dados e tente de novo."
+      },
+      "rate": {
+        "title": "Muitas tentativas",
+        "text": "Espere {time} para tentar de novo."
+      },
+      "offline": {
+        "title": "Sem internet",
+        "text": "Para entrar é preciso estar conectado."
+      },
+      "closed": {
+        "title": "Esta conta foi encerrada",
+        "text": "O prazo de exclusão terminou e não é mais possível entrar."
+      },
+      "network": {
+        "title": "Sem conexão com o servidor",
+        "text": "Confira a internet e tente de novo."
+      },
+      "unknown": {
+        "title": "Não deu para entrar",
+        "text": "Tente de novo em instantes."
+      }
+    }
+  },
+  "errors": {
+    "conflictTitle": "Mudou em outro aparelho",
+    "conflict": "Este registro mudou depois que você abriu. Recarregue para ver a versão atual.",
+    "gone": "Este registro não existe mais. Recarregue a lista.",
+    "network": "Sem conexão com o servidor. Confira a internet e tente de novo.",
+    "rate": "Muitas ações seguidas. Espere um pouco e tente de novo.",
+    "busy": "O servidor está ocupado. Tente de novo em instantes.",
+    "validation": "Confira os campos marcados.",
+    "category_depth": "Categorias têm no máximo 2 níveis.",
+    "currency_immutable": "A moeda não pode mudar depois que há lançamentos.",
+    "invalid_reference": "Um item escolhido não está mais disponível. Feche e abra o formulário de novo.",
+    "write_rejected": "O servidor recusou a gravação. Recarregue antes de tentar de novo.",
+    "identity_field_immutable": "O tipo não pode mudar depois de criado.",
+    "unknown": "Algo deu errado. Tente de novo.",
+    "required": "Preencha este campo.",
+    "blank": "Preencha este campo.",
+    "max": "Texto longo demais.",
+    "date": "Informe uma data válida.",
+    "out_of_range": "Valor fora do limite.",
+    "same_account": "O destino precisa ser outra conta.",
+    "currency": "Moeda não aceita.",
+    "prohibited": "Este campo não se aplica aqui.",
+    "invalid": "Valor inválido.",
+    "nameRequired": "Dê um nome.",
+    "money": "Use um valor como 1.234,56.",
+    "positive": "Informe um valor maior que zero.",
+    "dateRequired": "Informe a data.",
+    "accountRequired": "Escolha uma conta.",
+    "sameAccount": "O destino precisa ser outra conta."
+  },
+  "finance": {
+    "sections": "Seções de Finanças",
+    "month": "Visão do mês",
+    "statement": "Extrato",
+    "accounts": "Contas",
+    "categories": "Categorias"
+  },
+  "kinds": {
+    "income": "Receita",
+    "expense": "Despesa",
+    "transfer": "Transferência"
+  },
+  "kindsPlural": {
+    "income": "Receitas",
+    "expense": "Despesas"
+  },
+  "accounts": {
+    "subtitle": "Onde o dinheiro fica. Contas não são apagadas: são arquivadas.",
+    "new": "Nova conta",
+    "edit": "Editar conta",
+    "create": "Criar conta",
+    "createFirst": "Criar primeira conta",
+    "created": "Conta criada.",
+    "saved": "Conta salva.",
+    "archiveTitle": "Arquivar conta?",
+    "total": "Saldo total",
+    "outOfTotal": "fora do total",
+    "archivedOption": "{name} (arquivada)",
+    "emptyTitle": "Nenhuma conta ainda",
+    "emptyText": "Cadastre onde o seu dinheiro fica. Pode ser banco, carteira ou dinheiro em mãos.",
+    "noActiveTitle": "Nenhuma conta ativa",
+    "noActiveText": "Mostre as arquivadas ou crie uma conta.",
+    "name": "Nome",
+    "namePlaceholder": "Ex.: Conta principal",
+    "type": "Tipo",
+    "institution": "Instituição",
+    "openingBalance": "Saldo inicial",
+    "openingBalanceHint": "Pode ser negativo.",
+    "openingDate": "Data do saldo inicial",
+    "openingDateHint": "Vale no início deste dia.",
+    "currency": "Moeda",
+    "brl": "Real (BRL)",
+    "currencyHint": "Nesta versão, só real.",
+    "include": "Somar no saldo total",
+    "includeHint": "Desligue para acompanhar a conta à parte.",
+    "types": {
+      "checking": "Conta corrente",
+      "savings": "Poupança",
+      "cash": "Dinheiro",
+      "digital_wallet": "Carteira digital",
+      "other": "Outra"
+    }
+  },
+  "categoriesPage": {
+    "subtitle": "Até 2 níveis. Categorias não são apagadas: são arquivadas.",
+    "new": "Nova categoria",
+    "newChild": "Nova subcategoria",
+    "edit": "Editar categoria",
+    "create": "Criar",
+    "created": "Categoria criada.",
+    "saved": "Categoria salva.",
+    "addChild": "Nova subcategoria em {name}",
+    "archiveTitle": "Arquivar categoria?",
+    "childrenStay": "As subcategorias continuam como estão.",
+    "emptyTitle": "Nenhuma categoria ativa",
+    "emptyText": "Categorias organizam receitas e despesas. Crie uma ou mostre as arquivadas.",
+    "defaultBadge": "padrão",
+    "defaultTitle": "Categoria padrão",
+    "defaultText": "Você pode renomear, mudar cor e ícone ou arquivar. O tipo é fixo.",
+    "defaultNameHint": "Deixe vazio para usar o nome padrão, que acompanha o idioma.",
+    "name": "Nome",
+    "namePlaceholder": "Ex.: Pets",
+    "type": "Tipo",
+    "typeFixedAfter": "Não dá para mudar depois de criar.",
+    "typeFromParent": "A subcategoria tem o mesmo tipo da principal.",
+    "typeImmutable": "O tipo não muda depois de criada.",
+    "parent": "Dentro de",
+    "noParent": "Nenhuma (categoria principal)",
+    "hasChildren": "Tem subcategorias, por isso fica como principal (máximo de 2 níveis).",
+    "color": "Cor",
+    "icon": "Ícone",
+    "colors": {
+      "lightBlue": "azul claro",
+      "blue": "azul",
+      "violet": "violeta",
+      "pink": "rosa",
+      "orange": "laranja",
+      "amber": "âmbar",
+      "sand": "areia",
+      "lime": "lima",
+      "green": "verde",
+      "teal": "verde-água",
+      "gray": "cinza"
+    },
+    "icons": {
+      "tag": "etiqueta",
+      "house": "casa",
+      "utensils": "talheres",
+      "shopping-bag": "sacola",
+      "bus": "ônibus",
+      "fuel": "combustível",
+      "plane": "avião",
+      "heart-pulse": "saúde",
+      "graduation-cap": "formatura",
+      "party-popper": "festa",
+      "repeat": "repetição",
+      "receipt": "recibo",
+      "briefcase": "maleta",
+      "sparkles": "brilhos",
+      "undo-2": "devolução",
+      "gift": "presente"
+    }
+  },
+  "statement": {
+    "subtitle": "Receitas, despesas e transferências das suas contas.",
+    "new": "Novo lançamento",
+    "edit": "Editar lançamento",
+    "created": "Lançamento salvo.",
+    "saved": "Alterações salvas.",
+    "deleted": "Lançamento excluído.",
+    "needAccount": "Para lançar, primeiro crie uma conta.",
+    "goToAccounts": "Ir para Contas",
+    "type": "Tipo",
+    "amount": "Valor",
+    "date": "Data",
+    "account": "Conta",
+    "origin": "Conta de origem",
+    "destination": "Conta de destino",
+    "category": "Categoria",
+    "noCategory": "Sem categoria",
+    "description": "Descrição",
+    "notes": "Observações",
+    "period": "Período",
+    "from": "De",
+    "to": "Até",
+    "reversed": "A data final vem antes da inicial.",
+    "allAccounts": "Todas",
+    "allCategories": "Todas",
+    "accountHint": "Origem ou destino.",
+    "categoryHint": "Mostra só a categoria escolhida.",
+    "withoutChildren": "Não inclui as subcategorias.",
+    "filters": "Filtros",
+    "filtersCount": "Filtros ({count})",
+    "activeFilters": "{count} filtro | {count} filtros",
+    "clear": "Limpar filtros",
+    "emptyTitle": "Nenhum lançamento ainda",
+    "emptyText": "Registre a primeira receita, despesa ou transferência para o extrato aparecer aqui.",
+    "noMatchTitle": "Nada com esses filtros",
+    "noMatchText": "Mude o período ou limpe os filtros.",
+    "loadMore": "Carregar mais",
+    "moreFailed": "Não deu para carregar mais. Tente de novo.",
+    "rowLabel": "{kind}: {title}, {amount}, {date}. Abrir para editar ou excluir.",
+    "deleteTitle": "Excluir lançamento?",
+    "deleteSingle": "O saldo da conta é recalculado. Não dá para desfazer.",
+    "deleteTransfer": "O saldo das duas contas é recalculado. Não dá para desfazer."
+  },
+  "periods": {
+    "month": "Este mês",
+    "last": "Mês passado",
+    "d90": "Últimos 90 dias",
+    "all": "Todo o período",
+    "custom": "Escolher datas"
+  },
+  "categories": {
+    "expense": {
+      "housing": "Moradia",
+      "food": "Alimentação",
+      "transport": "Transporte",
+      "health": "Saúde",
+      "education": "Educação",
+      "leisure": "Lazer",
+      "shopping": "Compras",
+      "subscriptions": "Assinaturas",
+      "fees_taxes": "Taxas e impostos",
+      "other": "Outras despesas"
+    },
+    "income": {
+      "salary": "Salário",
+      "freelance": "Renda extra",
+      "refunds": "Reembolsos",
+      "other": "Outras receitas"
     }
   }
 }
