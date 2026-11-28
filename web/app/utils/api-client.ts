@@ -32,15 +32,28 @@ export interface ApiClientOptions {
   readCookies: () => string
   locale: () => string
   userId: () => string | null
+  /** The session is gone: 401, or another account signed in on this browser. */
+  onSessionLost?: () => void
 }
+
+type QueryValue = string | number | boolean | null | undefined
 
 export interface RequestOptions {
   body?: unknown
-  query?: Record<string, string | number | boolean | null | undefined>
+  /** An array repeats the parameter: kind=income&kind=expense. */
+  query?: Record<string, QueryValue | readonly QueryValue[]>
+  /** Version being replaced or removed, sent as If-Match. */
+  version?: number
   signal?: AbortSignal
 }
 
 const BASE = '/api/v1'
+
+/** Builds a path with every interpolated value encoded: apiPath`/accounts/${id}`. */
+export function apiPath(strings: TemplateStringsArray, ...values: string[]): string {
+  return strings.reduce((path, text, index) => path + text + (index < values.length ? encodeURIComponent(values[index]!) : ''), '')
+}
+
 // The only writes that do not carry X-Cortex-User.
 const WITHOUT_USER = new Set(['/auth/login', '/auth/logout'])
 
@@ -96,12 +109,15 @@ export function createApiClient(options: ApiClientOptions) {
 
   /** `path` is relative to /api/v1 and starts with a slash. */
   async function request<T = unknown>(method: HttpMethod, path: string, input: RequestOptions = {}): Promise<T> {
-    if (!path.startsWith('/') || path.includes('..')) throw new ApiError(0, 'invalid_path')
+    // No query, fragment, backslash or dot segment (plain or encoded) can arrive inside a path.
+    if (!path.startsWith('/') || /\.\.|%2e|[?#\\]/i.test(path)) throw new ApiError(0, 'invalid_path')
 
     const write = method !== 'GET'
     const query = new URLSearchParams()
     for (const [key, value] of Object.entries(input.query ?? {})) {
-      if (value !== null && value !== undefined) query.set(key, String(value))
+      for (const item of Array.isArray(value) ? value : [value]) {
+        if (item !== null && item !== undefined) query.append(key, String(item))
+      }
     }
     const search = query.toString()
     const url = `${BASE}${path}${search ? `?${search}` : ''}`
@@ -118,6 +134,7 @@ export function createApiClient(options: ApiClientOptions) {
       }
       if (input.body !== undefined) headers['Content-Type'] = 'application/json'
       if (needsUser && userId) headers['X-Cortex-User'] = userId
+      if (input.version !== undefined) headers['If-Match'] = `"${input.version}"`
       if (write) {
         if (!readCookie(options.readCookies(), 'XSRF-TOKEN')) await refreshCsrf()
         const token = readCookie(options.readCookies(), 'XSRF-TOKEN')
@@ -138,7 +155,11 @@ export function createApiClient(options: ApiClientOptions) {
       await refreshCsrf()
       response = await attempt()
     }
-    if (!response.ok) throw await toApiError(response)
+    if (!response.ok) {
+      const error = await toApiError(response)
+      if (error.status === 401 || error.code === 'user_mismatch') options.onSessionLost?.()
+      throw error
+    }
     if (response.status === 204) return undefined as T
 
     try {

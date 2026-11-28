@@ -6,5 +6,5 @@ useHead({ title: () => t('nav.today') })
 </script>
 
 <template>
-  <div />
+  <h1 class="sr-only">{{ t('nav.today') }}</h1>
 </template>

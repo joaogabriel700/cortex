@@ -1,0 +1,47 @@
+// How a failed request is shown. Screens decide by status and code, never by the server's text.
+import { ApiError } from './api-client'
+
+export type FailureKind = 'conflict' | 'gone' | 'fields' | 'offline' | 'rate' | 'busy' | 'refused' | 'unknown'
+
+export interface Failure {
+  kind: FailureKind
+  /** Translation key under "errors". */
+  key: string
+  /** Field name to translation key under "errors". */
+  fields: Record<string, string>
+}
+
+const FIELD_CODES = new Set(['required', 'blank', 'max', 'date', 'out_of_range', 'same_account', 'currency', 'prohibited'])
+
+// Problem codes that belong to one field of the form.
+const CODE_FIELD: Record<string, string> = {
+  category_depth: 'parent_id',
+  currency_immutable: 'currency',
+}
+
+export function describeFailure(error: unknown): Failure {
+  const failure = (kind: FailureKind, key: string, fields: Failure['fields'] = {}): Failure => ({ kind, key, fields })
+  if (!(error instanceof ApiError)) return failure('unknown', 'unknown')
+
+  if (error.status === 412 || error.code === 'version_conflict') return failure('conflict', 'conflict')
+  if (error.status === 404) return failure('gone', 'gone')
+  if (error.status === 0 && error.code === 'network_error') return failure('offline', 'network')
+  if (error.status === 429) return failure('rate', 'rate')
+  if (error.status === 503) return failure('busy', 'busy')
+
+  const field = CODE_FIELD[error.code]
+  if (field) return failure('fields', error.code, { [field]: error.code })
+
+  if (error.code === 'validation_failed') {
+    const fields = Object.fromEntries(
+      error.errors.map((item) => [item.field, FIELD_CODES.has(item.code) ? item.code : 'invalid']),
+    )
+
+    return failure('fields', 'validation', fields)
+  }
+  if (['invalid_reference', 'write_rejected', 'identity_field_immutable'].includes(error.code)) {
+    return failure('refused', error.code)
+  }
+
+  return failure('unknown', 'unknown')
+}
