@@ -1,12 +1,47 @@
 {
-  "scaffold": {
-    "tagline": "Project scaffold.",
-    "api": "API",
+  "app": {
+    "name": "Cortex"
+  },
+  "common": {
+    "close": "Close",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "today": "Today",
+    "finance": "Finance",
+    "tasks": "Tasks",
+    "studies": "Studies",
+    "goals": "Goals",
+    "career": "Career",
+    "capture": "Capture",
+    "ideas": "Ideas",
+    "more": "More",
+    "new": "New",
+    "soon": "soon",
+    "soonLabel": "{name} (coming soon)",
+    "soonMessage": "{name}: coming soon."
+  },
+  "preferences": {
+    "effects": "Visual effects",
     "language": "Language",
-    "status": {
-      "checking": "checking",
-      "ok": "working",
-      "unavailable": "unavailable"
+    "motion": {
+      "auto": {
+        "name": "Follow the system",
+        "hint": "Uses “Full”, or “Reduced” when the device asks for less motion."
+      },
+      "full": {
+        "name": "Full",
+        "hint": "All animations and transitions."
+      },
+      "reduced": {
+        "name": "Reduced",
+        "hint": "Short transitions, no heavy effects."
+      },
+      "off": {
+        "name": "Minimal",
+        "hint": "No animation. Everything appears at once."
+      }
     }
   }
 }

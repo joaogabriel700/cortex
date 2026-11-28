@@ -1,12 +1,47 @@
 {
-  "scaffold": {
-    "tagline": "Estrutura inicial do projeto.",
-    "api": "API",
+  "app": {
+    "name": "Cortex"
+  },
+  "common": {
+    "close": "Fechar",
+    "skipToContent": "Pular para o conteúdo"
+  },
+  "nav": {
+    "main": "Navegação principal",
+    "today": "Hoje",
+    "finance": "Finanças",
+    "tasks": "Tarefas",
+    "studies": "Estudos",
+    "goals": "Objetivos",
+    "career": "Carreira",
+    "capture": "Captura",
+    "ideas": "Ideias",
+    "more": "Mais",
+    "new": "Novo",
+    "soon": "em breve",
+    "soonLabel": "{name} (em breve)",
+    "soonMessage": "{name}: em breve."
+  },
+  "preferences": {
+    "effects": "Efeitos visuais",
     "language": "Idioma",
-    "status": {
-      "checking": "verificando",
-      "ok": "funcionando",
-      "unavailable": "indisponível"
+    "motion": {
+      "auto": {
+        "name": "Seguir o sistema",
+        "hint": "Usa “Completo”, ou “Reduzido” se o aparelho pedir menos movimento."
+      },
+      "full": {
+        "name": "Completo",
+        "hint": "Todas as animações e transições."
+      },
+      "reduced": {
+        "name": "Reduzido",
+        "hint": "Transições curtas, sem efeitos pesados."
+      },
+      "off": {
+        "name": "Mínimo",
+        "hint": "Nenhuma animação. Tudo aparece direto."
+      }
     }
   }
 }

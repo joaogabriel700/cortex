@@ -8,12 +8,26 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   ssr: false,
   modules: ['@nuxtjs/i18n', '@vite-pwa/nuxt'],
+  css: ['fonts', 'tokens', 'base', 'shell', 'components', 'app', 'responsive'].map((name) => `~/assets/css/${name}.css`),
 
   app: {
     head: {
       title: 'Cortex',
-      meta: [{ name: 'theme-color', content: '#07080D' }],
-      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/icons/cortex-app-icon.svg' }],
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'theme-color', content: '#07080D' },
+      ],
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/icons/cortex-app-icon.svg' },
+        // Latin subsets cover Portuguese and English.
+        ...['Inter-400-700-latin', 'Sora-500-700-latin'].map((font) => ({
+          rel: 'preload' as const,
+          as: 'font' as const,
+          type: 'font/woff2',
+          href: `/fonts/${font}.woff2`,
+          crossorigin: '' as const,
+        })),
+      ],
     },
   },
 

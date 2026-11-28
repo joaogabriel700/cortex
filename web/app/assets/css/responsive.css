@@ -1,0 +1,38 @@
+/* Copied from the approved prototype (design/prototipos/assets/cortex.css). Do not add colors here. */
+/* =====================================================================
+   Responsivo
+   ===================================================================== */
+@media (max-width: 1100px) {
+  :root { --sidebar-w: 76px; }
+  .sidebar .lbl, .sidebar .brand b, .sidebar .brand .ver, .sidebar .nav-label, .sidebar .cmdk-trigger span, .sidebar .cmdk-trigger kbd, .sidebar .user div, .sidebar .nav :is(a, button) .dot, .sidebar .nav :is(a, button) .soon, .sidebar .sync-pill span { display: none; }
+  .sidebar .nav :is(a, button), .cmdk-trigger { justify-content: center; }
+  .sidebar .sync-pill { justify-content: center; }
+}
+@media (max-width: 760px) {
+  :root { --fs-40: 2rem; --fs-32: 1.625rem; }
+  .app { display: block; }
+  .sidebar { display: none; }
+  .main { padding: 0 var(--s-4) calc(var(--bottomnav-h) + 32px + env(safe-area-inset-bottom)); }
+  .topbar { margin: 0 calc(var(--s-4) * -1); padding: 0 var(--s-4); height: 56px; }
+  .card { padding: var(--s-4); border-radius: var(--r-lg); }
+  .bottomnav {
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
+    height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom)); padding: 0 8px env(safe-area-inset-bottom);
+    background: var(--bg-1); border-top: 1px solid var(--border-1); /* fundo sólido: nada aparece por trás */
+  }
+  /* degradê acima da barra: o conteúdo some antes de chegar nela, sem custo de desfoque */
+  .bottomnav::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(to top, var(--bg-1), transparent); pointer-events: none; }
+  .bottomnav a, .bottomnav button { display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: center; height: 100%; color: var(--text-3); font-size: 11px; font-weight: 500; text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .bottomnav svg { width: 22px; height: 22px; }
+  .bottomnav a[aria-current="page"] { color: var(--text-1); }
+  .bottomnav a[aria-current="page"] svg { color: var(--mod, var(--axon-400)); filter: drop-shadow(0 0 6px var(--mod, var(--axon-400))); }
+  .bottomnav .fab { width: 52px; height: 52px; margin: -22px auto 0; border-radius: 18px; background: var(--grad-synapse); color: var(--on-accent); box-shadow: 0 10px 30px -8px rgba(124,155,255,.7); flex: none; }
+  .bottomnav .fab svg { width: 24px; height: 24px; }
+  .toasts { left: 12px; right: 12px; bottom: calc(var(--bottomnav-h) + 12px); align-items: stretch; }
+  .toast { min-width: 0; max-width: none; }
+  .modal { top: auto; bottom: 0; left: 0; width: 100vw; max-height: 88vh; border-radius: var(--r-2xl) var(--r-2xl) 0 0; transform: translateY(40px); }
+  .modal.open { transform: translateY(0); }
+  .row .handle { opacity: 1; }
+  .hide-m { display: none !important; }
+}
+@media (min-width: 761px) { .show-m { display: none !important; } }
