@@ -91,9 +91,15 @@ export interface TransactionDraft {
 /** A transfer has no category; income and expense have no destination. */
 export function transactionBody(draft: TransactionDraft, current?: Transaction): TransactionFields {
   const transfer = draft.kind === 'transfer'
-  // Only a transfer between currencies has it; kept while both accounts stay the same.
+  // The contract wants it if, and only if, the two currencies differ. It is the amount credited, and no
+  // screen edits it: the stored one is only valid for the same accounts and the same amount debited.
+  // Otherwise null goes, and the API refuses a transfer between currencies instead of saving a stale credit.
   const keepCounterAmount =
-    transfer && current?.account_id === draft.account_id && current?.counter_account_id === draft.counter_account_id
+    transfer &&
+    current?.kind === 'transfer' &&
+    current.account_id === draft.account_id &&
+    current.counter_account_id === draft.counter_account_id &&
+    current.amount_cents === draft.amount_cents
 
   return {
     kind: draft.kind,

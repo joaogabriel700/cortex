@@ -28,18 +28,14 @@ export function useSessionState() {
 export function useSession() {
   const { status, user, userId, closed } = useSessionState()
   const api = useApi()
+  const guard = useAccountGuard()
 
   function enter(envelope: SessionEnvelope) {
+    guard.announce(envelope.data.user.id)
     user.value = envelope.data.user
     userId.value = envelope.data.user.id
     closed.value = false
     status.value = 'in'
-  }
-
-  function leave() {
-    user.value = null
-    userId.value = null
-    status.value = 'out'
   }
 
   async function ensure() {
@@ -48,7 +44,7 @@ export function useSession() {
       enter(await api.request<SessionEnvelope>('GET', '/auth/session'))
     } catch (error) {
       if (error instanceof ApiError && error.code === 'account_deletion_due') closed.value = true
-      if (closed.value || (error instanceof ApiError && error.status === 401)) leave()
+      if (closed.value || (error instanceof ApiError && error.status === 401)) guard.end()
       else status.value = 'unavailable'
     }
   }
@@ -64,7 +60,8 @@ export function useSession() {
       // Already signed out counts as success. Anything else keeps the person signed in.
       if (!(error instanceof ApiError && error.status === 401)) throw error
     }
-    leave()
+    guard.end()
+    guard.announce(null)
     await navigateTo('/login', { replace: true })
   }
 

@@ -103,11 +103,11 @@ describe('api client', () => {
     expect(calls[1]!.init.headers['If-Match']).toBe('"15"')
   })
 
-  it('reports a lost session on 401 and on another account, not on other errors', async () => {
+  it('reports a lost session on 401 only', async () => {
     const { client, lost } = setup([json({}, 401), json({ code: 'user_mismatch' }, 409), json({ code: 'invalid_credentials' }, 422)])
 
     for (let i = 0; i < 3; i++) await client.request('GET', '/accounts').catch(() => {})
-    expect(lost.count).toBe(2)
+    expect(lost.count).toBe(1)
   })
 
   it('stays inside /api/v1', async () => {

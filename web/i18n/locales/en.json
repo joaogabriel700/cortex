@@ -139,7 +139,8 @@
     "positive": "Enter a value greater than zero.",
     "dateRequired": "Enter the date.",
     "accountRequired": "Choose an account.",
-    "sameAccount": "The destination must be another account."
+    "sameAccount": "The destination must be another account.",
+    "currency_counter_amount": "Between different currencies, the credited amount cannot be entered here yet. You cannot create this transfer or change its amount or accounts."
   },
   "finance": {
     "sections": "Finance sections",

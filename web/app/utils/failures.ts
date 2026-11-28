@@ -17,6 +17,7 @@ const FIELD_CODES = new Set(['required', 'blank', 'max', 'date', 'out_of_range',
 const CODE_FIELD: Record<string, string> = {
   category_depth: 'parent_id',
   currency_immutable: 'currency',
+  currency_counter_amount: 'counter_account_id',
 }
 
 export function describeFailure(error: unknown): Failure {
