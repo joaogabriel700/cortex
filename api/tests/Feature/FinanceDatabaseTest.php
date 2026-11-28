@@ -473,3 +473,58 @@ it('computes the balance per account from its opening date', function () {
         $savings => 20000,
     ]);
 });
+
+/** Superuser transaction on the default connection, always rolled back. */
+function inRolledBackSuperuser(Closure $callback): void
+{
+    $password = trim((string) file_get_contents('/run/app-secrets/superuser/password'));
+    $default = DB::getDefaultConnection();
+
+    asRole('postgres', $password, function ($su) use ($callback, $default) {
+        DB::setDefaultConnection('postgres_test');
+        $su->beginTransaction();
+        try {
+            $callback($su);
+        } finally {
+            $su->rollBack();
+            DB::setDefaultConnection($default);
+        }
+    });
+}
+
+it('A1 negative control: without the context assertion the same invalid data is approved', function (string $code, Closure $arrange) {
+    [$u, $other] = [newUser(), newUser()];
+    $write = asUser($u, fn () => $arrange($u));
+    $before = lastVersion($u);
+
+    foreach ([$other, ''] as $context) {
+        inRolledBackSuperuser(function () use ($u, $write, $context) {
+            DB::unprepared('CREATE OR REPLACE FUNCTION public.assert_row_context(p_user_id uuid) RETURNS void
+                LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$ BEGIN RETURN; END $$');
+            DB::statement('SET LOCAL ROLE app_runtime');
+            setContext($u);
+            $write();
+            setContext($context);
+            // Fires every deferred trigger now, as COMMIT would. No exception: approved.
+            DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
+            expect(DB::scalar('select current_user'))->toBe('app_runtime');
+        });
+    }
+
+    expect(lastVersion($u))->toBe($before);
+})->with('deferred rules');
+
+it('A1: every deferred trigger function checks the row context first', function () {
+    $rows = DB::select(<<<'SQL'
+        SELECT DISTINCT p.proname, p.prosrc
+          FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid
+          JOIN pg_class c ON c.oid = t.tgrelid
+         WHERE t.tgdeferrable AND NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace
+        SQL);
+
+    expect($rows)->toHaveCount(12);
+    foreach ($rows as $row) {
+        expect(preg_match('/\bBEGIN\s+PERFORM public\.assert_row_context\(NEW\.user_id\);/', $row->prosrc))
+            ->toBe(1, $row->proname);
+    }
+});
