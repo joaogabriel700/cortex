@@ -319,3 +319,37 @@ it('upgrades a database that still has the old category depth function', functio
         DB::purge('as_owner');
     }
 });
+
+it('lists accounts, balances and totals from one view of the database', function () {
+    [$user, $browser] = owner($this);
+    $first = newAccount($browser, $user, ['opening_balance_cents' => 100]);
+
+    // Another session of the same user commits an account right after the first read of the accounts.
+    config(['database.connections.concurrent' => config('database.connections.pgsql')]);
+    $other = DB::connection('concurrent');
+    $written = false;
+
+    DB::listen(function ($query) use (&$written, $other, $user, $first) {
+        if ($written || $query->connectionName !== 'pgsql' || ! preg_match('/\bfrom\s+"?accounts\b/i', $query->sql)) {
+            return;
+        }
+
+        $written = true;
+
+        $other->transaction(function () use ($other, $user, $first) {
+            $other->select("select set_config('app.user_id', ?, true)", [$user->id]);
+            $copy = (array) $other->table('accounts')->where('id', $first)->first();
+            $other->table('accounts')->insert(['id' => (string) Str::uuid7(), 'opening_balance_cents' => 900] + $copy);
+        });
+    });
+
+    try {
+        [$balances, $totals] = balancesOf($browser);
+    } finally {
+        $other->disconnect();
+    }
+
+    expect($written)->toBeTrue()
+        ->and($balances)->toEqual([$first => 100])
+        ->and($totals)->toEqual(['BRL' => 100]);
+});

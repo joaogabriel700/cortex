@@ -12,17 +12,19 @@ use Illuminate\Support\Facades\DB;
 class Balances
 {
     /**
-     * Balance of every live account of the user at each date.
+     * Every live account of the user with its balance at each date, in list order. It is a single
+     * statement on purpose: under READ COMMITTED each statement sees its own snapshot, so
+     * reading accounts and balances apart can mix two states of the database.
      *
      * @param  non-empty-list<string>  $dates
-     * @return array<string, array<string, int>> account id => date => cents
+     * @return array{accounts: list<object>, balances: array<string, array<string, int>>}
      */
-    public function at(string $userId, array $dates): array
+    public function snapshot(string $userId, array $dates): array
     {
         $values = implode(', ', array_fill(0, count($dates), '(?::date)'));
 
         $rows = DB::select(<<<SQL
-            SELECT a.id, d.day::text AS day,
+            SELECT a.*, d.day::text AS day,
                    (a.opening_balance_cents + coalesce(sum(e.signed_cents), 0))::bigint AS balance_cents
               FROM accounts a
              CROSS JOIN (VALUES {$values}) AS d(day)
@@ -31,34 +33,39 @@ class Balances
                AND e.occurred_on >= a.opening_date AND e.occurred_on <= d.day
              WHERE a.user_id = ? AND a.deleted_at IS NULL
              GROUP BY a.id, d.day
+             ORDER BY a.sort_order, a.id
             SQL, [...$dates, $userId]);
 
+        $accounts = [];
         $balances = [];
 
         foreach ($rows as $row) {
+            $accounts[$row->id] = $row;
             $balances[$row->id][$row->day] = (int) $row->balance_cents;
         }
 
-        return $balances;
+        return ['accounts' => array_values($accounts), 'balances' => $balances];
     }
 
     /**
      * Totals per currency of the accounts marked include_in_total, archived ones included:
      * they still hold money. Currencies are never added together.
      *
+     * @param  list<object>  $accounts
      * @param  array<string, array<string, int>>  $balances
      * @return list<array{currency: string, cents: int}>
      */
-    public function totals(string $userId, array $balances, string $asOf): array
+    public function totals(array $accounts, array $balances, string $asOf): array
     {
         $totals = [];
 
-        $accounts = DB::table('accounts')->where('user_id', $userId)->whereNull('deleted_at')
-            ->where('include_in_total', true)->orderBy('currency')->get(['id', 'currency']);
-
         foreach ($accounts as $account) {
-            $totals[$account->currency] = ($totals[$account->currency] ?? 0) + $balances[$account->id][$asOf];
+            if ($account->include_in_total) {
+                $totals[$account->currency] = ($totals[$account->currency] ?? 0) + $balances[$account->id][$asOf];
+            }
         }
+
+        ksort($totals);
 
         return array_map(
             fn (string $currency, int $cents) => ['currency' => $currency, 'cents' => $cents],
