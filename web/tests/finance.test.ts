@@ -118,8 +118,13 @@ describe('write bodies', () => {
     expect(transactionBody({ ...draft, category_id: '' }).category_id).toBeNull()
   })
 
-  it('keeps the counter amount only while the accounts of a transfer do not change', () => {
-    const current = { account_id: 'a1', counter_account_id: 'a2', counter_amount_cents: 7 } as Transaction
+  it('keeps the counter amount only for the same accounts and the same amount', () => {
+    const current = { kind: 'transfer', amount_cents: 100, account_id: 'a1', counter_account_id: 'a2', counter_amount_cents: 7 } as Transaction
+    // A new amount would leave the old credit behind; another kind never has one.
+    expect(transactionBody({ ...draft, kind: 'transfer', amount_cents: 200 }, current).counter_amount_cents).toBeNull()
+    expect(transactionBody({ ...draft, kind: 'transfer', account_id: 'a3' }, current).counter_amount_cents).toBeNull()
+    expect(transactionBody(draft, current).counter_amount_cents).toBeNull()
+    expect(transactionBody({ ...draft, kind: 'transfer' }).counter_amount_cents).toBeNull()
     expect(transactionBody({ ...draft, kind: 'transfer' }, current).counter_amount_cents).toBe(7)
     expect(transactionBody({ ...draft, kind: 'transfer', counter_account_id: 'a3' }, current).counter_amount_cents).toBeNull()
   })
@@ -149,6 +154,7 @@ describe('failures', () => {
   it('maps conflicts, field errors and connection problems', () => {
     expect(failure(412, 'version_conflict').kind).toBe('conflict')
     expect(failure(409, 'currency_immutable').fields).toEqual({ currency: 'currency_immutable' })
+    expect(failure(422, 'currency_counter_amount').fields).toEqual({ counter_account_id: 'currency_counter_amount' })
     expect(failure(422, 'category_depth').fields).toEqual({ parent_id: 'category_depth' })
     expect(failure(422, 'validation_failed', [{ field: 'name', code: 'max' }, { field: 'type', code: 'in' }]).fields)
       .toEqual({ name: 'max', type: 'invalid' })
@@ -159,7 +165,7 @@ describe('failures', () => {
 
   it('has a message in both languages for every failure', () => {
     const keys = ['conflict', 'gone', 'network', 'rate', 'busy', 'validation', 'category_depth', 'currency_immutable',
-      'invalid_reference', 'write_rejected', 'identity_field_immutable', 'unknown'] as const
+      'currency_counter_amount', 'invalid_reference', 'write_rejected', 'identity_field_immutable', 'unknown'] as const
     for (const key of keys) {
       expect(ptBR.errors[key]).toBeTruthy()
       expect(en.errors[key]).toBeTruthy()

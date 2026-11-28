@@ -139,7 +139,8 @@
     "positive": "Informe um valor maior que zero.",
     "dateRequired": "Informe a data.",
     "accountRequired": "Escolha uma conta.",
-    "sameAccount": "O destino precisa ser outra conta."
+    "sameAccount": "O destino precisa ser outra conta.",
+    "currency_counter_amount": "Entre moedas diferentes, o valor creditado ainda não pode ser informado aqui. Não é possível criar essa transferência nem mudar o valor ou as contas."
   },
   "finance": {
     "sections": "Seções de Finanças",

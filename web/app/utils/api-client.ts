@@ -32,8 +32,12 @@ export interface ApiClientOptions {
   readCookies: () => string
   locale: () => string
   userId: () => string | null
-  /** The session is gone: 401, or another account signed in on this browser. */
+  /** The session is gone (401). */
   onSessionLost?: () => void
+  /** The server says another account is signed in on this browser. */
+  onAccountChanged?: () => void
+  /** True when another tab changed the account. The check reacts by itself. */
+  accountChanged?: () => boolean
 }
 
 type QueryValue = string | number | boolean | null | undefined
@@ -127,7 +131,15 @@ export function createApiClient(options: ApiClientOptions) {
     const needsUser = write && !WITHOUT_USER.has(path)
     if (needsUser && !userId) throw new ApiError(0, 'missing_user')
 
+    // Reads carry no user header, so a request must not cross a change of account.
+    const guardAccount = () => {
+      if (options.accountChanged?.() || (userId !== null && options.userId() !== userId)) {
+        throw new ApiError(0, 'account_changed')
+      }
+    }
+
     const attempt = async () => {
+      guardAccount()
       const headers: Record<string, string> = {
         Accept: 'application/json, application/problem+json',
         'Accept-Language': options.locale(),
@@ -157,16 +169,23 @@ export function createApiClient(options: ApiClientOptions) {
     }
     if (!response.ok) {
       const error = await toApiError(response)
-      if (error.status === 401 || error.code === 'user_mismatch') options.onSessionLost?.()
+      if (error.status === 401) options.onSessionLost?.()
+      if (error.code === 'user_mismatch') options.onAccountChanged?.()
       throw error
     }
+    // Logout answers 204 and must be able to finish.
     if (response.status === 204) return undefined as T
 
+    let data: T
     try {
-      return (await response.json()) as T
+      data = (await response.json()) as T
     } catch {
       throw new ApiError(response.status, 'invalid_response')
     }
+    // The answer may already belong to the other account: it is thrown away.
+    guardAccount()
+
+    return data
   }
 
   return { request, refreshCsrf }
