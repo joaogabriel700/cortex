@@ -38,9 +38,13 @@ class AccountController extends RecordController
             throw Fields::failure($errors);
         }
 
-        $rows = $this->listQuery($request, 'accounts')->get();
+        $includeArchived = $this->includeArchived($request);
         $history = Balances::historyDates($asOf, (int) $points);
-        $byDate = $balances->at($user->id, array_values(array_unique([$asOf, ...$history])));
+        // Accounts, balances and totals all come from this one read.
+        ['accounts' => $accounts, 'balances' => $byDate] = $balances->snapshot(
+            $user->id, array_values(array_unique([$asOf, ...$history])),
+        );
+        $rows = collect($accounts)->filter(fn (object $row) => $includeArchived || $row->archived_at === null)->values();
 
         return response()->json([
             'data' => $rows->map(fn (object $row) => $this->writer->toArray($row) + [
@@ -51,7 +55,7 @@ class AccountController extends RecordController
                     array_filter($history, fn (string $date) => $date >= $row->opening_date),
                 )),
             ])->all(),
-            'meta' => ['as_of' => $asOf, 'totals' => $balances->totals($user->id, $byDate, $asOf)],
+            'meta' => ['as_of' => $asOf, 'totals' => $balances->totals($accounts, $byDate, $asOf)],
         ]);
     }
 

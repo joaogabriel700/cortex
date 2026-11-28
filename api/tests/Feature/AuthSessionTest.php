@@ -182,6 +182,13 @@ it('answers 401 without a session, also to a bearer token', function () {
     (new Browser($this))->get('/api/v1/auth/session', ['Authorization' => 'Bearer 1|forged'])->assertUnauthorized();
 });
 
+it('answers the 401 Problem to a client that does not ask for JSON', function (?string $accept) {
+    $this->call('GET', '/api/v1/auth/session', server: ['HTTP_ACCEPT' => $accept])
+        ->assertUnauthorized()
+        ->assertJsonPath('code', 'unauthenticated')
+        ->assertHeader('Content-Type', 'application/problem+json');
+})->with(['no Accept header' => [null], 'a browser Accept header' => ['text/html']]);
+
 it('ends a session after 14 days without use, renewing it on every use', function () {
     $user = person();
     $browser = new Browser($this);

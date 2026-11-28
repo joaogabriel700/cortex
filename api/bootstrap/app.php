@@ -25,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // There is no login page: without this, a guest who does not ask for JSON gets a 500
+        // from the redirect to a missing route instead of the 401.
+        $middleware->redirectGuestsTo(fn () => null);
+
         $middleware->prepend(ApiSecurityHeaders::class);
         $middleware->append(LimitApiBody::class);
 

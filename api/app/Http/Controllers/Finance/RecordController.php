@@ -36,8 +36,7 @@ abstract class RecordController extends Controller
         return response()->json(['data' => $this->writer->toArray($row)], $status, ['ETag' => $this->writer->etag($row)]);
     }
 
-    /** Live records of the user, complete (these lists are not paginated). */
-    protected function listQuery(Request $request, string $table): Builder
+    protected function includeArchived(Request $request): bool
     {
         $archived = $request->query('include_archived', 'false');
 
@@ -45,10 +44,18 @@ abstract class RecordController extends Controller
             throw Fields::failure([['include_archived', 'boolean']]);
         }
 
+        return $archived === 'true';
+    }
+
+    /** Live records of the user, complete (these lists are not paginated). */
+    protected function listQuery(Request $request, string $table): Builder
+    {
+        $includeArchived = $this->includeArchived($request);
+
         return DB::table($table)
             ->where('user_id', $request->user()->id)
             ->whereNull('deleted_at')
-            ->when($archived === 'false', fn (Builder $query) => $query->whereNull('archived_at'))
+            ->when(! $includeArchived, fn (Builder $query) => $query->whereNull('archived_at'))
             ->orderBy('sort_order')
             ->orderBy('id');
     }
