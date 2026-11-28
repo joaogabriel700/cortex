@@ -1,0 +1,44 @@
+# The owner's REAL data, local use only. Overlay on compose.yaml, always driven by scripts/real.sh
+# (make real-*), from a separate checkout. Do not run `docker compose` with this file by hand.
+#
+# - Own project, port and image tags: building the demo never changes what this stack runs.
+# - External volumes: `docker compose down -v` does not remove them.
+name: ${CORTEX_REAL_PROJECT:?run it through scripts/real.sh}
+
+x-real-env: &real-env
+  APP_ENV: production
+  APP_URL: http://localhost:${CORTEX_REAL_PORT:?}
+  SANCTUM_STATEFUL_DOMAINS: localhost:${CORTEX_REAL_PORT}
+  # Cookies on localhost are shared between ports: keep the session apart from the demo's.
+  SESSION_COOKIE: cortex-real-session
+
+x-image: &real-image
+  image: cortex-api:${CORTEX_REAL_PROJECT}
+
+services:
+  init-secrets: *real-image
+  migrate:
+    <<: *real-image
+    environment: *real-env
+  api:
+    <<: *real-image
+    pull_policy: never # built only by install and update
+    environment: *real-env
+  worker:
+    <<: *real-image
+    environment: *real-env
+  scheduler:
+    <<: *real-image
+    environment: *real-env
+  web:
+    image: cortex-web:${CORTEX_REAL_PROJECT}
+    pull_policy: never
+    ports: !override ["127.0.0.1:${CORTEX_REAL_PORT}:8080"] # loopback only
+
+volumes:
+  db_data: { external: true, name: "${CORTEX_REAL_PROJECT}_db_data" }
+  app_files: { external: true, name: "${CORTEX_REAL_PROJECT}_app_files" }
+  secrets_runtime: { external: true, name: "${CORTEX_REAL_PROJECT}_secrets_runtime" }
+  secrets_owner: { external: true, name: "${CORTEX_REAL_PROJECT}_secrets_owner" }
+  secrets_maintenance: { external: true, name: "${CORTEX_REAL_PROJECT}_secrets_maintenance" }
+  secrets_superuser: { external: true, name: "${CORTEX_REAL_PROJECT}_secrets_superuser" }

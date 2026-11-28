@@ -1,0 +1,218 @@
+#!/usr/bin/env bash
+# Manages the stack that holds the owner's real data. Only the owner runs this, from a separate
+# checkout (for example ~/cortex-real). There is deliberately no command that deletes data.
+#
+# Overrides, meant for throwaway tests: CORTEX_REAL_PROJECT (cortex-real or cortex-rt-*),
+# CORTEX_REAL_PORT, CORTEX_BACKUP_DIR.
+set -euo pipefail
+umask 077
+export LC_ALL=C
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+export CORTEX_REAL_PROJECT="${CORTEX_REAL_PROJECT:-cortex-real}"
+export CORTEX_REAL_PORT="${CORTEX_REAL_PORT:-8090}"
+BACKUP_DIR="${CORTEX_BACKUP_DIR:-$HOME/cortex-backups/$CORTEX_REAL_PROJECT}"
+MARKER="$ROOT/.cortex-real"
+VOLUMES=(db_data app_files secrets_runtime secrets_owner secrets_maintenance secrets_superuser)
+APP_SERVICES=(web api worker scheduler)
+
+die() { echo "erro: $*" >&2; exit 1; }
+say() { echo "== $*"; }
+
+case "$CORTEX_REAL_PROJECT" in
+    cortex-real | cortex-rt-*) ;;
+    *) die "CORTEX_REAL_PROJECT deve ser cortex-real ou cortex-rt-*" ;;
+esac
+[[ "$CORTEX_REAL_PORT" =~ ^[0-9]+$ ]] || die "CORTEX_REAL_PORT invalida"
+case "$CORTEX_REAL_PORT" in 8080 | 3000) die "a porta $CORTEX_REAL_PORT pertence a demo ou ao desenvolvimento" ;; esac
+
+# -p and -f are explicit, so COMPOSE_PROJECT_NAME or COMPOSE_FILE cannot redirect a command.
+dc() {
+    docker compose -p "$CORTEX_REAL_PROJECT" --project-directory "$ROOT" \
+        -f "$ROOT/compose.yaml" -f "$ROOT/compose.real.yaml" "$@"
+}
+
+# psql and pg tools run inside the database container (local socket, bootstrap superuser).
+pg() { dc exec -T db "$@"; }
+sql() { pg psql -X -v ON_ERROR_STOP=1 -U postgres -d "$1" -Atqc "$2" </dev/null; }
+
+require_installed() {
+    [ -f "$MARKER" ] || die "este checkout nao e o da pilha real (falta .cortex-real). Veja o README."
+    [ "$(cat "$MARKER")" = "$CORTEX_REAL_PROJECT" ] || die "este checkout pertence a outro projeto: $(cat "$MARKER")"
+    docker volume inspect "${CORTEX_REAL_PROJECT}_db_data" >/dev/null 2>&1 \
+        || die "o volume do banco nao existe. Nada foi criado; verifique o Docker antes de continuar."
+}
+
+prepare_backup_dir() {
+    local resolved
+    resolved="$(realpath -m "$BACKUP_DIR")"
+    case "$resolved/" in
+        /mnt/*) die "backup em /mnt (disco do Windows, possivelmente OneDrive) nao e permitido: $resolved" ;;
+        "$ROOT"/*) die "o backup deve ficar fora do repositorio: $resolved" ;;
+    esac
+    mkdir -p "$resolved"
+    if git -C "$resolved" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        die "o backup nao pode ficar dentro de um repositorio git: $resolved"
+    fi
+    chmod 700 "$resolved"
+    BACKUP_DIR="$resolved"
+}
+
+start_db() { dc up -d --wait --wait-timeout 180 db >/dev/null; }
+
+# Prints the path of the new backup on stdout; messages go to stderr.
+backup() {
+    local label="${1:-manual}" file
+    prepare_backup_dir
+    start_db >&2
+    file="$BACKUP_DIR/cortex-$(date -u +%Y%m%dT%H%M%SZ)-$label.dump"
+    [ ! -e "$file" ] || die "ja existe: $file"
+    pg pg_dump -U postgres -d cortex --format=custom </dev/null >"$file.partial" \
+        || { rm -f "$file.partial"; die "pg_dump falhou; nenhum backup foi gravado"; }
+    # A backup only counts if its table of contents can be read back.
+    pg pg_restore --list <"$file.partial" >/dev/null \
+        || { rm -f "$file.partial"; die "o arquivo gerado nao e um backup legivel"; }
+    chmod 600 "$file.partial"
+    mv "$file.partial" "$file"
+    echo "$file"
+}
+
+build() { say "construindo as imagens"; dc build api web; }
+
+up() {
+    dc up -d --no-build --wait --wait-timeout 300
+    say "pronto em http://localhost:$CORTEX_REAL_PORT"
+}
+
+cmd_install() {
+    if [ -f "$MARKER" ]; then die "ja instalado neste checkout; use start ou update"; fi
+    [ ! -d "$ROOT/api/vendor" ] && [ ! -d "$ROOT/web/node_modules" ] \
+        || die "este parece ser um checkout de desenvolvimento. Instale a partir de um clone separado."
+    cat <<EOF
+Isto cria a pilha de DADOS REAIS:
+  projeto:  $CORTEX_REAL_PROJECT
+  endereco: http://localhost:$CORTEX_REAL_PORT (somente neste computador)
+  codigo:   $ROOT
+  backups:  $BACKUP_DIR
+EOF
+    local answer=""
+    read -r -p 'Digite "instalar" para continuar: ' answer || true
+    [ "$answer" = "instalar" ] || die "cancelado"
+    prepare_backup_dir
+    local v
+    for v in "${VOLUMES[@]}"; do
+        if docker volume inspect "${CORTEX_REAL_PROJECT}_$v" >/dev/null 2>&1; then
+            say "volume ja existe e sera reaproveitado: ${CORTEX_REAL_PROJECT}_$v"
+        else
+            docker volume create --label cortex.real-data=true "${CORTEX_REAL_PROJECT}_$v" >/dev/null
+        fi
+    done
+    echo "$CORTEX_REAL_PROJECT" >"$MARKER"
+    build
+    up
+    say "crie seu usuario com: make real-user"
+}
+
+cmd_start() { require_installed; up; }
+
+# `stop`, not `down`: the containers stay, so the volumes never look unused to a prune.
+cmd_stop() { require_installed; dc stop; }
+
+cmd_status() { require_installed; dc ps -a; }
+
+cmd_user() { require_installed; dc exec api php artisan cortex:user:create; }
+
+cmd_reset_password() {
+    require_installed
+    [ -n "${1:-}" ] || die "informe o e-mail"
+    dc exec api php artisan cortex:user:reset-password "$1"
+}
+
+cmd_backup() {
+    require_installed
+    local file
+    file="$(backup "${1:-manual}")"
+    say "backup gravado: $file"
+}
+
+# The dump is loaded into a new database and only then swapped in. The previous database is
+# renamed, never dropped.
+cmd_restore() {
+    require_installed
+    local file="${1:-}" answer="" stamp safety
+    [ -n "$file" ] && [ -f "$file" ] || die "informe um arquivo de backup existente"
+    file="$(realpath "$file")"
+    start_db
+    pg pg_restore --list <"$file" >/dev/null || die "arquivo de backup ilegivel: $file"
+    echo "Restaurar $file em $CORTEX_REAL_PROJECT. O banco atual sera guardado com outro nome."
+    read -r -p 'Digite "restaurar" para continuar: ' answer || true
+    [ "$answer" = "restaurar" ] || die "cancelado"
+
+    stamp="$(date -u +%Y%m%d%H%M%S)"
+    dc stop "${APP_SERVICES[@]}" >/dev/null
+    safety="$(backup antes-de-restaurar)"
+    say "copia do estado atual: $safety"
+
+    # Same database-level rules as docker/postgres/init/01-roles.sh (a dump does not carry them).
+    pg psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -q <<SQL
+CREATE DATABASE cortex_restore_$stamp OWNER app_owner TEMPLATE template0;
+REVOKE ALL ON DATABASE cortex_restore_$stamp FROM PUBLIC;
+REVOKE TEMPORARY ON DATABASE cortex_restore_$stamp FROM app_owner, app_auth, app_runtime, app_maintenance;
+GRANT CONNECT ON DATABASE cortex_restore_$stamp TO app_runtime, app_maintenance;
+SQL
+    pg pg_restore -U postgres -d "cortex_restore_$stamp" --exit-on-error --single-transaction <"$file" \
+        || die "a restauracao falhou. O banco atual nao foi alterado. Rode 'make real-start' para voltar."
+    sql "cortex_restore_$stamp" 'REVOKE CREATE ON SCHEMA public FROM PUBLIC'
+    [ "$(sql "cortex_restore_$stamp" "SELECT count(*) > 0 FROM migrations")" = "t" ] \
+        || die "o backup nao tem o historico de migrations. O banco atual nao foi alterado."
+
+    pg psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -q --single-transaction <<SQL
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+ WHERE datname IN ('cortex', 'cortex_restore_$stamp') AND pid <> pg_backend_pid() \g /dev/null
+ALTER DATABASE cortex RENAME TO cortex_before_$stamp;
+ALTER DATABASE cortex_restore_$stamp RENAME TO cortex;
+SQL
+    say "banco restaurado; o anterior ficou como cortex_before_$stamp"
+    # An older dump may need newer migrations: `up` runs the migrate service first.
+    up
+}
+
+cmd_update() {
+    require_installed
+    [ -z "$(git -C "$ROOT" status --porcelain)" ] || die "o checkout real tem alteracoes locais; nada foi atualizado"
+    local file
+    file="$(backup antes-de-atualizar)"
+    say "backup antes de atualizar: $file"
+    git -C "$ROOT" pull --ff-only
+    # Run the rest from the freshly pulled version of this script.
+    exec "$ROOT/scripts/real.sh" apply-update "$file"
+}
+
+cmd_apply_update() {
+    require_installed
+    [ -f "${1:-}" ] || die "apply-update so roda a partir de update, depois do backup"
+    build
+    # New migrations must not run while the old version is writing.
+    dc stop "${APP_SERVICES[@]}" >/dev/null
+    up || die "a atualizacao falhou. Backup anterior: $1 (veja o README, secao de restauracao)"
+}
+
+main() {
+    local command="${1:-}"
+    [ $# -gt 0 ] && shift
+    case "$command" in
+        install) cmd_install ;;
+        start) cmd_start ;;
+        stop) cmd_stop ;;
+        status) cmd_status ;;
+        user) cmd_user ;;
+        reset-password) cmd_reset_password "$@" ;;
+        backup) cmd_backup "$@" ;;
+        restore) cmd_restore "$@" ;;
+        update) cmd_update ;;
+        apply-update) cmd_apply_update "$@" ;;
+        *) die "uso: scripts/real.sh install|start|stop|status|user|reset-password EMAIL|backup|restore ARQUIVO|update" ;;
+    esac
+}
+
+main "$@"; exit
