@@ -1,0 +1,41 @@
+/* App-only rules: what the static prototype did not need. Tokens only, no new colors. */
+:where(.nav button) { width: 100%; background: none; border: 0; cursor: pointer; text-align: left; font-size: var(--fs-14); }
+.brand img { width: 30px; height: 30px; }
+.topbar h1 { margin: 0; }
+
+.skip-link { position: fixed; z-index: 200; left: var(--s-3); top: var(--s-3); padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--surface-3); color: var(--text-1); transform: translateY(-200%); }
+.skip-link:focus-visible { transform: none; }
+
+.input select { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; cursor: pointer; }
+.input select:focus-visible { box-shadow: none; }
+.input option { background: var(--surface-3); color: var(--text-1); }
+.input input:disabled, .input select:disabled { cursor: not-allowed; }
+
+/* Native <dialog>: focus trap, Escape and focus return come from the browser.
+   :where() has no specificity, so the prototype rules for .modal keep winning. */
+:where(dialog.modal) { margin: 0; right: auto; bottom: auto; border: 0; color: var(--text-1); max-width: 100vw; }
+dialog.modal::backdrop { background: var(--overlay); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html:has(dialog[open]) { overflow: hidden; }
+.modal-head .spacer { flex: 1; }
+
+.options { margin: 0 0 var(--s-5); padding: 0; border: 0; }
+.options legend { padding: 0; margin-bottom: var(--s-2); }
+.opt { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3); margin-bottom: var(--s-2); border: 1px solid var(--border-1); border-radius: var(--r-md); cursor: pointer; transition: border-color var(--d-fast), background var(--d-fast); }
+.opt:hover { background: var(--surface-2); }
+.opt:has(input:checked) { border-color: var(--axon-400); background: var(--surface-2); }
+.opt input { accent-color: var(--axon-400); margin-top: 3px; }
+.opt small { display: block; color: var(--text-3); margin-top: 2px; }
+
+.more-nav { margin: 0 0 var(--s-5); }
+.toasts > div { display: contents; }
+
+@media (max-width: 760px) {
+  .btn-lg, .modal .btn { --h: 44px; }
+  .modal { padding-bottom: calc(var(--s-6) + env(safe-area-inset-bottom)); }
+  /* The fade above the bar must not paint over the "+" button. */
+  .bottomnav .fab { position: relative; z-index: 1; }
+  .bottomnav small { margin-top: -3px; font-size: 9px; line-height: 1; }
+}
+
+.sidebar-foot .btn { justify-content: flex-start; }
+@media (min-width: 761px) and (max-width: 1100px) { .sidebar-foot .btn { justify-content: center; padding: 0; } }

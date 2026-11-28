@@ -1,0 +1,118 @@
+/* Copied from the approved prototype (design/prototipos/assets/cortex.css). Do not add colors here. */
+/* =====================================================================
+   CORTEX · Design tokens + componentes base (protótipo estático)
+   Fonte da verdade dos valores: design/design-system.md
+   ===================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Cor: superfícies ---------- */
+  --bg-0: #07080D;          /* fundo do app */
+  --bg-1: #0B0D14;          /* sidebar, barra inferior */
+  --surface-1: #10131C;     /* card */
+  --surface-2: #161A26;     /* card elevado, hover de linha */
+  --surface-3: #1E2333;     /* campo ativo, popover */
+  --overlay: rgba(5, 6, 10, .72);
+
+  --border-1: rgba(255, 255, 255, .06);
+  --border-2: rgba(255, 255, 255, .10);
+  --border-3: rgba(255, 255, 255, .16);
+
+  /* ---------- Cor: texto (contraste medido sobre --surface-1) ---------- */
+  --text-1: #EEF0F7;        /* 16.3:1 */
+  --text-2: #A9AEC2;        /* 8.4:1  */
+  --text-3: #8A8FA6;        /* 5.8:1  — mínimo para texto */
+  --text-off: #545A70;      /* só desabilitado / decorativo */
+
+  /* ---------- Cor: marca (sinapse) ---------- */
+  --axon-300: #8FF3E3;
+  --axon-400: #5EEAD4;      /* primária */
+  --axon-500: #2DD4BF;
+  --axon-900: #0B2B28;
+  --dendrite-300: #D2B6FF;
+  --dendrite-400: #B98CFF;  /* secundária */
+  --dendrite-900: #241A3A;
+  --signal-400: #7C9BFF;    /* ponte do gradiente / links */
+  --grad-synapse: linear-gradient(120deg, #5EEAD4 0%, #7C9BFF 55%, #B98CFF 100%);
+  --on-accent: #04130F;     /* texto sobre --axon-400 (12.8:1) */
+
+  /* ---------- Cor: módulos ---------- */
+  --mod-financas: #B4F06A;
+  --mod-tarefas: #FFB547;
+  --mod-estudos: #B98CFF;
+  --mod-objetivos: #FF8A9A;
+  --mod-carreira: #5CC8FF;
+
+  /* ---------- Cor: áreas de tarefa (decisão 17) ---------- */
+  --area-trabalho: #5CC8FF;
+  --area-estudos: #B98CFF;
+  --area-pessoal: #FF9F6E;
+  --area-fe: #F0A6CA;
+
+  /* ---------- Cor: semântica ---------- */
+  --success: #4ADE80;  --success-bg: rgba(74, 222, 128, .12);
+  --warning: #FBBF24;  --warning-bg: rgba(251, 191, 36, .12);
+  --danger:  #FF6B81;  --danger-bg:  rgba(255, 107, 129, .12);
+  --info:    #60A5FA;  --info-bg:    rgba(96, 165, 250, .12);
+
+  /* ---------- Gráficos ---------- */
+  --chart-planned: #3A4160;      /* previsto: trilho/contorno */
+  --chart-actual: var(--axon-400);
+  --chart-over: var(--danger);
+  --chart-grid: rgba(255, 255, 255, .05);
+
+  /* ---------- Tipografia ---------- */
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+
+  --fs-11: .6875rem; --fs-12: .75rem; --fs-13: .8125rem; --fs-14: .875rem;
+  --fs-16: 1rem; --fs-18: 1.125rem; --fs-20: 1.25rem; --fs-24: 1.5rem;
+  --fs-32: 2rem; --fs-40: 2.5rem; --fs-56: 3.5rem;
+
+  /* ---------- Espaço (base 4) ---------- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+
+  /* ---------- Raio ---------- */
+  --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px; --r-2xl: 28px; --r-full: 999px;
+
+  /* ---------- Sombra (elevação) ---------- */
+  --sh-1: inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.45);
+  --sh-2: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 30px -10px rgba(0,0,0,.7);
+  --sh-3: inset 0 1px 0 rgba(255,255,255,.06), 0 30px 80px -20px rgba(0,0,0,.85), 0 0 0 1px var(--border-2);
+
+  /* ---------- Brilho ---------- */
+  --glow-axon: 0 0 0 1px rgba(94,234,212,.40), 0 0 28px -6px rgba(94,234,212,.55);
+  --glow-dendrite: 0 0 0 1px rgba(185,140,255,.40), 0 0 28px -6px rgba(185,140,255,.55);
+  --glow-danger: 0 0 0 1px rgba(255,107,129,.45), 0 0 24px -6px rgba(255,107,129,.5);
+  --focus-ring: 0 0 0 2px var(--bg-0), 0 0 0 4px var(--axon-400);
+
+  /* ---------- Movimento ---------- */
+  --d-instant: 80ms; --d-fast: 140ms; --d-base: 220ms; --d-slow: 360ms; --d-scene: 600ms; --d-ambient: 1600ms;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-in: cubic-bezier(.5, 0, .75, 0);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --stagger: 40ms;
+
+  /* ---------- Layout ---------- */
+  --sidebar-w: 248px;
+  --topbar-h: 64px;
+  --bottomnav-h: 68px;
+  --content-max: 1320px;
+}
+
+/* Movimento reduzido: pelo sistema OU pela opção do app (data-motion) */
+html[data-motion="reduced"] {
+  --d-base: 160ms; --d-slow: 200ms; --d-scene: 240ms; --stagger: 0ms;
+  --ease-spring: var(--ease-out);
+}
+html[data-motion="off"] {
+  --d-instant: 0ms; --d-fast: 0ms; --d-base: 0ms; --d-slow: 0ms; --d-scene: 0ms; --stagger: 0ms;
+}
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}
