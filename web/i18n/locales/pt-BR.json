@@ -151,7 +151,9 @@
     "occurrence_already_confirmed": "Este vencimento já foi confirmado. Feche e confira a lista.",
     "occurrence_skipped": "Este vencimento foi pulado.",
     "lastFour": "Informe exatamente os 4 últimos dígitos.",
-    "has_live_children": "Este recorrente já tem vencimento confirmado ou pulado. Preencha \"Termina em\" para encerrar."
+    "has_live_children": "Este recorrente já tem vencimento confirmado ou pulado. Preencha \"Termina em\" para encerrar.",
+    "webLink": "Use um endereço que comece com http:// ou https://.",
+    "goal_source_taken": "Essa conta ou investimento já está ligado a outro objetivo em aberto."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -161,7 +163,8 @@
     "categories": "Categorias",
     "recurrences": "Recorrentes",
     "cards": "Cartões",
-    "investments": "Investimentos"
+    "investments": "Investimentos",
+    "goals": "Objetivos"
   },
   "kinds": {
     "income": "Receita",
@@ -558,5 +561,37 @@
       "crypto": "Cripto",
       "other": "Outro"
     }
+  },
+  "goals": {
+    "subtitle": "O que você quer juntar ou comprar, ligado ao seu dinheiro.",
+    "new": "Novo objetivo",
+    "edit": "Editar objetivo",
+    "saved": "Objetivo salvo",
+    "name": "O que é",
+    "price": "Preço",
+    "quantity": "Quantidade",
+    "source": "Já guardado vem de",
+    "manual": "Valor informado por mim",
+    "fromAccount": "Saldo da conta {name}",
+    "fromProduct": "Investimento {name}",
+    "linkedHint": "O valor acompanha o saldo. Cada conta ou investimento vale para um objetivo.",
+    "alreadySaved": "Já guardado",
+    "priority": "Prioridade",
+    "priorities": {
+      "1": "Alta",
+      "2": "Média",
+      "3": "Baixa"
+    },
+    "date": "Prazo",
+    "link": "Link",
+    "markBought": "Marcar como comprado",
+    "reopen": "Voltar para em aberto",
+    "bought": "Comprado",
+    "openLink": "Abrir o link de {name}",
+    "progress": "{saved} de {target} ({percent}%)",
+    "until": "até {date}",
+    "perMonth": "guardar {amount} por mês",
+    "emptyTitle": "Nenhum objetivo ainda",
+    "emptyText": "Cadastre algo que você quer juntar ou comprar."
   }
 }

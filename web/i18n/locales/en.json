@@ -151,7 +151,9 @@
     "occurrence_already_confirmed": "This due date is already confirmed. Close and check the list.",
     "occurrence_skipped": "This due date was skipped.",
     "lastFour": "Enter exactly the last 4 digits.",
-    "has_live_children": "This recurring entry has confirmed or skipped dates. Fill in \"Ends on\" to end it."
+    "has_live_children": "This recurring entry has confirmed or skipped dates. Fill in \"Ends on\" to end it.",
+    "webLink": "Use an address starting with http:// or https://.",
+    "goal_source_taken": "This account or investment is already linked to another open goal."
   },
   "finance": {
     "sections": "Finance sections",
@@ -161,7 +163,8 @@
     "categories": "Categories",
     "recurrences": "Recurring",
     "cards": "Cards",
-    "investments": "Investments"
+    "investments": "Investments",
+    "goals": "Goals"
   },
   "kinds": {
     "income": "Income",
@@ -558,5 +561,37 @@
       "crypto": "Crypto",
       "other": "Other"
     }
+  },
+  "goals": {
+    "subtitle": "What you want to save for or buy, linked to your money.",
+    "new": "New goal",
+    "edit": "Edit goal",
+    "saved": "Goal saved",
+    "name": "What it is",
+    "price": "Price",
+    "quantity": "Quantity",
+    "source": "Saved amount comes from",
+    "manual": "The amount I enter",
+    "fromAccount": "Balance of {name}",
+    "fromProduct": "Investment {name}",
+    "linkedHint": "The amount follows the balance. Each account or investment counts for one goal.",
+    "alreadySaved": "Already saved",
+    "priority": "Priority",
+    "priorities": {
+      "1": "High",
+      "2": "Medium",
+      "3": "Low"
+    },
+    "date": "Deadline",
+    "link": "Link",
+    "markBought": "Mark as bought",
+    "reopen": "Reopen",
+    "bought": "Bought",
+    "openLink": "Open the link of {name}",
+    "progress": "{saved} of {target} ({percent}%)",
+    "until": "by {date}",
+    "perMonth": "save {amount} a month",
+    "emptyTitle": "No goals yet",
+    "emptyText": "Add something you want to save for or buy."
   }
 }

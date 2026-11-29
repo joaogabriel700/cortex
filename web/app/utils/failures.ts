@@ -40,7 +40,7 @@ export function describeFailure(error: unknown): Failure {
 
     return failure('fields', 'validation', fields)
   }
-  if (['invalid_reference', 'write_rejected', 'identity_field_immutable', 'occurrence_already_confirmed', 'occurrence_skipped', 'has_live_children'].includes(error.code)) {
+  if (['invalid_reference', 'write_rejected', 'identity_field_immutable', 'occurrence_already_confirmed', 'occurrence_skipped', 'has_live_children', 'goal_source_taken'].includes(error.code)) {
     return failure('refused', error.code)
   }
 
