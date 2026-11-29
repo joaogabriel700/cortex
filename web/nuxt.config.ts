@@ -35,8 +35,9 @@ export default defineNuxtConfig({
     strategy: 'no_prefix',
     defaultLocale: 'pt-BR',
     locales: [
-      { code: 'pt-BR', language: 'pt-BR', name: 'Português (Brasil)', file: 'pt-BR.json' },
-      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+      // No "file": the texts go inside the main bundle (app/plugins/messages.ts).
+      { code: 'pt-BR', language: 'pt-BR', name: 'Português (Brasil)' },
+      { code: 'en', language: 'en-US', name: 'English' },
     ],
     detectBrowserLanguage: { useCookie: true, cookieKey: 'cortex_locale', fallbackLocale: 'pt-BR' },
   },
