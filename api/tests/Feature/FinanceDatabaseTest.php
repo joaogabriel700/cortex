@@ -160,7 +160,7 @@ function seedCategories(string $userId): void
 }
 
 const SYNC_TABLES = [
-    'accounts', 'categories', 'credit_cards', 'card_invoices', 'goals', 'tasks', 'task_checks', 'courses', 'concepts', 'concept_links', 'investment_products', 'investment_rates',
+    'accounts', 'categories', 'credit_cards', 'card_invoices', 'goals', 'tasks', 'task_checks', 'courses', 'concepts', 'concept_links', 'goal_links', 'job_applications', 'achievements', 'ideas', 'investment_products', 'investment_rates',
     'investment_balance_checks', 'recurrences', 'recurrence_occurrences', 'monthly_plans', 'monthly_plan_items',
     'card_purchases', 'card_installments', 'transactions', 'budgets', 'import_batches', 'import_rows',
 ];

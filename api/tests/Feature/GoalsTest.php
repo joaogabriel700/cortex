@@ -12,7 +12,7 @@ function goalBody(array $extra = []): array
     return $extra + [
         'id' => (string) Str::uuid7(), 'name' => 'Notebook', 'unit_price_cents' => 5000, 'quantity' => 2, 'saved_cents' => 700,
         'currency' => 'BRL', 'priority' => 1, 'link' => 'https://example.com/item', 'target_date' => null,
-        'purchased_at' => null, 'account_id' => null, 'investment_product_id' => null,
+        'purchased_at' => null, 'account_id' => null, 'investment_product_id' => null, 'task_ids' => [], 'course_ids' => [],
     ];
 }
 

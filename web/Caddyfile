@@ -42,6 +42,7 @@
 		@upload path /api/v1/imports /api/v1/imports/inspect
 		@sync path /api/v1/sync/push
 		@confirm path_regexp ^/api/v1/imports/[^/]+/confirm$
+		@concept path /api/v1/concepts /api/v1/concepts/*
 
 		handle @restore {
 			request_body {
@@ -56,6 +57,12 @@
 			reverse_proxy api:8080
 		}
 		handle @sync {
+			request_body {
+				max_size 1MiB
+			}
+			reverse_proxy api:8080
+		}
+		handle @concept {
 			request_body {
 				max_size 1MiB
 			}

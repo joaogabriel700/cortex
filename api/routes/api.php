@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\Career\AchievementController;
+use App\Http\Controllers\Career\ApplicationController;
 use App\Http\Controllers\Finance\AccountController;
 use App\Http\Controllers\Finance\BudgetController;
 use App\Http\Controllers\Finance\CardController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Finance\RecurrenceController;
 use App\Http\Controllers\Finance\TodayController;
 use App\Http\Controllers\Finance\TransactionController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Ideas\IdeaController;
 use App\Http\Controllers\Internal\TickController;
 use App\Http\Controllers\Studies\ConceptController;
 use App\Http\Controllers\Studies\CourseController;
@@ -123,4 +126,18 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::put('/concepts/{id}', [ConceptController::class, 'update'])->whereUuid('id')->name('concepts.update');
     Route::post('/concepts/{id}/review', [ConceptController::class, 'review'])->whereUuid('id')->name('concepts.review');
     Route::delete('/concepts/{id}', [ConceptController::class, 'destroy'])->whereUuid('id')->name('concepts.destroy');
+
+    Route::get('/job-applications', [ApplicationController::class, 'index'])->name('applications.index');
+    Route::post('/job-applications', [ApplicationController::class, 'store'])->name('applications.store');
+    Route::put('/job-applications/{id}', [ApplicationController::class, 'update'])->whereUuid('id')->name('applications.update');
+    Route::delete('/job-applications/{id}', [ApplicationController::class, 'destroy'])->whereUuid('id')->name('applications.destroy');
+    Route::get('/achievements', [AchievementController::class, 'index'])->name('achievements.index');
+    Route::post('/achievements', [AchievementController::class, 'store'])->name('achievements.store');
+    Route::put('/achievements/{id}', [AchievementController::class, 'update'])->whereUuid('id')->name('achievements.update');
+    Route::delete('/achievements/{id}', [AchievementController::class, 'destroy'])->whereUuid('id')->name('achievements.destroy');
+    Route::get('/ideas', [IdeaController::class, 'index'])->name('ideas.index');
+    Route::post('/ideas', [IdeaController::class, 'store'])->name('ideas.store');
+    Route::put('/ideas/{id}', [IdeaController::class, 'update'])->whereUuid('id')->name('ideas.update');
+    Route::delete('/ideas/{id}', [IdeaController::class, 'destroy'])->whereUuid('id')->name('ideas.destroy');
+    Route::post('/ideas/{id}/convert', [IdeaController::class, 'convert'])->whereUuid('id')->name('ideas.convert');
 });
