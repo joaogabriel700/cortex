@@ -11,7 +11,7 @@ export interface NavItem {
 
 export const TODAY: NavItem = { key: 'today', icon: Sun, color: 'var(--axon-400)', to: '/' }
 export const FINANCE: NavItem = { key: 'finance', icon: Wallet, color: 'var(--mod-financas)', to: '/financas' }
-export const TASKS: NavItem = { key: 'tasks', icon: ListChecks, color: 'var(--mod-tarefas)' }
+export const TASKS: NavItem = { key: 'tasks', icon: ListChecks, color: 'var(--mod-tarefas)', to: '/tarefas' }
 export const LATER: NavItem[] = [
   { key: 'studies', icon: BookOpen, color: 'var(--mod-estudos)' },
   { key: 'goals', icon: Target, color: 'var(--mod-objetivos)' },

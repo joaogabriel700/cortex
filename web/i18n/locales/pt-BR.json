@@ -511,7 +511,9 @@
     "late": "atrasada há {days} dia(s)",
     "dueToday": "vence hoje",
     "inDays": "em {days} dia(s)",
-    "more": "Em breve no Hoje"
+    "more": "Em breve no Hoje",
+    "tasks": "Tarefas de hoje",
+    "seeTasks": "Abrir Tarefas"
   },
   "investments": {
     "subtitle": "Aportes, resgates e rendimento. Entre as conferências o valor é estimado.",
@@ -634,5 +636,54 @@
     "counts": "{imported} novos, {matched} vinculados, {duplicate} repetidos",
     "undoAgain": "Toque de novo: apaga os lançamentos criados",
     "undone": "Importação desfeita"
+  },
+  "tasks": {
+    "new": "Nova tarefa",
+    "edit": "Editar",
+    "saved": "Salvo",
+    "title": "O que fazer",
+    "area": "Área",
+    "allAreas": "Todas",
+    "areas": {
+      "studies": "Estudos",
+      "work": "Trabalho",
+      "personal": "Pessoal",
+      "faith": "Fé"
+    },
+    "kinds": {
+      "once": "Tarefa",
+      "routine": "Rotina"
+    },
+    "frequency": {
+      "daily": "Todo dia",
+      "weekdays": "Dias úteis",
+      "days": "Dias específicos",
+      "weekly_count": "X vezes por semana"
+    },
+    "whichDays": "Quais dias",
+    "timesPerWeek": "Vezes por semana",
+    "weekCount": "{done} de {target} na semana",
+    "streak": "{count} dia seguido | {count} dias seguidos",
+    "streakWeeks": "{count} semana seguida | {count} semanas seguidas",
+    "late": "Atrasada · era {date}",
+    "moved": "Passou adiante",
+    "toToday": "Para hoje",
+    "toTomorrow": "Amanhã",
+    "reschedule": "Reagendar",
+    "newDate": "Nova data",
+    "discard": "Descartar",
+    "discardAgain": "Toque de novo para descartar",
+    "progress": "{done} de {total} concluídos",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Próxima semana",
+    "weekDays": "Dias da semana",
+    "backToToday": "Voltar para hoje",
+    "emptyDay": "Nada para este dia.",
+    "quickAdd": "Adicionar tarefa neste dia",
+    "add": "Adicionar",
+    "history": "Rotina nas últimas 5 semanas",
+    "historyLabel": "{done} de {total} rotinas cumpridas em 5 semanas",
+    "historyHint": "Quanto mais forte a cor, mais do dia foi cumprido. Rotinas de X vezes por semana não entram.",
+    "routines": "Minhas rotinas"
   }
 }

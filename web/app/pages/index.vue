@@ -19,6 +19,7 @@ interface Today {
   blocks: {
     month_summary: { data: MonthView['totals'] }
     upcoming_bills: { data: { items: Bill[]; totals: { currency: string; cents: number }[] } }
+    tasks_and_habits: { data: Pick<Day, 'routines' | 'tasks'> }
   }
 }
 
@@ -29,6 +30,10 @@ const { status: session } = useSessionState()
 useHead({ title: () => t('nav.today') })
 
 const { data, status, load } = useResource(async () => (await api.request<{ data: Today }>('GET', '/today')).data)
+
+const actions = useTaskActions(() => load({ silent: true }))
+const { busy } = actions
+const dayTasks = computed(() => data.value?.blocks.tasks_and_habits.data)
 
 const money = (cents: number, currency = data.value?.currency ?? 'BRL') => formatMoney(cents, locale.value, currency)
 const summary = computed(() => data.value?.blocks.month_summary.data)
@@ -51,6 +56,17 @@ const billName = (bill: Bill) =>
     <UiSkeleton v-if="status === 'loading'" />
     <UiLoadError v-else-if="status === 'error' || !summary || !bills" @retry="load()" />
     <template v-else>
+      <template v-if="dayTasks && data">
+        <h2 class="t-h3 section-title">{{ t('today.tasks') }} · {{ t('tasks.progress', dayProgress(dayTasks)) }}</h2>
+        <div class="card">
+          <TasksItems compact :routines="dayTasks.routines" :tasks="dayTasks.tasks" :date="data.today" :today="data.today" :busy="busy"
+            @mark="(task, done) => actions.mark(task, data!.today, done)" @reschedule="(task, to) => actions.change(task, { due_on: to })"
+            @discard="(task) => actions.change(task, { discarded_at: new Date().toISOString() })" />
+          <p v-if="!dayTasks.routines.length && !dayTasks.tasks.length" class="muted">{{ t('tasks.emptyDay') }}</p>
+          <NuxtLink to="/tarefas">{{ t('today.seeTasks') }}</NuxtLink>
+        </div>
+      </template>
+
       <h2 class="t-h3 section-title">{{ t('today.summary') }}</h2>
       <UiCard glow class="total-card">
         <div class="two">
@@ -85,7 +101,7 @@ const billName = (bill: Bill) =>
 
       <h2 class="t-h3 section-title">{{ t('today.more') }}</h2>
       <ul class="card entity-list" role="list">
-        <li v-for="key in (['tasks', 'studies', 'career'] as const)" :key="key" class="entity">
+        <li v-for="key in (['studies', 'career'] as const)" :key="key" class="entity">
           <span class="grow name">{{ t(`nav.${key}`) }}</span>
           <span class="badge badge-neutral">{{ t('nav.soon') }}</span>
         </li>
