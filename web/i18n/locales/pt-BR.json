@@ -155,7 +155,8 @@
     "has_live_children": "Este recorrente já tem vencimento confirmado ou pulado. Preencha \"Termina em\" para encerrar.",
     "webLink": "Use um endereço que comece com http:// ou https://.",
     "goal_source_taken": "Essa conta ou investimento já está ligado a outro objetivo em aberto.",
-    "cardIncomplete": "Cada flashcard precisa de pergunta e resposta."
+    "cardIncomplete": "Cada flashcard precisa de pergunta e resposta.",
+    "payload_too_large": "O texto ficou grande demais para salvar. Nada foi apagado: encurte e salve de novo."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -518,7 +519,9 @@
     "seeTasks": "Abrir Tarefas",
     "reviews": "Conceitos para revisar",
     "seeStudies": "Abrir Estudos",
-    "allReviews": "Ver os {count} para revisar"
+    "allReviews": "Ver os {count} para revisar",
+    "interviews": "Próximas entrevistas",
+    "noInterviews": "Nenhuma entrevista nos próximos 14 dias."
   },
   "investments": {
     "subtitle": "Aportes, resgates e rendimento. Entre as conferências o valor é estimado.",
@@ -571,12 +574,12 @@
     }
   },
   "goals": {
-    "subtitle": "O que você quer juntar ou comprar, ligado ao seu dinheiro.",
+    "subtitle": "Prazo e progresso a partir do que está ligado: dinheiro, tarefas, hábitos e cursos.",
     "new": "Novo objetivo",
     "edit": "Editar objetivo",
     "saved": "Objetivo salvo",
     "name": "O que é",
-    "price": "Preço",
+    "price": "Preço ou valor",
     "quantity": "Quantidade",
     "source": "Já guardado vem de",
     "manual": "Valor informado por mim",
@@ -592,15 +595,27 @@
     },
     "date": "Prazo",
     "link": "Link",
-    "markBought": "Marcar como comprado",
+    "markBought": "Marcar como concluído",
     "reopen": "Voltar para em aberto",
-    "bought": "Comprado",
+    "bought": "Concluído",
     "openLink": "Abrir o link de {name}",
     "progress": "{saved} de {target} ({percent}%)",
     "until": "até {date}",
     "perMonth": "guardar {amount} por mês",
     "emptyTitle": "Nenhum objetivo ainda",
-    "emptyText": "Cadastre algo que você quer juntar ou comprar."
+    "emptyText": "Cadastre algo que você quer juntar ou comprar.",
+    "withMoney": "Envolve dinheiro",
+    "withMoneyHint": "Desligue para um objetivo sem valor a juntar.",
+    "linkTasks": "Tarefas ligadas",
+    "linkHabits": "Hábitos ligados",
+    "linkCourses": "Cursos ligados",
+    "partMoney": "{saved} de {target}",
+    "nothingLinked": "nada ligado ainda",
+    "parts": {
+      "tasks": "tarefas {done} de {total}",
+      "habits": "hábitos {done} de {total} dias",
+      "courses": "cursos {done} de {total}"
+    }
   },
   "imports": {
     "subtitle": "Extrato do banco em OFX ou CSV. Você confere antes de gravar, e importar de novo não duplica.",
@@ -744,5 +759,66 @@
     "noConceptsText": "Anote o que você está aprendendo.",
     "noCoursesTitle": "Nenhum curso ainda",
     "noCoursesText": "Cadastre cursos que você faz ou quer fazer."
+  },
+  "career": {
+    "subtitle": "Processos seletivos e conquistas do trabalho.",
+    "tabs": {
+      "jobs": "Processos",
+      "achievements": "Conquistas"
+    },
+    "stages": {
+      "applied": "Inscrito",
+      "test": "Teste",
+      "interview": "Entrevista",
+      "offer": "Proposta",
+      "closed": "Encerrado"
+    },
+    "newJob": "Nova vaga",
+    "editJob": "Editar vaga",
+    "company": "Empresa",
+    "role": "Cargo",
+    "jobLink": "Link da vaga",
+    "appliedOn": "Inscrição em",
+    "interviewOn": "Próxima entrevista",
+    "interviewTime": "Horário",
+    "salary": "Salário",
+    "contacts": "Contatos",
+    "resumeName": "Currículo usado",
+    "resumeHint": "Só o nome e o link; arquivos não são guardados.",
+    "resumeLink": "Link do currículo",
+    "moveName": "Mover {name} de etapa",
+    "interviewAt": "entrevista {date} {time}",
+    "interviewWith": "Entrevista: {company}",
+    "noJobsTitle": "Nenhum processo ainda",
+    "noJobsText": "Cadastre as vagas que você está acompanhando.",
+    "newAchievement": "Nova conquista",
+    "editAchievement": "Editar conquista",
+    "achievement": "Conquista",
+    "context": "Contexto",
+    "action": "O que você fez",
+    "result": "Resultado ou métrica",
+    "skills": "Habilidades",
+    "copied": "Texto copiado",
+    "copyName": "Copiar o texto de {name}",
+    "noAchievementsTitle": "Nenhuma conquista ainda",
+    "noAchievementsText": "Anote enquanto está fresco: ajuda a atualizar o currículo."
+  },
+  "ideas": {
+    "subtitle": "Anote agora e decida depois.",
+    "new": "Nova ideia",
+    "placeholder": "O que passou pela cabeça?",
+    "capture": "Guardar ideia",
+    "empty": "Caixa vazia.",
+    "toTask": "Virar tarefa",
+    "toGoal": "Virar objetivo",
+    "converted": {
+      "task": "Virou uma tarefa de hoje",
+      "goal": "Virou um objetivo"
+    },
+    "done": "Já convertidas ({count})",
+    "became": {
+      "task": "Tarefa",
+      "goal": "Objetivo"
+    }
   }
 }

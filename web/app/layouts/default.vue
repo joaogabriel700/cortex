@@ -14,10 +14,10 @@ function openProfile() {
   profileOpen.value = true
 }
 
-const current = computed(() => MODULES.find((item) => isActive(item, route.path)))
+const current = computed(() => [...MODULES, IDEAS].find((item) => isActive(item, route.path)))
 const inFinance = computed(() => current.value?.key === 'finance')
 // Only these screens read and write records.
-const hasRecords = computed(() => inFinance.value || current.value?.key === 'tasks' || current.value?.key === 'studies')
+const hasRecords = computed(() => inFinance.value || ['tasks', 'studies', 'goals', 'career', 'ideas'].includes(current.value?.key ?? ''))
 
 function openPreferences(mode: 'preferences' | 'more') {
   preferencesMode.value = mode

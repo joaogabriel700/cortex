@@ -10,6 +10,7 @@ use App\Modules\Tasks\TaskWriter;
 use App\Support\Http\Fields;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 class TaskController extends RecordController
@@ -30,6 +31,15 @@ class TaskController extends RecordController
         }
 
         return response()->json(['data' => $this->days->of($userId, $date, $today)]);
+    }
+
+    /** Every task and routine that was not discarded, to link them to a goal. */
+    public function index(Request $request): JsonResponse
+    {
+        $rows = DB::table('tasks')->where('user_id', $request->user()->id)->whereNull('deleted_at')->whereNull('discarded_at')
+            ->orderByDesc('created_at')->orderBy('id')->get();
+
+        return response()->json(['data' => $rows->map($this->writer->toArray(...))->all()]);
     }
 
     public function routines(Request $request): JsonResponse

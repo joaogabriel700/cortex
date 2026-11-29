@@ -131,3 +131,10 @@ button.row-button .grow .bar { display: block; width: 100%; }
 .entity.bill .name, .study-list .name { overflow-wrap: anywhere; }
 .modal .muted .badge { margin-right: 6px; }
 .seg + .field { margin-top: var(--s-3); }
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: var(--s-3); overflow-x: auto; margin-top: var(--s-3); padding-bottom: var(--s-2); }
+.board-column { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.card.job { padding: var(--s-3); display: grid; gap: 6px; overflow-wrap: anywhere; }
+.job .meta { font-size: var(--fs-12); color: var(--text-3); }
+.job-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+@media (max-width: 760px) { .board { grid-auto-flow: row; overflow: visible; } }
+.idea-input { width: 100%; min-height: 72px; resize: vertical; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-1); border: 1px solid var(--border-2); color: var(--text-1); font: inherit; }

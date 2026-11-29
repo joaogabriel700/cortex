@@ -20,6 +20,7 @@ interface Today {
     month_summary: { data: MonthView['totals'] }
     upcoming_bills: { data: { items: Bill[]; totals: { currency: string; cents: number }[] } }
     tasks_and_habits: { data: Pick<Day, 'routines' | 'tasks'> }
+    interviews: { data: Interview[] }
     study_reviews: { data: { id: string; title: string; review_on: string }[] }
   }
 }
@@ -35,6 +36,7 @@ const { data, status, load } = useResource(async () => (await api.request<{ data
 const actions = useTaskActions(() => load({ silent: true }))
 const { busy } = actions
 const dayTasks = computed(() => data.value?.blocks.tasks_and_habits.data)
+const interviews = computed(() => data.value?.blocks.interviews.data ?? [])
 const reviews = computed(() => data.value?.blocks.study_reviews.data ?? [])
 
 const money = (cents: number, currency = data.value?.currency ?? 'BRL') => formatMoney(cents, locale.value, currency)
@@ -68,6 +70,17 @@ const billName = (bill: Bill) =>
           <NuxtLink to="/tarefas">{{ t('today.seeTasks') }}</NuxtLink>
         </div>
       </template>
+
+      <h2 class="t-h3 section-title">{{ t('today.interviews') }}</h2>
+      <div class="card">
+        <p v-if="!interviews.length" class="muted">{{ t('today.noInterviews') }}</p>
+        <NuxtLink v-for="item in interviews" :key="item.id" to="/carreira" class="entity bill">
+          <span class="grow">
+            <span class="name">{{ item.company }}<template v-if="item.role"> · {{ item.role }}</template></span>
+            <span class="meta entry-meta">{{ formatDate(item.interview_on, locale) }}<template v-if="item.interview_time"> · {{ item.interview_time }}</template></span>
+          </span>
+        </NuxtLink>
+      </div>
 
       <h2 class="t-h3 section-title">{{ t('today.reviews') }}</h2>
       <div class="card">
@@ -110,13 +123,6 @@ const billName = (bill: Bill) =>
         </ul>
       </template>
 
-      <h2 class="t-h3 section-title">{{ t('today.more') }}</h2>
-      <ul class="card entity-list" role="list">
-        <li v-for="key in (['career'] as const)" :key="key" class="entity">
-          <span class="grow name">{{ t(`nav.${key}`) }}</span>
-          <span class="badge badge-neutral">{{ t('nav.soon') }}</span>
-        </li>
-      </ul>
     </template>
   </div>
 </template>

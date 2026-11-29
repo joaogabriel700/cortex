@@ -28,6 +28,8 @@ export function describeFailure(error: unknown): Failure {
   if (error.status === 404) return failure('gone', 'gone')
   if (error.status === 0 && error.code === 'network_error') return failure('offline', 'network')
   if (error.status === 429) return failure('rate', 'rate')
+  // The web server answers a too large body without a problem document: the status tells.
+  if (error.status === 413) return failure('refused', 'payload_too_large')
   if (error.status === 503) return failure('busy', 'busy')
 
   const field = CODE_FIELD[error.code]

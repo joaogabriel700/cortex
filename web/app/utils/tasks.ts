@@ -28,6 +28,7 @@ export interface Day {
   today: string
   routines: RoutineTask[]
   tasks: OnceTask[]
+  interviews: { id: string; company: string; role: string | null; interview_on: string; interview_time: string | null }[]
   week: { date: string; done: number; total: number }[]
   history: { date: string; done: number; total: number }[]
 }

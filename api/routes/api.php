@@ -112,6 +112,7 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
 
     Route::get('/tasks/day', [TaskController::class, 'day'])->name('tasks.day');
     Route::get('/tasks/routines', [TaskController::class, 'routines'])->name('tasks.routines');
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
     Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
     Route::put('/tasks/{id}', [TaskController::class, 'update'])->whereUuid('id')->name('tasks.update');
     Route::put('/tasks/{id}/done', [TaskController::class, 'done'])->whereUuid('id')->name('tasks.done');
