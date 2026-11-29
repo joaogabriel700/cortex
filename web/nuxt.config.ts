@@ -64,6 +64,9 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    // "/" and "/index.html" both write index.html, in parallel. Their contents differ in length, so the
+    // file could end with the tail of the longer one. Only "/" is prerendered.
+    prerender: { ignore: ['/index.html'] },
     devProxy: apiProxyTarget
       ? {
           '/api': { target: `${apiProxyTarget}/api` },
