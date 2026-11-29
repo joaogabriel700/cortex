@@ -155,7 +155,8 @@
     "has_live_children": "This recurring entry has confirmed or skipped dates. Fill in \"Ends on\" to end it.",
     "webLink": "Use an address starting with http:// or https://.",
     "goal_source_taken": "This account or investment is already linked to another open goal.",
-    "cardIncomplete": "Each flashcard needs a question and an answer."
+    "cardIncomplete": "Each flashcard needs a question and an answer.",
+    "payload_too_large": "The text is too large to save. Nothing was erased: shorten it and save again."
   },
   "finance": {
     "sections": "Finance sections",
@@ -518,7 +519,9 @@
     "seeTasks": "Open Tasks",
     "reviews": "Concepts to review",
     "seeStudies": "Open Studies",
-    "allReviews": "See all {count} to review"
+    "allReviews": "See all {count} to review",
+    "interviews": "Next interviews",
+    "noInterviews": "No interviews in the next 14 days."
   },
   "investments": {
     "subtitle": "Contributions, redemptions and yield. Between balance checks the value is an estimate.",
@@ -571,12 +574,12 @@
     }
   },
   "goals": {
-    "subtitle": "What you want to save for or buy, linked to your money.",
+    "subtitle": "Deadline and progress from what is linked: money, tasks, habits and courses.",
     "new": "New goal",
     "edit": "Edit goal",
     "saved": "Goal saved",
     "name": "What it is",
-    "price": "Price",
+    "price": "Price or amount",
     "quantity": "Quantity",
     "source": "Saved amount comes from",
     "manual": "The amount I enter",
@@ -592,15 +595,27 @@
     },
     "date": "Deadline",
     "link": "Link",
-    "markBought": "Mark as bought",
+    "markBought": "Mark as done",
     "reopen": "Reopen",
-    "bought": "Bought",
+    "bought": "Done",
     "openLink": "Open the link of {name}",
     "progress": "{saved} of {target} ({percent}%)",
     "until": "by {date}",
     "perMonth": "save {amount} a month",
     "emptyTitle": "No goals yet",
-    "emptyText": "Add something you want to save for or buy."
+    "emptyText": "Add something you want to save for or buy.",
+    "withMoney": "Involves money",
+    "withMoneyHint": "Turn off for a goal with nothing to save up.",
+    "linkTasks": "Linked tasks",
+    "linkHabits": "Linked habits",
+    "linkCourses": "Linked courses",
+    "partMoney": "{saved} of {target}",
+    "nothingLinked": "nothing linked yet",
+    "parts": {
+      "tasks": "tasks {done} of {total}",
+      "habits": "habits {done} of {total} days",
+      "courses": "courses {done} of {total}"
+    }
   },
   "imports": {
     "subtitle": "Bank statement in OFX or CSV. You review it before saving, and importing again does not duplicate.",
@@ -744,5 +759,66 @@
     "noConceptsText": "Write down what you are learning.",
     "noCoursesTitle": "No courses yet",
     "noCoursesText": "Add courses you take or want to take."
+  },
+  "career": {
+    "subtitle": "Selection processes and achievements at work.",
+    "tabs": {
+      "jobs": "Processes",
+      "achievements": "Achievements"
+    },
+    "stages": {
+      "applied": "Applied",
+      "test": "Test",
+      "interview": "Interview",
+      "offer": "Offer",
+      "closed": "Closed"
+    },
+    "newJob": "New job",
+    "editJob": "Edit job",
+    "company": "Company",
+    "role": "Role",
+    "jobLink": "Job link",
+    "appliedOn": "Applied on",
+    "interviewOn": "Next interview",
+    "interviewTime": "Time",
+    "salary": "Salary",
+    "contacts": "Contacts",
+    "resumeName": "Resume used",
+    "resumeHint": "Only the name and the link; files are not stored.",
+    "resumeLink": "Resume link",
+    "moveName": "Move {name} to another stage",
+    "interviewAt": "interview {date} {time}",
+    "interviewWith": "Interview: {company}",
+    "noJobsTitle": "No processes yet",
+    "noJobsText": "Add the jobs you are following.",
+    "newAchievement": "New achievement",
+    "editAchievement": "Edit achievement",
+    "achievement": "Achievement",
+    "context": "Context",
+    "action": "What you did",
+    "result": "Result or metric",
+    "skills": "Skills",
+    "copied": "Text copied",
+    "copyName": "Copy the text of {name}",
+    "noAchievementsTitle": "No achievements yet",
+    "noAchievementsText": "Write it down while it is fresh: it helps update your resume."
+  },
+  "ideas": {
+    "subtitle": "Write it now, decide later.",
+    "new": "New idea",
+    "placeholder": "What crossed your mind?",
+    "capture": "Keep idea",
+    "empty": "The inbox is empty.",
+    "toTask": "Make a task",
+    "toGoal": "Make a goal",
+    "converted": {
+      "task": "It became a task for today",
+      "goal": "It became a goal"
+    },
+    "done": "Already converted ({count})",
+    "became": {
+      "task": "Task",
+      "goal": "Goal"
+    }
   }
 }

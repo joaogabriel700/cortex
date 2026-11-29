@@ -14,11 +14,11 @@ export const FINANCE: NavItem = { key: 'finance', icon: Wallet, color: 'var(--mo
 export const TASKS: NavItem = { key: 'tasks', icon: ListChecks, color: 'var(--mod-tarefas)', to: '/tarefas' }
 export const LATER: NavItem[] = [
   { key: 'studies', icon: BookOpen, color: 'var(--mod-estudos)', to: '/estudos' },
-  { key: 'goals', icon: Target, color: 'var(--mod-objetivos)' },
-  { key: 'career', icon: Briefcase, color: 'var(--mod-carreira)' },
+  { key: 'goals', icon: Target, color: 'var(--mod-objetivos)', to: '/objetivos' },
+  { key: 'career', icon: Briefcase, color: 'var(--mod-carreira)', to: '/carreira' },
 ]
 export const MODULES: NavItem[] = [TODAY, FINANCE, TASKS, ...LATER]
-export const IDEAS: NavItem = { key: 'ideas', icon: Inbox }
+export const IDEAS: NavItem = { key: 'ideas', icon: Inbox, to: '/ideias' }
 
 /** Finance stays marked on its inner screens. */
 export function isActive(item: NavItem, path: string): boolean {

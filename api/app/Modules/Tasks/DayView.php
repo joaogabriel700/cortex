@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tasks;
 
+use App\Modules\Career\Interviews;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,8 @@ class DayView
             'today' => $today,
             'routines' => $this->routinesOf($routines, $done, $date, $today),
             'tasks' => $this->onceOf($once, $date, $today),
+            // Interviews show up with the tasks of their day.
+            'interviews' => Interviews::between($userId, $date, $date),
             'week' => array_map(function (int $i) use ($monday, $once, $routines, $done, $today) {
                 $day = $monday->addDays($i)->toDateString();
                 $items = [...$this->onceOf($once, $day, $today), ...$this->routinesOf($routines, $done, $day, $today)];

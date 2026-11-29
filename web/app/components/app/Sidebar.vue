@@ -32,11 +32,10 @@ const initials = computed(() =>
         </button>
       </template>
       <div class="nav-label t-eyebrow">{{ t('nav.capture') }}</div>
-      <button type="button" :aria-label="soonLabel(IDEAS.key)" :title="soonLabel(IDEAS.key)" @click="soon(t('nav.ideas'))">
+      <NuxtLink :to="IDEAS.to!" :aria-current="isActive(IDEAS, route.path) ? 'page' : undefined" :aria-label="t('nav.ideas')" :title="t('nav.ideas')">
         <component :is="IDEAS.icon" aria-hidden="true" />
         <span class="lbl">{{ t('nav.ideas') }}</span>
-        <span class="soon">{{ t('nav.soon') }}</span>
-      </button>
+      </NuxtLink>
     </nav>
     <div class="sidebar-foot">
       <UiButton variant="ghost" :label="t('preferences.title')" :title="t('preferences.title')" @press="$emit('preferences')">

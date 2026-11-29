@@ -15,6 +15,9 @@ class LimitApiBody
 {
     public const MAX_BYTES = 65536;
 
+    /** A concept with its note and flashcards at their limits; the web server has the same limit. */
+    public const MAX_CONCEPT_BYTES = 1024 * 1024;
+
     /** The two routes that receive a statement file; the web server has the same limit. */
     public const MAX_IMPORT_BYTES = 6 * 1024 * 1024;
 
@@ -24,7 +27,11 @@ class LimitApiBody
             return $next($request);
         }
 
-        $max = $request->is('api/v1/imports', 'api/v1/imports/inspect') ? self::MAX_IMPORT_BYTES : self::MAX_BYTES;
+        $max = match (true) {
+            $request->is('api/v1/imports', 'api/v1/imports/inspect') => self::MAX_IMPORT_BYTES,
+            $request->is('api/v1/concepts', 'api/v1/concepts/*') => self::MAX_CONCEPT_BYTES,
+            default => self::MAX_BYTES,
+        };
         $declared = (int) $request->headers->get('Content-Length', '0');
 
         if ($declared > $max) {

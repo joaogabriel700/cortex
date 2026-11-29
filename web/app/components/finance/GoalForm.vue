@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ record: Goal | null; accounts: Account[]; products: Product[] }>()
+const props = defineProps<{ record: Goal | null; accounts: Account[]; products: Product[]; tasks: Task[]; courses: Course[] }>()
 const emit = defineEmits<{ saved: []; close: [] }>()
 
 const { t, locale } = useI18n()
@@ -10,7 +10,7 @@ const { busy, failure, message, run, check } = useSubmit()
 
 const newId = uuidv7()
 const open = ref(true)
-const money = (cents: number | undefined) => (cents ? centsToInput(cents, locale.value) : '')
+const money = (cents: number | null | undefined) => (cents ? centsToInput(cents, locale.value) : '')
 const current = props.record
 const form = reactive({
   name: current?.name ?? '',
@@ -22,7 +22,19 @@ const form = reactive({
   priority: String(current?.priority ?? 2),
   link: current?.link ?? '',
   date: current?.target_date ?? '',
+  money: current ? current.unit_price_cents !== null : true,
+  tasks: [...(current?.task_ids ?? [])],
+  courses: [...(current?.course_ids ?? [])],
 })
+const linkable = computed(() => ({
+  tasks: props.tasks.filter((item) => item.kind === 'once' && (!item.completed_on || form.tasks.includes(item.id))),
+  habits: props.tasks.filter((item) => item.kind === 'routine'),
+}))
+const toggle = (list: string[], id: string) => {
+  const index = list.indexOf(id)
+  if (index === -1) list.push(id)
+  else list.splice(index, 1)
+}
 const sources = computed(() => [
   { value: '', label: t('goals.manual') },
   ...props.accounts.filter((item) => !item.archived_at && item.currency === 'BRL').map((item) => ({ value: `account:${item.id}`, label: t('goals.fromAccount', { name: item.name }) })),
@@ -35,24 +47,24 @@ watch(open, (value) => {
 })
 
 function save(purchasedAt = current?.purchased_at ?? null) {
-  const price = parseCents(form.price, locale.value)
-  const saved = form.saved.trim() ? parseCents(form.saved, locale.value) : 0
+  const price = form.money ? parseCents(form.price, locale.value) : null
+  const saved = form.money && form.saved.trim() ? parseCents(form.saved, locale.value) : 0
   const valid = check({
     name: !form.name.trim() && 'nameRequired',
-    unit_price_cents: (price === null || price <= 0) && 'money',
-    quantity: !/^[1-9]\d{0,3}$/.test(form.quantity.trim()) && 'out_of_range',
-    saved_cents: !form.source && (saved === null || saved < 0) && 'money',
+    unit_price_cents: form.money && (price === null || price <= 0) && 'money',
+    quantity: form.money && !/^[1-9]\d{0,3}$/.test(form.quantity.trim()) && 'out_of_range',
+    saved_cents: form.money && !form.source && (saved === null || saved < 0) && 'money',
     link: !!form.link.trim() && !/^https?:\/\/\S+$/i.test(form.link.trim()) && 'webLink',
   })
-  if (!valid || price === null) return
+  if (!valid) return
 
   return run(async () => {
-    const [kind, id] = form.source.split(':')
+    const [kind, id] = (form.money ? form.source : '').split(':')
     const body = goalBody({
       name: form.name.trim(),
       unit_price_cents: price,
-      quantity: Number(form.quantity),
-      saved_cents: form.source ? (current?.saved_cents ?? 0) : saved!,
+      quantity: form.money ? Number(form.quantity) : 1,
+      saved_cents: !form.money ? 0 : form.source ? (current?.saved_cents ?? 0) : saved!,
       currency: 'BRL',
       priority: Number(form.priority),
       link: form.link.trim() || null,
@@ -60,6 +72,8 @@ function save(purchasedAt = current?.purchased_at ?? null) {
       purchased_at: purchasedAt,
       account_id: kind === 'account' ? id! : null,
       investment_product_id: kind === 'product' ? id! : null,
+      task_ids: form.tasks,
+      course_ids: form.courses,
     })
     if (current) await api.request('PUT', apiPath`/goals/${current.id}`, { body, version: current.sync_version })
     else await api.request('POST', '/goals', { body: { id: newId, ...body } })
@@ -88,17 +102,35 @@ function remove() {
     <form class="form" novalidate @submit.prevent="save()">
       <FinanceFormFailure :failure="failure" />
       <UiField v-model="form.name" :label="t('goals.name')" maxlength="120" :error="message('name')" />
+      <div class="line-switch">
+        <span><b>{{ t('goals.withMoney') }}</b><small>{{ t('goals.withMoneyHint') }}</small></span>
+        <UiSwitch v-model="form.money" :label="t('goals.withMoney')" />
+      </div>
+      <template v-if="form.money">
       <div class="two">
         <UiField v-model="form.price" :label="t('goals.price')" prefix="R$" inputmode="decimal" :error="message('unit_price_cents')" />
         <UiField v-model="form.quantity" :label="t('goals.quantity')" inputmode="numeric" maxlength="4" :error="message('quantity')" />
       </div>
       <UiSelect v-model="form.source" :label="t('goals.source')" :options="sources" :hint="form.source ? t('goals.linkedHint') : undefined" />
       <UiField v-if="!form.source" v-model="form.saved" :label="t('goals.alreadySaved')" prefix="R$" inputmode="decimal" :error="message('saved_cents')" />
+      </template>
       <div class="two">
         <UiSelect v-model="form.priority" :label="t('goals.priority')" :options="priorities" />
         <UiField v-model="form.date" type="date" :label="t('goals.date')" :note="t('common.optional')" />
       </div>
       <UiField v-model="form.link" :label="t('goals.link')" :note="t('common.optional')" type="url" maxlength="500" :error="message('link')" />
+      <template v-for="group in ([
+        { key: 'linkTasks', items: linkable.tasks.map((item) => ({ id: item.id, name: item.title })), chosen: form.tasks },
+        { key: 'linkHabits', items: linkable.habits.map((item) => ({ id: item.id, name: item.title })), chosen: form.tasks },
+        { key: 'linkCourses', items: courses.map((item) => ({ id: item.id, name: item.name })), chosen: form.courses },
+      ])" :key="group.key">
+        <div v-if="group.items.length" class="field">
+          <span>{{ t(`goals.${group.key}`) }}</span>
+          <div class="row-wrap chips-scroll" role="group" :aria-label="t(`goals.${group.key}`)">
+            <button v-for="item in group.items" :key="item.id" type="button" class="chip pick" :aria-pressed="group.chosen.includes(item.id)" @click="toggle(group.chosen, item.id)">{{ item.name }}</button>
+          </div>
+        </div>
+      </template>
       <UiButton v-if="record" variant="secondary" :disabled="busy || !online" @press="save(record.purchased_at ? null : new Date().toISOString())">
         {{ t(record.purchased_at ? 'goals.reopen' : 'goals.markBought') }}
       </UiButton>

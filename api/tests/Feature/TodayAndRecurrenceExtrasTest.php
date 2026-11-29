@@ -33,7 +33,7 @@ it('lists the late and upcoming bills and the month, only of the owner', functio
         ->and($bills['totals'])->toBe([['currency' => 'BRL', 'cents' => 3000]])
         ->and($data['blocks']['month_summary']['data']['expense_planned_cents'])->toBe(7700)
         ->and($data['blocks']['month_summary']['data']['income_planned_cents'])->toBe(9000)
-        ->and($data['blocks']['interviews'])->toBe(['status' => 'coming_soon']);
+        ->and($data['blocks']['quick_capture'])->toBe(['status' => 'coming_soon']);
 
     $this->travelTo('2026-03-20 12:00:00');
     $browser->signIn($user->email, UserFactory::PASSWORD)->assertOk();

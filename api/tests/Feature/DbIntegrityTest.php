@@ -42,11 +42,15 @@ function fullGraph(string $u): array
     $ids['import_batches'] = row('import_batches', $u, ['source_format' => 'csv', 'file_name' => 'a.csv', 'file_sha256' => str_repeat('a', 64)]);
     $ids['import_rows'] = importRow($u, $ids['import_batches'], 1, ['status' => 'imported', 'transaction_id' => $ids['transactions']]);
 
-    $ids['goals'] = row('goals', $u, ['name' => 'Goal', 'unit_price_cents' => 100]);
     $ids['tasks'] = row('tasks', $u, ['title' => 'Task', 'kind' => 'routine', 'frequency' => 'daily', 'start_on' => '2026-01-01']);
     $ids['courses'] = row('courses', $u, ['name' => 'Course']);
     $ids['concepts'] = row('concepts', $u, ['title' => 'Concept']);
     $ids['concept_links'] = row('concept_links', $u, ['concept_id' => $ids['concepts'], 'course_id' => $ids['courses']]);
+    $ids['goals'] = row('goals', $u, ['name' => 'Goal', 'unit_price_cents' => 100]);
+    $ids['goal_links'] = row('goal_links', $u, ['goal_id' => $ids['goals'], 'course_id' => $ids['courses']]);
+    $ids['job_applications'] = row('job_applications', $u, ['company' => 'Co']);
+    $ids['achievements'] = row('achievements', $u, ['title' => 'A', 'happened_on' => '2026-02-01']);
+    $ids['ideas'] = row('ideas', $u, ['content' => 'Idea']);
     $ids['task_checks'] = row('task_checks', $u, ['task_id' => $ids['tasks'], 'done_on' => '2026-02-01']);
 
     return $ids;
