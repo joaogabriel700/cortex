@@ -470,7 +470,10 @@
     "removePurchaseConfirm": "Toque de novo para excluir a compra",
     "removeAll": "Excluir todas as parcelas",
     "removePayment": "Excluir pagamento",
-    "removed": "Excluído"
+    "removed": "Excluído",
+    "alreadyPaid": "Esse pagamento já tinha sido registrado",
+    "originalDate": "Data original da compra",
+    "originalDateHint": "Use o dia em que a compra foi feita, não hoje: ele define a fatura de cada parcela."
   },
   "planning": {
     "subtitle": "Previsto x realizado por categoria. No cartão, conta no mês em que a fatura vence.",

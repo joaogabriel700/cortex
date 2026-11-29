@@ -470,7 +470,10 @@
     "removePurchaseConfirm": "Press again to delete the purchase",
     "removeAll": "Delete every installment",
     "removePayment": "Delete payment",
-    "removed": "Deleted"
+    "removed": "Deleted",
+    "alreadyPaid": "This payment was already recorded",
+    "originalDate": "Original purchase date",
+    "originalDateHint": "Use the day of the purchase, not today: it decides the invoice of every installment."
   },
   "planning": {
     "subtitle": "Planned against actual by category. Card purchases count in the month the invoice is due.",
