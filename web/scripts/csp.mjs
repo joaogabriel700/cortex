@@ -19,6 +19,15 @@ export function inlineScriptHashes(html) {
   return hashes
 }
 
+/** A page must end at </html>. Anything after it is a damaged file, shown as text on the screen. */
+export function assertCompleteHtml(file, html) {
+  const end = html.indexOf('</html>')
+
+  if (end === -1) throw new Error(`${file}: no </html>, the file is truncated`)
+  const tail = html.slice(end + '</html>'.length).trim()
+  if (tail !== '') throw new Error(`${file}: ${tail.length} characters after </html>`)
+}
+
 export function buildPolicy(hashes) {
   return [
     "default-src 'self'",
@@ -42,7 +51,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 
   if (pages.length === 0) throw new Error(`No HTML files found in ${root}`)
 
-  const hashes = pages.flatMap((file) => inlineScriptHashes(readFileSync(join(root, file), 'utf8')))
+  // The build stops here if any page is damaged.
+  const hashes = pages.flatMap((file) => {
+    const html = readFileSync(join(root, file), 'utf8')
+    assertCompleteHtml(file, html)
+
+    return inlineScriptHashes(html)
+  })
 
   // CSP_HEADER=Content-Security-Policy-Report-Only turns enforcement off while investigating.
   writeFileSync(output, `header {$CSP_HEADER:Content-Security-Policy} "${buildPolicy(hashes)}"\n`)
