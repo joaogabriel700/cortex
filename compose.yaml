@@ -100,6 +100,9 @@ services:
       DB_PASSWORD_FILE: /run/app-secrets/owner/db_password
     networks: [back]
     volumes:
+      # Not used by migrations. This container is created before api, worker and scheduler, so
+      # Docker fills the empty volume once. Created together, they race ("file exists").
+      - app_files:/app/storage/app
       - secrets_runtime:/run/app-secrets/runtime:ro
       - secrets_owner:/run/app-secrets/owner:ro
     depends_on:
