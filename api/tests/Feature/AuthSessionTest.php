@@ -305,7 +305,10 @@ it('exposes only the routes built so far', function () {
         ->filter(fn ($route) => str_starts_with($route->uri(), 'api/v1'))
         ->map(fn ($route) => $route->methods()[0].' '.$route->uri());
 
-    expect($routes->sort()->values()->all())->toBe([
+    expect($routes->sort()->values()->all())->toBe(collect([
+        'DELETE api/v1/card-purchases/{id}', 'GET api/v1/card-invoices/{id}', 'GET api/v1/card-purchases/{id}',
+        'GET api/v1/cards', 'GET api/v1/cards/{id}', 'GET api/v1/cards/{id}/invoices',
+        'POST api/v1/card-purchases', 'POST api/v1/cards', 'PUT api/v1/cards/{id}',
         'DELETE api/v1/transactions/{id}',
         'GET api/v1/accounts', 'GET api/v1/accounts/{id}', 'GET api/v1/auth/session', 'GET api/v1/categories',
         'GET api/v1/recurrence-occurrences', 'GET api/v1/recurrences', 'GET api/v1/recurrences/{id}',
@@ -315,5 +318,5 @@ it('exposes only the routes built so far', function () {
         'POST api/v1/recurrence-occurrences/{id}/confirm', 'POST api/v1/recurrences', 'POST api/v1/transactions',
         'PUT api/v1/accounts/{id}', 'PUT api/v1/categories/{id}', 'PUT api/v1/recurrences/{id}',
         'PUT api/v1/transactions/{id}',
-    ]);
+    ])->sort()->values()->all());
 });

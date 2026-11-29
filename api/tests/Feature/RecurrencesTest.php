@@ -136,7 +136,7 @@ it('refuses invalid values', function (array $change) {
     'monthly without a day' => [['day_of_month' => null]],
     'weekly with a day' => [['frequency' => 'weekly']],
     'end before start' => [['end_date' => '2026-01-01']],
-    'card, not built yet' => [['card_id' => '019a1b00-0000-7000-8000-000000000020']],
+    'card and account together' => [['card_id' => '019a1b00-0000-7000-8000-000000000020']],
 ]);
 
 it('extends the horizon as time passes, without repeating dates', function () {

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance\Recurrences;
 
+use App\Modules\Finance\Cards\CardPurchaseWriter;
 use App\Modules\Finance\Ledger\TransactionWriter;
 use App\Modules\Finance\Support\Values;
 use App\Support\Http\Fields;
@@ -13,7 +14,10 @@ use Illuminate\Support\Str;
 /** The occurrences with their derived status, and "confirm payment". */
 class Occurrences
 {
-    public function __construct(private readonly TransactionWriter $transactions) {}
+    public function __construct(
+        private readonly TransactionWriter $transactions,
+        private readonly CardPurchaseWriter $purchases,
+    ) {}
 
     /** @return list<array<string, mixed>> */
     public function between(string $userId, string $from, string $to, ?string $status, ?string $recurrenceId): array
@@ -27,7 +31,7 @@ class Occurrences
     }
 
     /**
-     * Creates the transaction of the occurrence. Omitted fields come from the occurrence and its
+     * Creates the transaction of the occurrence, or a one installment purchase when it is on a card. Omitted fields come from the occurrence and its
      * recurrence; the date is today.
      *
      * @return array{0: array<string, mixed>, 1: bool} the answer and whether it was created now
@@ -58,6 +62,27 @@ class Occurrences
             throw new ProblemException('occurrence_skipped', 409);
         }
 
+        if ($occurrence->card_id !== null) {
+            $onlyForAccounts = array_keys(array_intersect_key($input, ['account_id' => 0, 'counter_amount_cents' => 0]));
+
+            if ($onlyForAccounts !== []) {
+                throw Fields::failure(array_map(fn (string $field) => [$field, 'prohibited'], $onlyForAccounts));
+            }
+
+            [, $created] = $this->purchases->createConfirmation($userId, $occurrence->id, [
+                'id' => $recordId, 'card_id' => $occurrence->card_id, 'kind' => 'purchase',
+                'category_id' => array_key_exists('category_id', $input) ? $input['category_id'] : $occurrence->category_id,
+                'description' => $input['description'] ?? $occurrence->description,
+                // A retry without a date keeps the stored one; a first confirmation is bought on the due date.
+                'purchased_on' => $input['occurred_on'] ?? $occurrence->paid_on ?? min($occurrence->due_on, OccurrenceGenerator::today($userId)),
+                'total_cents' => $input['amount_cents'] ?? (int) $occurrence->amount_cents,
+                'installment_count' => 1, 'first_installment_number' => 1,
+                'recurrence_occurrence_id' => $occurrence->id, 'plan_item_id' => null,
+            ]);
+
+            return [$this->answer($find(), 'card_purchase', $recordId), $created];
+        }
+
         [, $created] = $this->transactions->createConfirmation($userId, $occurrence->id, [
             'id' => $recordId,
             'kind' => $occurrence->kind,
@@ -76,10 +101,12 @@ class Occurrences
             'plan_item_id' => null,
         ]);
 
-        return [
-            ['occurrence' => $this->toArray($find()), 'record_type' => 'transaction', 'record_id' => $recordId],
-            $created,
-        ];
+        return [$this->answer($find(), 'transaction', $recordId), $created];
+    }
+
+    private function answer(object $occurrence, string $type, string $recordId): array
+    {
+        return ['occurrence' => $this->toArray($occurrence), 'record_type' => $type, 'record_id' => $recordId];
     }
 
     /** One statement: status, recurrence and payment come from the same view of the database. */
@@ -89,9 +116,12 @@ class Occurrences
             ->join('recurrences as r', fn ($join) => $join->on('r.id', 'o.recurrence_id')->on('r.user_id', 'o.user_id'))
             ->leftJoin('transactions as t', fn ($join) => $join->on('t.recurrence_occurrence_id', 'o.id')
                 ->on('t.user_id', 'o.user_id')->whereNull('t.deleted_at'))
+            ->leftJoin('card_purchases as p', fn ($join) => $join->on('p.recurrence_occurrence_id', 'o.id')
+                ->on('p.user_id', 'o.user_id')->whereNull('p.deleted_at'))
             ->where('o.user_id', $userId)->whereNull('r.deleted_at')
             ->select('o.*', 'r.description', 'r.kind', 'r.account_id', 'r.counter_account_id', 'r.category_id', 'r.card_id',
-                't.id as record_id', 't.occurred_on as paid_on', 't.amount_cents as paid_cents');
+                'p.id as purchase_id', 'p.sync_version as purchase_version', 't.sync_version as transaction_version')
+            ->selectRaw('coalesce(t.id, p.id) as record_id, coalesce(t.occurred_on, p.purchased_on) as paid_on, coalesce(t.amount_cents, p.total_cents) as paid_cents');
     }
 
     private function toArray(object $row): array
@@ -114,7 +144,7 @@ class Occurrences
             'account_id' => $row->account_id,
             'card_id' => $row->card_id,
             'record' => $row->record_id === null ? null : [
-                'type' => 'transaction', 'id' => $row->record_id,
+                'type' => $row->purchase_id === null ? 'transaction' : 'card_purchase', 'id' => $row->record_id,
                 'paid_on' => $row->paid_on, 'amount_cents' => (int) $row->paid_cents,
             ],
         ];

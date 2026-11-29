@@ -82,9 +82,10 @@ abstract class RecordWriter
         $this->checkReferences($userId, $id, $data, null);
         $now = $this->databaseInstant(Carbon::now('UTC'));
 
-        $this->write(fn () => DB::table($this->table())->insert(
-            ['id' => $id, 'user_id' => $userId, 'created_at' => $now, 'updated_at' => $now] + $data,
-        ));
+        $this->write(function () use ($userId, $id, $data, $now): void {
+            DB::table($this->table())->insert(['id' => $id, 'user_id' => $userId, 'created_at' => $now, 'updated_at' => $now] + $data);
+            $this->writeChildren($userId, $id, $data, $now);
+        });
 
         return [$this->find($userId, $id), true];
     }
@@ -154,10 +155,15 @@ abstract class RecordWriter
 
     private function change(string $userId, object $current, array $data, string $updatedAt): void
     {
-        $this->write(fn () => DB::table($this->table())
-            ->where('user_id', $userId)->where('id', $current->id)
-            ->update($data + ['updated_at' => $updatedAt, 'last_device_id' => null]));
+        $this->write(function () use ($userId, $current, $data, $updatedAt): void {
+            DB::table($this->table())->where('user_id', $userId)->where('id', $current->id)
+                ->update($data + ['updated_at' => $updatedAt, 'last_device_id' => null]);
+            $this->writeChildren($userId, $current->id, $data, $updatedAt);
+        });
     }
+
+    /** Rows that belong to the record, written together with it: $data is what changed. */
+    protected function writeChildren(string $userId, string $id, array $data, string $at): void {}
 
     protected function guardCreate(array $input): void {}
 

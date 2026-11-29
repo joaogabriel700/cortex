@@ -3,6 +3,9 @@
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Finance\AccountController;
+use App\Http\Controllers\Finance\CardController;
+use App\Http\Controllers\Finance\CardInvoiceController;
+use App\Http\Controllers\Finance\CardPurchaseController;
 use App\Http\Controllers\Finance\CategoryController;
 use App\Http\Controllers\Finance\OccurrenceController;
 use App\Http\Controllers\Finance\RecurrenceController;
@@ -54,4 +57,15 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::get('/recurrence-occurrences', [OccurrenceController::class, 'index'])->name('occurrences.index');
     Route::post('/recurrence-occurrences/{id}/confirm', [OccurrenceController::class, 'confirm'])
         ->whereUuid('id')->name('occurrences.confirm');
+
+    Route::get('/cards', [CardController::class, 'index'])->name('cards.index');
+    Route::post('/cards', [CardController::class, 'store'])->name('cards.store');
+    Route::get('/cards/{id}', [CardController::class, 'show'])->whereUuid('id')->name('cards.show');
+    Route::put('/cards/{id}', [CardController::class, 'update'])->whereUuid('id')->name('cards.update');
+    Route::get('/cards/{id}/invoices', [CardController::class, 'invoices'])->whereUuid('id')->name('cards.invoices');
+    Route::get('/card-invoices/{id}', [CardInvoiceController::class, 'show'])->whereUuid('id')->name('invoices.show');
+
+    Route::post('/card-purchases', [CardPurchaseController::class, 'store'])->name('purchases.store');
+    Route::get('/card-purchases/{id}', [CardPurchaseController::class, 'show'])->whereUuid('id')->name('purchases.show');
+    Route::delete('/card-purchases/{id}', [CardPurchaseController::class, 'destroy'])->whereUuid('id')->name('purchases.destroy');
 });

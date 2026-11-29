@@ -164,7 +164,7 @@ it('validates entries', function (Closure $change, string $code, ?string $field)
     'negative' => [fn ($b) => ['amount_cents' => -1] + $b, 'validation_failed', 'amount_cents'],
     'cents as text' => [fn ($b) => ['amount_cents' => '10'] + $b, 'validation_failed', 'amount_cents'],
     'null description' => [fn ($b) => ['description' => null] + $b, 'validation_failed', 'description'],
-    'card payment' => [fn ($b) => ['kind' => 'card_payment'] + $b, 'validation_failed', 'kind'],
+    'card payment without an invoice' => [fn ($b) => ['kind' => 'card_payment'] + $b, 'validation_failed', 'card_invoice_id'],
     'investment' => [fn ($b) => ['kind' => 'investment_in'] + $b, 'validation_failed', 'kind'],
     'plan link' => [fn ($b) => ['plan_item_id' => (string) Str::uuid7()] + $b, 'validation_failed', 'plan_item_id'],
     'no account' => [fn ($b) => ['account_id' => null] + $b, 'validation_failed', 'account_id'],
