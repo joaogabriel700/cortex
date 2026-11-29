@@ -189,6 +189,25 @@ it('answers the 401 Problem to a client that does not ask for JSON', function (?
         ->assertHeader('Content-Type', 'application/problem+json');
 })->with(['no Accept header' => [null], 'a browser Accept header' => ['text/html']]);
 
+it('renames only the signed-in user, never the e-mail', function () {
+    $user = person();
+    $other = person();
+    $browser = new Browser($this);
+    $browser->signIn($user->email, UserFactory::PASSWORD)->assertOk();
+    $latch = ['X-Cortex-User' => $user->id];
+    $patch = fn (array $body, array $headers) => $browser->send('PATCH', '/api/v1/account/profile', $body, $headers + $browser->csrf());
+
+    $patch(['name' => 'Novo Nome'], $latch)->assertOk()->assertJsonPath('data.user.name', 'Novo Nome');
+    $patch(['name' => '  '], $latch)->assertUnprocessable();
+    $patch(['name' => str_repeat('a', 121)], $latch)->assertUnprocessable();
+    $patch(['name' => 'X', 'email' => 'x@example.com'], $latch)->assertUnprocessable();
+    $patch(['name' => 'X'], ['X-Cortex-User' => $other->id])->assertStatus(409);
+
+    $browser->get('/api/v1/auth/session')->assertJsonPath('data.user.name', 'Novo Nome')->assertJsonPath('data.user.email', $user->email);
+    $second = new Browser($this);
+    $second->signIn($other->email, UserFactory::PASSWORD)->assertOk()->assertJsonPath('data.user.name', $other->name);
+});
+
 it('ends a session after 14 days without use, renewing it on every use', function () {
     $user = person();
     $browser = new Browser($this);
@@ -290,6 +309,7 @@ it('exposes only the routes built so far', function () {
         'DELETE api/v1/transactions/{id}',
         'GET api/v1/accounts', 'GET api/v1/accounts/{id}', 'GET api/v1/auth/session', 'GET api/v1/categories',
         'GET api/v1/transactions', 'GET api/v1/transactions/{id}',
+        'PATCH api/v1/account/profile',
         'POST api/v1/accounts', 'POST api/v1/auth/login', 'POST api/v1/auth/logout', 'POST api/v1/categories',
         'POST api/v1/transactions',
         'PUT api/v1/accounts/{id}', 'PUT api/v1/categories/{id}', 'PUT api/v1/transactions/{id}',

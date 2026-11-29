@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { LogOut, Settings } from '@lucide/vue'
 
-defineEmits<{ preferences: []; logout: [] }>()
+defineEmits<{ preferences: []; profile: []; logout: [] }>()
 
 const { t } = useI18n()
 const route = useRoute()
@@ -42,11 +42,15 @@ const initials = computed(() =>
       <UiButton variant="ghost" :label="t('preferences.title')" :title="t('preferences.title')" @press="$emit('preferences')">
         <Settings aria-hidden="true" /><span class="lbl">{{ t('preferences.title') }}</span>
       </UiButton>
-      <button v-if="user" type="button" class="user" :aria-label="t('auth.logoutAs', { name: user.name })" :title="t('auth.logout')" @click="$emit('logout')">
-        <span class="avatar" aria-hidden="true">{{ initials }}</span>
-        <div><b>{{ user.name }}</b><small>{{ t('auth.logout') }}</small></div>
-        <LogOut class="lbl" :size="16" aria-hidden="true" />
-      </button>
+      <div v-if="user" class="user-row">
+        <button type="button" class="user" aria-haspopup="dialog" :aria-label="t('profile.open', { name: user.name })" :title="t('profile.title')" @click="$emit('profile')">
+          <span class="avatar" aria-hidden="true">{{ initials }}</span>
+          <div><b>{{ user.name }}</b><small>{{ user.email }}</small></div>
+        </button>
+        <UiButton variant="ghost" size="sm" icon-only :label="t('auth.logoutAs', { name: user.name })" :title="t('auth.logout')" @press="$emit('logout')">
+          <LogOut aria-hidden="true" />
+        </UiButton>
+      </div>
     </div>
   </aside>
 </template>

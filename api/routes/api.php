@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Finance\AccountController;
 use App\Http\Controllers\Finance\CategoryController;
@@ -26,6 +27,8 @@ Route::prefix('v1/auth')->name('auth.')->group(function (): void {
 // POST and PUT are the online writes of the first delivery, until the sync exists.
 // Accounts and categories have no DELETE: they are archived (archived_at).
 Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->group(function (): void {
+    Route::patch('/account/profile', [ProfileController::class, 'update'])->name('account.profile');
+
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
     Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
     Route::get('/accounts/{id}', [AccountController::class, 'show'])->whereUuid('id')->name('accounts.show');

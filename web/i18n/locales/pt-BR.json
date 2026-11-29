@@ -69,6 +69,13 @@
     "errorText": "Confira a conexão e tente de novo. Nada foi perdido.",
     "offline": "Você está sem internet. Dá para consultar o que já está na tela; criar, editar, arquivar e excluir voltam quando a conexão voltar."
   },
+  "profile": {
+    "title": "Perfil",
+    "open": "Abrir o perfil de {name}",
+    "name": "Nome",
+    "emailHint": "O e-mail não pode ser alterado aqui.",
+    "saved": "Perfil atualizado"
+  },
   "auth": {
     "title": "Entrar",
     "subtitle": "Use o e-mail e a senha da sua conta.",

@@ -7,6 +7,12 @@ const online = useOnline()
 
 const preferencesOpen = ref(false)
 const preferencesMode = ref<'preferences' | 'more'>('preferences')
+const profileOpen = ref(false)
+
+function openProfile() {
+  preferencesOpen.value = false
+  profileOpen.value = true
+}
 
 const current = computed(() => MODULES.find((item) => isActive(item, route.path)))
 const inFinance = computed(() => current.value?.key === 'finance')
@@ -36,7 +42,7 @@ async function retrySession() {
 <template>
   <div class="app">
     <a class="skip-link" href="#content">{{ t('common.skipToContent') }}</a>
-    <AppSidebar @preferences="openPreferences('preferences')" @logout="logout" />
+    <AppSidebar @preferences="openPreferences('preferences')" @profile="openProfile" @logout="logout" />
     <main id="content" class="main" tabindex="-1">
       <header class="topbar">
         <img class="show-m" src="/icons/cortex-mark.svg" alt="" width="28" height="28">
@@ -57,7 +63,8 @@ async function retrySession() {
       </div>
     </main>
     <AppBottomNav @more="openPreferences('more')" />
-    <AppPreferencesModal v-model:open="preferencesOpen" :mode="preferencesMode" @logout="logout" />
+    <AppPreferencesModal v-model:open="preferencesOpen" :mode="preferencesMode" @profile="openProfile" @logout="logout" />
+    <AppProfileModal v-if="profileOpen && session.status.value === 'in'" @close="profileOpen = false" />
     <UiToaster />
   </div>
 </template>

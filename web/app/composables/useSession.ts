@@ -53,6 +53,10 @@ export function useSession() {
     enter(await api.request<SessionEnvelope>('POST', '/auth/login', { body: { email, password } }))
   }
 
+  async function rename(name: string) {
+    enter(await api.request<SessionEnvelope>('PATCH', '/account/profile', { body: { name } }))
+  }
+
   async function logout() {
     try {
       await api.request('POST', '/auth/logout')
@@ -65,5 +69,5 @@ export function useSession() {
     await navigateTo('/login', { replace: true })
   }
 
-  return { status, user, closed, ensure, login, logout }
+  return { status, user, closed, ensure, login, rename, logout }
 }

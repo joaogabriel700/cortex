@@ -69,6 +69,13 @@
     "errorText": "Check your connection and try again. Nothing was lost.",
     "offline": "You are offline. You can read what is already on screen; creating, editing, archiving and deleting come back with the connection."
   },
+  "profile": {
+    "title": "Profile",
+    "open": "Open the profile of {name}",
+    "name": "Name",
+    "emailHint": "The email cannot be changed here.",
+    "saved": "Profile updated"
+  },
   "auth": {
     "title": "Sign in",
     "subtitle": "Use your account email and password.",

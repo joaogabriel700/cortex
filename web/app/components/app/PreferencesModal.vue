@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { LogOut } from '@lucide/vue'
+import { LogOut, UserRound } from '@lucide/vue'
 
 defineProps<{ mode: 'preferences' | 'more' }>()
-defineEmits<{ logout: [] }>()
+defineEmits<{ profile: []; logout: [] }>()
 const open = defineModel<boolean>('open', { required: true })
 
 const { t, locale, locales, setLocale } = useI18n()
@@ -43,6 +43,7 @@ const language = computed({
           <template #end><span class="badge badge-neutral">{{ t('nav.soon') }}</span></template>
         </UiListRow>
       </UiList>
+      <UiButton variant="ghost" size="lg" @press="$emit('profile')"><UserRound aria-hidden="true" />{{ t('profile.title') }}</UiButton>
       <UiButton variant="ghost" size="lg" @press="$emit('logout')"><LogOut aria-hidden="true" />{{ t('auth.logout') }}</UiButton>
     </template>
   </UiModal>
