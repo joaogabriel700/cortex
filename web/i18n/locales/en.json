@@ -511,7 +511,9 @@
     "late": "{days} day(s) late",
     "dueToday": "due today",
     "inDays": "in {days} day(s)",
-    "more": "Coming soon here"
+    "more": "Coming soon here",
+    "tasks": "Tasks of today",
+    "seeTasks": "Open Tasks"
   },
   "investments": {
     "subtitle": "Contributions, redemptions and yield. Between balance checks the value is an estimate.",
@@ -634,5 +636,54 @@
     "counts": "{imported} new, {matched} linked, {duplicate} repeated",
     "undoAgain": "Press again: deletes the entries it created",
     "undone": "Import undone"
+  },
+  "tasks": {
+    "new": "New task",
+    "edit": "Edit",
+    "saved": "Saved",
+    "title": "What to do",
+    "area": "Area",
+    "allAreas": "All",
+    "areas": {
+      "studies": "Studies",
+      "work": "Work",
+      "personal": "Personal",
+      "faith": "Faith"
+    },
+    "kinds": {
+      "once": "Task",
+      "routine": "Routine"
+    },
+    "frequency": {
+      "daily": "Every day",
+      "weekdays": "Weekdays",
+      "days": "Specific days",
+      "weekly_count": "X times a week"
+    },
+    "whichDays": "Which days",
+    "timesPerWeek": "Times a week",
+    "weekCount": "{done} of {target} this week",
+    "streak": "{count} day in a row | {count} days in a row",
+    "streakWeeks": "{count} week in a row | {count} weeks in a row",
+    "late": "Late · was {date}",
+    "moved": "Moved on",
+    "toToday": "To today",
+    "toTomorrow": "Tomorrow",
+    "reschedule": "Reschedule",
+    "newDate": "New date",
+    "discard": "Discard",
+    "discardAgain": "Press again to discard",
+    "progress": "{done} of {total} done",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "weekDays": "Days of the week",
+    "backToToday": "Back to today",
+    "emptyDay": "Nothing for this day.",
+    "quickAdd": "Add a task to this day",
+    "add": "Add",
+    "history": "Routines in the last 5 weeks",
+    "historyLabel": "{done} of {total} routines done in 5 weeks",
+    "historyHint": "The stronger the color, the more of the day was done. \"X times a week\" routines are not counted.",
+    "routines": "My routines"
   }
 }

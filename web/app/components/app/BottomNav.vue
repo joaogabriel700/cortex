@@ -22,9 +22,9 @@ const online = useOnline()
     <button v-else type="button" class="fab" :aria-label="t('nav.soonLabel', { name: t('nav.new') })" @click="soon(t('nav.new'))">
       <Plus aria-hidden="true" />
     </button>
-    <button type="button" :aria-label="t('nav.soonLabel', { name: t('nav.tasks') })" @click="soon(t('nav.tasks'))">
-      <component :is="TASKS.icon" aria-hidden="true" />{{ t('nav.tasks') }}<small>{{ t('nav.soon') }}</small>
-    </button>
+    <NuxtLink :to="TASKS.to!" :style="{ '--mod': TASKS.color }" :aria-current="isActive(TASKS, route.path) ? 'page' : undefined">
+      <component :is="TASKS.icon" aria-hidden="true" />{{ t('nav.tasks') }}
+    </NuxtLink>
     <button type="button" aria-haspopup="dialog" @click="$emit('more')">
       <Menu aria-hidden="true" />{{ t('nav.more') }}
     </button>

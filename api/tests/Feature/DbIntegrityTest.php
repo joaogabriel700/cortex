@@ -43,6 +43,8 @@ function fullGraph(string $u): array
     $ids['import_rows'] = importRow($u, $ids['import_batches'], 1, ['status' => 'imported', 'transaction_id' => $ids['transactions']]);
 
     $ids['goals'] = row('goals', $u, ['name' => 'Goal', 'unit_price_cents' => 100]);
+    $ids['tasks'] = row('tasks', $u, ['title' => 'Task', 'kind' => 'routine', 'frequency' => 'daily', 'start_on' => '2026-01-01']);
+    $ids['task_checks'] = row('task_checks', $u, ['task_id' => $ids['tasks'], 'done_on' => '2026-02-01']);
 
     return $ids;
 }

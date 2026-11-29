@@ -18,6 +18,7 @@ use App\Http\Controllers\Finance\TodayController;
 use App\Http\Controllers\Finance\TransactionController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Internal\TickController;
+use App\Http\Controllers\Tasks\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class)->middleware('throttle:60,1')->name('health');
@@ -103,4 +104,11 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::post('/imports/inspect', [ImportController::class, 'inspect'])->name('imports.inspect');
     Route::post('/imports', [ImportController::class, 'store'])->name('imports.store');
     Route::delete('/imports/{id}', [ImportController::class, 'destroy'])->whereUuid('id')->name('imports.destroy');
+
+    Route::get('/tasks/day', [TaskController::class, 'day'])->name('tasks.day');
+    Route::get('/tasks/routines', [TaskController::class, 'routines'])->name('tasks.routines');
+    Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+    Route::put('/tasks/{id}', [TaskController::class, 'update'])->whereUuid('id')->name('tasks.update');
+    Route::put('/tasks/{id}/done', [TaskController::class, 'done'])->whereUuid('id')->name('tasks.done');
+    Route::delete('/tasks/{id}', [TaskController::class, 'destroy'])->whereUuid('id')->name('tasks.destroy');
 });
