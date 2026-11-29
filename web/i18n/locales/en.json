@@ -164,7 +164,8 @@
     "recurrences": "Recurring",
     "cards": "Cards",
     "investments": "Investments",
-    "goals": "Goals"
+    "goals": "Goals",
+    "imports": "Import"
   },
   "kinds": {
     "income": "Income",
@@ -593,5 +594,45 @@
     "perMonth": "save {amount} a month",
     "emptyTitle": "No goals yet",
     "emptyText": "Add something you want to save for or buy."
+  },
+  "imports": {
+    "subtitle": "Bank statement in OFX or CSV. You review it before saving, and importing again does not duplicate.",
+    "file": "Statement file",
+    "tooLarge": "The file is too large (up to 1.9 MB). Export a shorter period.",
+    "columns": "Columns of the file",
+    "none": "None",
+    "amountColumn": "Amount column",
+    "debitColumn": "Money out column",
+    "creditColumn": "Money in column",
+    "dateFormat": "Date format",
+    "numberFormat": "Number format",
+    "preview": "Preview",
+    "previewTitle": "Preview",
+    "signHint": "Negative amounts become expenses and positive ones income. Check the signs before saving.",
+    "line": "Line {n}",
+    "status": {
+      "new": "New",
+      "duplicate": "Already imported",
+      "possible_match": "Looks already recorded",
+      "error": "Not read"
+    },
+    "errors": {
+      "date": "date not recognized",
+      "amount": "amount not recognized or zero"
+    },
+    "looksLike": "same as \"{name}\" on {date}",
+    "beforeOpening": "before the opening balance: does not change it",
+    "choice": {
+      "match": "Link",
+      "import": "Import",
+      "skip": "Skip"
+    },
+    "choiceFor": "What to do with line {n}",
+    "confirm": "Save: {imported} new, {matched} linked",
+    "done": "Imported: {imported} new, {matched} linked",
+    "history": "Past imports",
+    "counts": "{imported} new, {matched} linked, {duplicate} repeated",
+    "undoAgain": "Press again: deletes the entries it created",
+    "undone": "Import undone"
   }
 }

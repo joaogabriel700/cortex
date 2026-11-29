@@ -164,7 +164,8 @@
     "recurrences": "Recorrentes",
     "cards": "Cartões",
     "investments": "Investimentos",
-    "goals": "Objetivos"
+    "goals": "Objetivos",
+    "imports": "Importar"
   },
   "kinds": {
     "income": "Receita",
@@ -593,5 +594,45 @@
     "perMonth": "guardar {amount} por mês",
     "emptyTitle": "Nenhum objetivo ainda",
     "emptyText": "Cadastre algo que você quer juntar ou comprar."
+  },
+  "imports": {
+    "subtitle": "Extrato do banco em OFX ou CSV. Você confere antes de gravar, e importar de novo não duplica.",
+    "file": "Arquivo do extrato",
+    "tooLarge": "Arquivo grande demais (até 1,9 MB). Exporte um período menor.",
+    "columns": "Colunas do arquivo",
+    "none": "Nenhuma",
+    "amountColumn": "Coluna do valor",
+    "debitColumn": "Coluna de saídas",
+    "creditColumn": "Coluna de entradas",
+    "dateFormat": "Formato da data",
+    "numberFormat": "Formato do número",
+    "preview": "Ver prévia",
+    "previewTitle": "Prévia",
+    "signHint": "Valores negativos entram como despesa e positivos como receita. Confira os sinais antes de gravar.",
+    "line": "Linha {n}",
+    "status": {
+      "new": "Novo",
+      "duplicate": "Já importado",
+      "possible_match": "Parece já lançado",
+      "error": "Não lido"
+    },
+    "errors": {
+      "date": "data não reconhecida",
+      "amount": "valor não reconhecido ou zero"
+    },
+    "looksLike": "igual a \"{name}\" de {date}",
+    "beforeOpening": "anterior ao saldo inicial: não muda o saldo",
+    "choice": {
+      "match": "Vincular",
+      "import": "Importar",
+      "skip": "Ignorar"
+    },
+    "choiceFor": "O que fazer com a linha {n}",
+    "confirm": "Gravar: {imported} novo(s), {matched} vinculado(s)",
+    "done": "Importado: {imported} novo(s), {matched} vinculado(s)",
+    "history": "Importações feitas",
+    "counts": "{imported} novos, {matched} vinculados, {duplicate} repetidos",
+    "undoAgain": "Toque de novo: apaga os lançamentos criados",
+    "undone": "Importação desfeita"
   }
 }
