@@ -37,7 +37,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .bottomnav small { margin-top: -3px; font-size: 9px; line-height: 1; }
 }
 
-.sidebar-foot .btn { justify-content: flex-start; }
+.sidebar-foot > .btn { justify-content: flex-start; }
 @media (min-width: 761px) and (max-width: 1100px) { .sidebar-foot .btn { justify-content: center; padding: 0; } }
 
 /* Delivery 1: what Vue markup needs beyond the prototype classes. */
@@ -67,9 +67,15 @@ ul.group { padding: 0; }
 .login-sub { margin: 0 0 var(--s-6); }
 .login-alert:not(:empty) { margin-bottom: var(--s-4); }
 .input .eye svg { width: 17px; height: 17px; }
-button.user { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; color: var(--text-1); }
+.user-row { display: flex; align-items: center; gap: 4px; }
+.user-row .btn { flex: none; justify-content: center; }
+button.user { flex: 1; min-width: 0; border: 0; background: none; text-align: left; cursor: pointer; color: var(--text-1); }
 button.user > div { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (min-width: 761px) and (max-width: 1100px) { button.user { justify-content: center; padding: 8px 0; } button.user > svg { display: none; } }
+button.user small { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 761px) and (max-width: 1100px) { .user-row { flex-direction: column; } button.user { flex: none; width: 100%; justify-content: center; padding: 8px 0; } }
 @media (max-width: 900px) { .login { min-height: 100dvh; } }
 @media (max-width: 760px) { .modal-alert { width: 100vw; } }
 .field label .subtle { margin-left: 4px; }
+.month-name { display: inline-block; min-width: 150px; text-align: center; }
+.month-name::first-letter { text-transform: uppercase; }
+.section-title { margin: var(--s-6) 0 var(--s-3); }

@@ -61,11 +61,8 @@ abstract class RecordWriter
             throw Fields::failure([['id', 'uuid']]);
         }
 
-        if (! Str::isUuid($id, 7)) {
-            throw new ProblemException('invalid_id_version', 422);
-        }
-
         $id = strtolower($id);
+        $this->checkId($id);
         $data = $this->normalize(Fields::check($input, $this->rules(null)));
         $this->lock($userId);
 
@@ -116,6 +113,14 @@ abstract class RecordWriter
     }
 
     protected function guardDelete(object $current): void {}
+
+    /** Ids made by the client are UUIDv7. */
+    protected function checkId(string $id): void
+    {
+        if (! Str::isUuid($id, 7)) {
+            throw new ProblemException('invalid_id_version', 422);
+        }
+    }
 
     /** Locks the user's writes and returns the live record, if $ifMatch is still its version. */
     private function lockCurrent(string $userId, string $id, ?string $ifMatch): object
@@ -187,7 +192,7 @@ abstract class RecordWriter
     }
 
     /** Every write locks the user's counter first, which serializes the user's writes. */
-    private function lock(string $userId): void
+    public function lock(string $userId): void
     {
         if (DB::transactionLevel() < 1) {
             throw new LogicException('Records are written inside the tenant transaction.');

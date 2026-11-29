@@ -6,7 +6,7 @@ export const TX_KINDS = ['income', 'expense', 'transfer'] as const
 export type TxKind = (typeof TX_KINDS)[number]
 export type CategoryKind = 'income' | 'expense'
 
-interface Synced {
+export interface Synced {
   id: string
   sync_version: number
 }
@@ -54,7 +54,8 @@ export interface TransactionFields {
   // Not accepted by the API yet: always null.
   card_invoice_id: null
   investment_product_id: null
-  recurrence_occurrence_id: null
+  /** Set by "confirm payment" only; an edit sends back what is stored. */
+  recurrence_occurrence_id: string | null
   plan_item_id: null
 }
 export type Transaction = Synced & TransactionFields
@@ -113,7 +114,7 @@ export function transactionBody(draft: TransactionDraft, current?: Transaction):
     category_id: transfer ? null : draft.category_id || null,
     card_invoice_id: null,
     investment_product_id: null,
-    recurrence_occurrence_id: null,
+    recurrence_occurrence_id: current?.recurrence_occurrence_id ?? null,
     plan_item_id: null,
   }
 }

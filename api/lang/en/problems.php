@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occurrence_already_confirmed' => 'This recurring entry is already confirmed',
+    'occurrence_skipped' => 'This recurring entry was skipped',
     'currency_counter_amount' => 'Send the received amount only when the currencies differ',
     'category_depth' => 'Categories have at most two levels',
     'currency_immutable' => 'The currency cannot change once the account is in use',

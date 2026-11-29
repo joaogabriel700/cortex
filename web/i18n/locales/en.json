@@ -69,6 +69,13 @@
     "errorText": "Check your connection and try again. Nothing was lost.",
     "offline": "You are offline. You can read what is already on screen; creating, editing, archiving and deleting come back with the connection."
   },
+  "profile": {
+    "title": "Profile",
+    "open": "Open the profile of {name}",
+    "name": "Name",
+    "emailHint": "The email cannot be changed here.",
+    "saved": "Profile updated"
+  },
   "auth": {
     "title": "Sign in",
     "subtitle": "Use your account email and password.",
@@ -140,14 +147,17 @@
     "dateRequired": "Enter the date.",
     "accountRequired": "Choose an account.",
     "sameAccount": "The destination must be another account.",
-    "currency_counter_amount": "Between different currencies, the credited amount cannot be entered here yet. You cannot create this transfer or change its amount or accounts."
+    "currency_counter_amount": "Between different currencies, the credited amount cannot be entered here yet. You cannot create this transfer or change its amount or accounts.",
+    "occurrence_already_confirmed": "This due date is already confirmed. Close and check the list.",
+    "occurrence_skipped": "This due date was skipped."
   },
   "finance": {
     "sections": "Finance sections",
     "month": "Month view",
     "statement": "Statement",
     "accounts": "Accounts",
-    "categories": "Categories"
+    "categories": "Categories",
+    "recurrences": "Recurring"
   },
   "kinds": {
     "income": "Income",
@@ -324,5 +334,64 @@
       "refunds": "Refunds",
       "other": "Other income"
     }
+  },
+  "recurrences": {
+    "subtitle": "What repeats is expected in the month and waits for your confirmation.",
+    "new": "New recurring entry",
+    "edit": "Edit recurring entry",
+    "created": "Recurring entry created",
+    "saved": "Recurring entry updated",
+    "editHint": "The change applies to due dates from today on that are not confirmed yet.",
+    "repeats": "Repeats",
+    "interval": "Every",
+    "day": "Day of the month",
+    "dayHint": "Short months use their last day.",
+    "start": "Starts on",
+    "startHint": "To include a due date of this month that already passed, pick an earlier date.",
+    "end": "Ends on",
+    "frequency": {
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "every": {
+      "weekly": "Every week | Every {count} weeks",
+      "monthly": "Every month | Every {count} months",
+      "yearly": "Every year | Every {count} years"
+    },
+    "onDay": "day {day}",
+    "until": "until {date}",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "ofMonth": "Due this month",
+    "all": "Registered",
+    "expected": {
+      "expense": "Expected expenses",
+      "income": "Expected income"
+    },
+    "done": {
+      "expense": "Paid: {amount}",
+      "income": "Received: {amount}"
+    },
+    "status": {
+      "paid": "Confirmed",
+      "skipped": "Skipped",
+      "late": "Late",
+      "pending": "To confirm"
+    },
+    "paidOn": "confirmed on {date}",
+    "confirm": "Confirm",
+    "confirmName": "Confirm {name}",
+    "confirmed": "Confirmed and added to the statement",
+    "confirmTitle": {
+      "expense": "Confirm payment",
+      "income": "Confirm receipt",
+      "transfer": "Confirm transfer"
+    },
+    "undoHint": "To undo, delete the entry in the statement.",
+    "emptyTitle": "Nothing recurring yet",
+    "emptyText": "Add rent, subscriptions or salary just once.",
+    "noneTitle": "Nothing due this month",
+    "noneText": "Pick another month to see its due dates."
   }
 }
