@@ -20,6 +20,7 @@ interface Today {
     month_summary: { data: MonthView['totals'] }
     upcoming_bills: { data: { items: Bill[]; totals: { currency: string; cents: number }[] } }
     tasks_and_habits: { data: Pick<Day, 'routines' | 'tasks'> }
+    study_reviews: { data: { id: string; title: string; review_on: string }[] }
   }
 }
 
@@ -34,6 +35,7 @@ const { data, status, load } = useResource(async () => (await api.request<{ data
 const actions = useTaskActions(() => load({ silent: true }))
 const { busy } = actions
 const dayTasks = computed(() => data.value?.blocks.tasks_and_habits.data)
+const reviews = computed(() => data.value?.blocks.study_reviews.data ?? [])
 
 const money = (cents: number, currency = data.value?.currency ?? 'BRL') => formatMoney(cents, locale.value, currency)
 const summary = computed(() => data.value?.blocks.month_summary.data)
@@ -66,6 +68,15 @@ const billName = (bill: Bill) =>
           <NuxtLink to="/tarefas">{{ t('today.seeTasks') }}</NuxtLink>
         </div>
       </template>
+
+      <h2 class="t-h3 section-title">{{ t('today.reviews') }}</h2>
+      <div class="card">
+        <p v-if="!reviews.length" class="muted">{{ t('studies.nothingDueTitle') }}</p>
+        <NuxtLink v-for="item in reviews.slice(0, 5)" :key="item.id" :to="{ path: '/estudos', query: { conceito: item.id } }" class="entity bill">
+          <span class="grow"><span class="name">{{ item.title }}</span></span>
+        </NuxtLink>
+        <NuxtLink to="/estudos">{{ reviews.length > 5 ? t('today.allReviews', { count: reviews.length }) : t('today.seeStudies') }}</NuxtLink>
+      </div>
 
       <h2 class="t-h3 section-title">{{ t('today.summary') }}</h2>
       <UiCard glow class="total-card">
@@ -101,7 +112,7 @@ const billName = (bill: Bill) =>
 
       <h2 class="t-h3 section-title">{{ t('today.more') }}</h2>
       <ul class="card entity-list" role="list">
-        <li v-for="key in (['studies', 'career'] as const)" :key="key" class="entity">
+        <li v-for="key in (['career'] as const)" :key="key" class="entity">
           <span class="grow name">{{ t(`nav.${key}`) }}</span>
           <span class="badge badge-neutral">{{ t('nav.soon') }}</span>
         </li>

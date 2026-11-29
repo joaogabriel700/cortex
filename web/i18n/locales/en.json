@@ -62,7 +62,8 @@
         "hint": "No animation. Everything appears at once."
       }
     },
-    "title": "Preferences"
+    "title": "Preferences",
+    "open": "Open"
   },
   "states": {
     "errorTitle": "Could not load",
@@ -153,7 +154,8 @@
     "lastFour": "Enter exactly the last 4 digits.",
     "has_live_children": "This recurring entry has confirmed or skipped dates. Fill in \"Ends on\" to end it.",
     "webLink": "Use an address starting with http:// or https://.",
-    "goal_source_taken": "This account or investment is already linked to another open goal."
+    "goal_source_taken": "This account or investment is already linked to another open goal.",
+    "cardIncomplete": "Each flashcard needs a question and an answer."
   },
   "finance": {
     "sections": "Finance sections",
@@ -513,7 +515,10 @@
     "inDays": "in {days} day(s)",
     "more": "Coming soon here",
     "tasks": "Tasks of today",
-    "seeTasks": "Open Tasks"
+    "seeTasks": "Open Tasks",
+    "reviews": "Concepts to review",
+    "seeStudies": "Open Studies",
+    "allReviews": "See all {count} to review"
   },
   "investments": {
     "subtitle": "Contributions, redemptions and yield. Between balance checks the value is an estimate.",
@@ -685,5 +690,59 @@
     "historyLabel": "{done} of {total} routines done in 5 weeks",
     "historyHint": "The stronger the color, the more of the day was done. \"X times a week\" routines are not counted.",
     "routines": "My routines"
+  },
+  "studies": {
+    "subtitle": "Courses and concepts, with spaced review.",
+    "tabs": {
+      "review": "Review",
+      "concepts": "Concepts",
+      "courses": "Courses"
+    },
+    "newCourse": "New course",
+    "editCourse": "Edit course",
+    "newConcept": "New concept",
+    "editConcept": "Edit concept",
+    "platform": "Platform",
+    "stage": "Stage",
+    "stages": {
+      "wishlist": "Want to take",
+      "in_progress": "In progress",
+      "paused": "Paused",
+      "done": "Done"
+    },
+    "concept": "Concept",
+    "level": "Mastery",
+    "levels": {
+      "want": "Want to learn",
+      "studying": "Studying",
+      "mastered": "Mastered"
+    },
+    "levelHint": "\"Want to learn\" is not reviewed.",
+    "note": "Note",
+    "sources": "Sources and links",
+    "onePerLine": "one per line",
+    "tags": "Tags",
+    "commaSeparated": "separated by commas",
+    "linkedCourses": "Linked courses",
+    "relatedConcepts": "Linked concepts",
+    "flashcards": "Review questions",
+    "question": "Question {n}",
+    "answer": "Answer {n}",
+    "addCard": "Add question",
+    "removeCard": "Remove",
+    "showAnswer": "Show answer",
+    "remembered": "I remembered",
+    "forgot": "I forgot",
+    "dueNow": "Due since {date}",
+    "reviewOn": "review on {date}",
+    "nextReview": "Next review on {date}",
+    "search": "Search title, tag or text",
+    "noMatch": "No concept matches.",
+    "nothingDueTitle": "Nothing to review today",
+    "nothingDueText": "Concepts come back here on their next review date.",
+    "noConceptsTitle": "No concepts yet",
+    "noConceptsText": "Write down what you are learning.",
+    "noCoursesTitle": "No courses yet",
+    "noCoursesText": "Add courses you take or want to take."
   }
 }

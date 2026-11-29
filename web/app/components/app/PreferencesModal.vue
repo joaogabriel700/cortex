@@ -40,7 +40,10 @@ const language = computed({
         <UiListRow v-for="item in others" :key="item.key">
           <template #start><component :is="item.icon" :size="18" aria-hidden="true" /></template>
           {{ t(`nav.${item.key}`) }}
-          <template #end><span class="badge badge-neutral">{{ t('nav.soon') }}</span></template>
+          <template #end>
+            <NuxtLink v-if="item.to" :to="item.to" :aria-label="t(`nav.${item.key}`)" @click="open = false">{{ t('preferences.open') }}</NuxtLink>
+            <span v-else class="badge badge-neutral">{{ t('nav.soon') }}</span>
+          </template>
         </UiListRow>
       </UiList>
       <UiButton variant="ghost" size="lg" @press="$emit('profile')"><UserRound aria-hidden="true" />{{ t('profile.title') }}</UiButton>

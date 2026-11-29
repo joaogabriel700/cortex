@@ -62,7 +62,8 @@
         "hint": "Nenhuma animação. Tudo aparece direto."
       }
     },
-    "title": "Preferências"
+    "title": "Preferências",
+    "open": "Abrir"
   },
   "states": {
     "errorTitle": "Não deu para carregar",
@@ -153,7 +154,8 @@
     "lastFour": "Informe exatamente os 4 últimos dígitos.",
     "has_live_children": "Este recorrente já tem vencimento confirmado ou pulado. Preencha \"Termina em\" para encerrar.",
     "webLink": "Use um endereço que comece com http:// ou https://.",
-    "goal_source_taken": "Essa conta ou investimento já está ligado a outro objetivo em aberto."
+    "goal_source_taken": "Essa conta ou investimento já está ligado a outro objetivo em aberto.",
+    "cardIncomplete": "Cada flashcard precisa de pergunta e resposta."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -513,7 +515,10 @@
     "inDays": "em {days} dia(s)",
     "more": "Em breve no Hoje",
     "tasks": "Tarefas de hoje",
-    "seeTasks": "Abrir Tarefas"
+    "seeTasks": "Abrir Tarefas",
+    "reviews": "Conceitos para revisar",
+    "seeStudies": "Abrir Estudos",
+    "allReviews": "Ver os {count} para revisar"
   },
   "investments": {
     "subtitle": "Aportes, resgates e rendimento. Entre as conferências o valor é estimado.",
@@ -685,5 +690,59 @@
     "historyLabel": "{done} de {total} rotinas cumpridas em 5 semanas",
     "historyHint": "Quanto mais forte a cor, mais do dia foi cumprido. Rotinas de X vezes por semana não entram.",
     "routines": "Minhas rotinas"
+  },
+  "studies": {
+    "subtitle": "Cursos e conceitos, com revisão espaçada.",
+    "tabs": {
+      "review": "Revisar",
+      "concepts": "Conceitos",
+      "courses": "Cursos"
+    },
+    "newCourse": "Novo curso",
+    "editCourse": "Editar curso",
+    "newConcept": "Novo conceito",
+    "editConcept": "Editar conceito",
+    "platform": "Plataforma",
+    "stage": "Etapa",
+    "stages": {
+      "wishlist": "Quero fazer",
+      "in_progress": "Cursando",
+      "paused": "Pausado",
+      "done": "Concluído"
+    },
+    "concept": "Conceito",
+    "level": "Domínio",
+    "levels": {
+      "want": "Quero aprender",
+      "studying": "Estudando",
+      "mastered": "Domino"
+    },
+    "levelHint": "\"Quero aprender\" não entra na revisão.",
+    "note": "Anotação",
+    "sources": "Fontes e links",
+    "onePerLine": "uma por linha",
+    "tags": "Tags",
+    "commaSeparated": "separadas por vírgula",
+    "linkedCourses": "Cursos ligados",
+    "relatedConcepts": "Conceitos ligados",
+    "flashcards": "Perguntas de revisão",
+    "question": "Pergunta {n}",
+    "answer": "Resposta {n}",
+    "addCard": "Adicionar pergunta",
+    "removeCard": "Remover",
+    "showAnswer": "Ver resposta",
+    "remembered": "Lembrei",
+    "forgot": "Não lembrei",
+    "dueNow": "Para revisar desde {date}",
+    "reviewOn": "revisar em {date}",
+    "nextReview": "Próxima revisão em {date}",
+    "search": "Buscar por título, tag ou texto",
+    "noMatch": "Nenhum conceito com essa busca.",
+    "nothingDueTitle": "Nada para revisar hoje",
+    "nothingDueText": "Os conceitos voltam aqui na data da próxima revisão.",
+    "noConceptsTitle": "Nenhum conceito ainda",
+    "noConceptsText": "Anote o que você está aprendendo.",
+    "noCoursesTitle": "Nenhum curso ainda",
+    "noCoursesText": "Cadastre cursos que você faz ou quer fazer."
   }
 }
