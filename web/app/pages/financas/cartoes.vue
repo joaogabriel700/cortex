@@ -119,7 +119,7 @@ const month = (reference: string) =>
         <div v-else class="card">
           <button v-for="invoice in invoices" :key="invoice.id" type="button" class="entity row-button" @click="viewing = invoice.id">
             <span class="grow">
-              <span class="name month-text">{{ month(invoice.reference_month) }}
+              <span class="name"><span class="month-text">{{ month(invoice.reference_month) }}</span>
                 <span class="badge" :class="`badge-${INVOICE_TONE[invoice.status]}`">{{ t(`cards.status.${invoice.status}`) }}</span>
               </span>
               <span class="meta entry-meta">{{ t('cards.dueOn', { date: formatDate(invoice.due_date, locale) }) }}</span>
