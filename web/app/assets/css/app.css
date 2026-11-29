@@ -138,3 +138,6 @@ button.row-button .grow .bar { display: block; width: 100%; }
 .job-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
 @media (max-width: 760px) { .board { grid-auto-flow: row; overflow: visible; } }
 .idea-input { width: 100%; min-height: 72px; resize: vertical; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-1); border: 1px solid var(--border-2); color: var(--text-1); font: inherit; }
+.offline-list { margin-bottom: var(--s-3); }
+.offline-list .entity { padding-left: 0; padding-right: 0; }
+.outbox-chip { margin-bottom: var(--s-3); height: 28px; }

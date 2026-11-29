@@ -6,6 +6,15 @@ const emit = defineEmits<{ mark: [task: Task, done: boolean]; reschedule: [task:
 
 const { t, locale } = useI18n()
 const online = useOnline()
+// A mark waiting to be sent shows as done or not done.
+const { pending } = useOfflineState()
+const marked = <T extends { id: string; done: boolean; kind: string }>(items: T[]) =>
+  items.map((item) => {
+    const op = pending.value.findLast((o) => o.kind === 'task_done' && o.state === 'pending' && o.recordId === item.id && (item.kind === 'once' || o.body?.date === props.date))
+    return op ? { ...item, done: op.body!.done as boolean } : item
+  })
+const shownRoutines = computed(() => marked(props.routines))
+const shownTasks = computed(() => marked(props.tasks))
 const future = computed(() => props.date > props.today)
 // Which late task is choosing a new day.
 const moving = ref('')
@@ -27,8 +36,8 @@ const frequency = (item: RoutineTask) =>
 
 <template>
   <ul class="entity-list" role="list">
-    <li v-for="item in routines" :key="item.id" class="entity task" :class="item.done && 'done'">
-      <button type="button" role="checkbox" class="check habit" :aria-checked="item.done" :aria-label="item.title" :disabled="!online || future || busy === item.id" @click="emit('mark', item, !item.done)"><Check aria-hidden="true" /></button>
+    <li v-for="item in shownRoutines" :key="item.id" class="entity task" :class="item.done && 'done'">
+      <button type="button" role="checkbox" class="check habit" :aria-checked="item.done" :aria-label="item.title" :disabled="future || busy === item.id" @click="emit('mark', item, !item.done)"><Check aria-hidden="true" /></button>
       <div class="grow">
         <div class="name title">{{ item.title }}</div>
         <div class="meta">
@@ -38,8 +47,8 @@ const frequency = (item: RoutineTask) =>
       </div>
       <div v-if="!compact" class="acts"><UiButton variant="ghost" size="sm" icon-only :label="t('common.editName', { name: item.title })" @press="emit('edit', item)"><Pencil aria-hidden="true" /></UiButton></div>
     </li>
-    <li v-for="item in tasks" :key="item.id" class="entity task" :class="item.done && 'done'">
-      <button type="button" role="checkbox" class="check" :aria-checked="item.done" :aria-label="item.title" :disabled="!online || future || item.moved || busy === item.id" @click="emit('mark', item, !item.done)"><Check aria-hidden="true" /></button>
+    <li v-for="item in shownTasks" :key="item.id" class="entity task" :class="item.done && 'done'">
+      <button type="button" role="checkbox" class="check" :aria-checked="item.done" :aria-label="item.title" :disabled="future || item.moved || busy === item.id" @click="emit('mark', item, !item.done)"><Check aria-hidden="true" /></button>
       <div class="grow">
         <div class="name title">{{ item.title }}</div>
         <div v-if="item.area || item.late || item.moved" class="meta">

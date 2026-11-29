@@ -55,6 +55,7 @@ export function useStatement(filters: StatementFilters, valid: () => boolean) {
   }
 
   watch(() => JSON.stringify(filters), () => load())
+  watch(useOfflineState().synced, () => void load({ silent: true }))
   onMounted(() => load())
   onBeforeUnmount(() => latest++)
 

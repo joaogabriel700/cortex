@@ -156,7 +156,8 @@
     "webLink": "Use um endereço que comece com http:// ou https://.",
     "goal_source_taken": "Essa conta ou investimento já está ligado a outro objetivo em aberto.",
     "cardIncomplete": "Cada flashcard precisa de pergunta e resposta.",
-    "payload_too_large": "O texto ficou grande demais para salvar. Nada foi apagado: encurte e salve de novo."
+    "payload_too_large": "O texto ficou grande demais para salvar. Nada foi apagado: encurte e salve de novo.",
+    "outbox_busy": "Este lançamento já tem uma alteração em envio ou rejeitada. Resolva em \"Aguardando envio\" antes de mudar de novo."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -824,5 +825,34 @@
       "task": "Tarefa",
       "goal": "Objetivo"
     }
+  },
+  "offline": {
+    "title": "Aguardando envio",
+    "kept": "Guardado neste aparelho. Envio quando houver internet.",
+    "empty": "Nada esperando envio.",
+    "banner": "Sem internet. Lançamentos e tarefas marcadas ficam guardados para enviar; o resto precisa de conexão.",
+    "stale": "Dados guardados em {date}: podem estar desatualizados e não incluem o que aguarda envio.",
+    "pendingCount": "{count} aguardando envio",
+    "rejectedCount": "{count} rejeitado(s)",
+    "waiting": "Aguardando",
+    "rejected": "Rejeitado",
+    "kinds": {
+      "tx_create": "Novo lançamento",
+      "tx_update": "Alteração",
+      "tx_delete": "Exclusão",
+      "task_done": "Tarefa"
+    },
+    "conflict": "Mudou no servidor desde que você abriu.",
+    "theirs": "No servidor: {title}, {amount}.",
+    "gone": "No servidor não existe mais.",
+    "refused": "O servidor recusou ({code}).",
+    "applyMine": "Aplicar a minha",
+    "retry": "Tentar de novo",
+    "discard": "Descartar",
+    "discardAgain": "Toque de novo para descartar",
+    "discardMaybeSent": "Pode já ter chegado. Toque de novo para parar de enviar",
+    "leaveTitle": "Sair com alterações não enviadas?",
+    "leave": "Sair e apagar",
+    "leaveText": "Há {count} alteração(ões) esperando envio. Sair apaga-as deste aparelho."
   }
 }

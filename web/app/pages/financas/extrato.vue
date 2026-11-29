@@ -3,7 +3,6 @@ import { ArrowLeftRight, ChevronRight, CreditCard, TrendingUp, Funnel, Plus, X }
 
 const { t, locale } = useI18n()
 const api = useApi()
-const online = useOnline()
 const { user } = useSessionState()
 const { show } = useToast()
 
@@ -18,7 +17,17 @@ const active = computed(() => countFilters(filters))
 const inRange = (date: string) => !date || (date >= '1900-01-01' && date <= '2200-12-31')
 const reversed = computed(() => !!filters.from && !!filters.to && filters.from > filters.to)
 const statement = useStatement(filters, () => !reversed.value && inRange(filters.from) && inRange(filters.to))
-const { items, cursor, loadingMore, moreFailed, never } = statement
+const { cursor, loadingMore, moreFailed, never } = statement
+const queue = useOutbox()
+const waiting = computed(() => queue.pending.value.filter((op) => op.kind !== 'task_done'))
+// A change waiting to be sent shows on its entry; a refused one does not.
+const items = computed(() => {
+  const changes = new Map(waiting.value.filter((op) => op.state === 'pending' && op.kind !== 'tx_create').map((op) => [op.recordId, op]))
+  return statement.items.value.flatMap((item) => {
+    const op = changes.get(item.id)
+    return !op ? [item] : op.kind === 'tx_delete' ? [] : [{ ...item, ...(op.body as Partial<Transaction>) }]
+  })
+})
 
 // Names, colors and options come from the complete lists, archived included.
 const lookups = useResource(async () => {
@@ -152,8 +161,11 @@ async function confirmDelete() {
   if (!record || removing.value) return
   removing.value = true
   try {
-    await api.request('DELETE', apiPath`/transactions/${record.id}`, { version: record.sync_version })
-    show(t('statement.deleted'), { tone: 'info' })
+    const result = await queue.write({
+      kind: 'tx_delete', recordId: record.id, method: 'DELETE', path: apiPath`/transactions/${record.id}`,
+      version: record.sync_version, label: { title: record.description || t(`kinds.${record.kind}`), cents: record.amount_cents, date: record.occurred_on },
+    })
+    show(t(result === 'queued' ? 'offline.kept' : 'statement.deleted'), { tone: 'info' })
   } catch (error) {
     show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
   }
@@ -165,7 +177,7 @@ async function confirmDelete() {
 
 <template>
   <div>
-    <FinancePageHead :title="t('finance.statement')" :text="t('statement.subtitle')" :action="t('statement.new')" :disabled="!online || status !== 'ready'" @create="create" />
+    <FinancePageHead :title="t('finance.statement')" :text="t('statement.subtitle')" :action="t('statement.new')" :disabled="status !== 'ready'" @create="create" />
 
     <div class="filter-bar">
       <UiButton size="sm" class="filter-btn-m" aria-controls="filters" :aria-expanded="filtersOpen" @press="filtersOpen = !filtersOpen">
@@ -193,15 +205,17 @@ async function confirmDelete() {
       </div>
     </div>
 
+    <OfflineList v-if="waiting.length" :ops="waiting" class="statement-waiting" />
+
     <div class="statement-body">
       <UiSkeleton v-if="status === 'loading'" />
       <UiLoadError v-else-if="status === 'error'" @retry="retry" />
       <UiState v-else-if="!items.length && never" :title="t('statement.emptyTitle')" :text="t('statement.emptyText')">
-        <UiButton variant="primary" :disabled="!online" @press="create"><Plus aria-hidden="true" />{{ t('statement.new') }}</UiButton>
+        <UiButton variant="primary" @press="create"><Plus aria-hidden="true" />{{ t('statement.new') }}</UiButton>
       </UiState>
       <UiState v-else-if="!items.length" :title="t('statement.noMatchTitle')" :text="t('statement.noMatchText')">
         <UiButton v-if="active" @press="clear">{{ t('statement.clear') }}</UiButton>
-        <UiButton v-else variant="primary" :disabled="!online" @press="create"><Plus aria-hidden="true" />{{ t('statement.new') }}</UiButton>
+        <UiButton v-else variant="primary" @press="create"><Plus aria-hidden="true" />{{ t('statement.new') }}</UiButton>
       </UiState>
       <div v-else class="card statement-card">
         <template v-for="day in days" :key="day.date">

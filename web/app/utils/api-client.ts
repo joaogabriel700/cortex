@@ -50,6 +50,8 @@ export interface RequestOptions {
   version?: number
   /** A write that must create, sent as If-None-Match: *. */
   onlyNew?: boolean
+  /** A read that must come from the server, never from the copy kept on the device. */
+  fresh?: boolean
   signal?: AbortSignal
 }
 

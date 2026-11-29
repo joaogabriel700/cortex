@@ -36,6 +36,20 @@ export function useSession() {
     userId.value = envelope.data.user.id
     closed.value = false
     status.value = 'in'
+    const user_ = envelope.data.user
+    void offlineCache.clearOthers(user_.id).then(() => offlineCache.saveSession(user_)).catch(() => {})
+  }
+
+  /** Without the server, the last confirmed account of this device may look at its saved data. */
+  async function enterOffline(): Promise<boolean> {
+    const saved = await offlineCache.session<SessionUser>().catch(() => null)
+    if (!saved) return false
+    guard.announce(saved.data.id)
+    user.value = saved.data
+    userId.value = saved.data.id
+    status.value = 'in'
+
+    return true
   }
 
   async function ensure() {
@@ -44,8 +58,12 @@ export function useSession() {
       enter(await api.request<SessionEnvelope>('GET', '/auth/session'))
     } catch (error) {
       if (error instanceof ApiError && error.code === 'account_deletion_due') closed.value = true
-      if (closed.value || (error instanceof ApiError && error.status === 401)) guard.end()
-      else status.value = 'unavailable'
+      if (closed.value || (error instanceof ApiError && error.status === 401)) {
+        void offlineCache.forgetSession().catch(() => {})
+        guard.end()
+      } else if (!(error instanceof ApiError && (error.status === 0 || error.status >= 500) && (await enterOffline()))) {
+        status.value = 'unavailable'
+      }
     }
   }
 
@@ -64,6 +82,8 @@ export function useSession() {
       // Already signed out counts as success. Anything else keeps the person signed in.
       if (!(error instanceof ApiError && error.status === 401)) throw error
     }
+    // Signing out erases what was kept to read offline.
+    await offlineCache.clearAll().then(() => offlineCache.forgetSession()).catch(() => {})
     guard.end()
     guard.announce(null)
     await navigateTo('/login', { replace: true })

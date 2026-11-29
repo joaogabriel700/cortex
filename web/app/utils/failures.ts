@@ -22,6 +22,7 @@ const CODE_FIELD: Record<string, string> = {
 
 export function describeFailure(error: unknown): Failure {
   const failure = (kind: FailureKind, key: string, fields: Failure['fields'] = {}): Failure => ({ kind, key, fields })
+  if (error instanceof Error && error.message === 'outbox_busy') return failure('refused', 'outbox_busy')
   if (!(error instanceof ApiError)) return failure('unknown', 'unknown')
 
   if (error.status === 412 || error.code === 'version_conflict') return failure('conflict', 'conflict')

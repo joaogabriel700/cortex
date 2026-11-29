@@ -19,6 +19,8 @@ export function useResource<T>(loader: () => Promise<T>) {
   }
 
   onMounted(() => load())
+  // Something waiting was sent: show what the server has now.
+  watch(useOfflineState().synced, () => void load({ silent: true }))
   onBeforeUnmount(() => latest++)
 
   return { data, status, load }

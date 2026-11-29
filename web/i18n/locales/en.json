@@ -156,7 +156,8 @@
     "webLink": "Use an address starting with http:// or https://.",
     "goal_source_taken": "This account or investment is already linked to another open goal.",
     "cardIncomplete": "Each flashcard needs a question and an answer.",
-    "payload_too_large": "The text is too large to save. Nothing was erased: shorten it and save again."
+    "payload_too_large": "The text is too large to save. Nothing was erased: shorten it and save again.",
+    "outbox_busy": "This entry already has a change being sent or refused. Solve it in \"Waiting to be sent\" before changing it again."
   },
   "finance": {
     "sections": "Finance sections",
@@ -824,5 +825,34 @@
       "task": "Task",
       "goal": "Goal"
     }
+  },
+  "offline": {
+    "title": "Waiting to be sent",
+    "kept": "Kept on this device. It will be sent when there is internet.",
+    "empty": "Nothing is waiting.",
+    "banner": "No internet. Entries and task marks are kept to be sent; everything else needs a connection.",
+    "stale": "Data saved on {date}: it may be out of date and does not include what is waiting.",
+    "pendingCount": "{count} waiting",
+    "rejectedCount": "{count} refused",
+    "waiting": "Waiting",
+    "rejected": "Refused",
+    "kinds": {
+      "tx_create": "New entry",
+      "tx_update": "Change",
+      "tx_delete": "Deletion",
+      "task_done": "Task"
+    },
+    "conflict": "It changed on the server since you opened it.",
+    "theirs": "On the server: {title}, {amount}.",
+    "gone": "It no longer exists on the server.",
+    "refused": "The server refused it ({code}).",
+    "applyMine": "Apply mine",
+    "retry": "Try again",
+    "discard": "Discard",
+    "discardAgain": "Press again to discard",
+    "discardMaybeSent": "It may have arrived. Press again to stop sending",
+    "leaveTitle": "Sign out with unsent changes?",
+    "leave": "Sign out and erase",
+    "leaveText": "{count} change(s) are waiting. Signing out erases them from this device."
   }
 }
