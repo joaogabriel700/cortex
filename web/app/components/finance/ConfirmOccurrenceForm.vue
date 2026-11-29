@@ -1,0 +1,65 @@
+<script setup lang="ts">
+const props = defineProps<{ occurrence: Occurrence; accounts: Account[]; today: string }>()
+const emit = defineEmits<{ saved: []; close: []; reload: [] }>()
+
+const { t, locale } = useI18n()
+const { show } = useToast()
+const api = useApi()
+const online = useOnline()
+const { busy, failure, message, run, check } = useSubmit()
+
+// One id per form: sending again after a lost answer never pays twice.
+const recordId = uuidv7()
+const open = ref(true)
+const form = reactive({
+  amount: centsToInput(props.occurrence.amount_cents, locale.value),
+  date: props.today,
+  account: props.occurrence.account_id ?? '',
+})
+const options = computed(() =>
+  props.accounts
+    .filter((item) => !item.archived_at || item.id === props.occurrence.account_id)
+    .map((item) => ({ value: item.id, label: item.name })),
+)
+
+watch(open, (value) => {
+  if (!value) emit('close')
+})
+
+function save() {
+  const cents = parseCents(form.amount, locale.value)
+  const valid = check({
+    amount_cents: cents === null ? 'money' : cents <= 0 && 'positive',
+    occurred_on: !form.date && 'dateRequired',
+    account_id: !form.account && 'accountRequired',
+  })
+  if (!valid || cents === null) return
+
+  return run(async () => {
+    await api.request('POST', apiPath`/recurrence-occurrences/${props.occurrence.id}/confirm`, {
+      body: { record_id: recordId, amount_cents: cents, occurred_on: form.date, account_id: form.account },
+    })
+    show(t('recurrences.confirmed'))
+    emit('saved')
+  })
+}
+</script>
+
+<template>
+  <UiModal v-model:open="open" :title="t(`recurrences.confirmTitle.${occurrence.kind}`)" :locked="busy">
+    <form class="form" novalidate @submit.prevent="save">
+      <FinanceFormFailure :failure="failure" @reload="emit('reload')" />
+      <p><b>{{ occurrence.description || t(`kinds.${occurrence.kind}`) }}</b> · {{ formatDate(occurrence.due_on, locale) }}</p>
+      <UiField v-model="form.amount" :label="t('statement.amount')" prefix="R$" inputmode="decimal" :error="message('amount_cents')" />
+      <div class="two">
+        <UiField v-model="form.date" type="date" :label="t('statement.date')" :error="message('occurred_on')" />
+        <UiSelect v-model="form.account" :label="t(occurrence.kind === 'transfer' ? 'statement.origin' : 'statement.account')" :options="options" :error="message('account_id')" />
+      </div>
+      <p class="muted">{{ t('recurrences.undoHint') }}</p>
+      <div class="modal-foot">
+        <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>
+        <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t('recurrences.confirm') }}</UiButton>
+      </div>
+    </form>
+  </UiModal>
+</template>

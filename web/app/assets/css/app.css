@@ -76,3 +76,5 @@ button.user small { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 900px) { .login { min-height: 100dvh; } }
 @media (max-width: 760px) { .modal-alert { width: 100vw; } }
 .field label .subtle { margin-left: 4px; }
+.month-name { min-width: 150px; text-align: center; text-transform: capitalize; }
+.section-title { margin: var(--s-6) 0 var(--s-3); }

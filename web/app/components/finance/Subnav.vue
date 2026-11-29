@@ -9,6 +9,7 @@ onMounted(() => nav.value?.querySelector('[aria-current="page"]')?.scrollIntoVie
 const sections = [
   { to: '/financas', key: 'month' },
   { to: '/financas/extrato', key: 'statement' },
+  { to: '/financas/recorrentes', key: 'recurrences' },
   { to: '/financas/contas', key: 'accounts' },
   { to: '/financas/categorias', key: 'categories' },
 ]

@@ -147,14 +147,17 @@
     "dateRequired": "Informe a data.",
     "accountRequired": "Escolha uma conta.",
     "sameAccount": "O destino precisa ser outra conta.",
-    "currency_counter_amount": "Entre moedas diferentes, o valor creditado ainda não pode ser informado aqui. Não é possível criar essa transferência nem mudar o valor ou as contas."
+    "currency_counter_amount": "Entre moedas diferentes, o valor creditado ainda não pode ser informado aqui. Não é possível criar essa transferência nem mudar o valor ou as contas.",
+    "occurrence_already_confirmed": "Este vencimento já foi confirmado. Feche e confira a lista.",
+    "occurrence_skipped": "Este vencimento foi pulado."
   },
   "finance": {
     "sections": "Seções de Finanças",
     "month": "Visão do mês",
     "statement": "Extrato",
     "accounts": "Contas",
-    "categories": "Categorias"
+    "categories": "Categorias",
+    "recurrences": "Recorrentes"
   },
   "kinds": {
     "income": "Receita",
@@ -331,5 +334,64 @@
       "refunds": "Reembolsos",
       "other": "Outras receitas"
     }
+  },
+  "recurrences": {
+    "subtitle": "O que se repete entra no previsto do mês e espera a sua confirmação.",
+    "new": "Novo recorrente",
+    "edit": "Editar recorrente",
+    "created": "Recorrente criado",
+    "saved": "Recorrente atualizado",
+    "editHint": "A mudança vale para os vencimentos de hoje em diante que ainda não foram confirmados.",
+    "repeats": "Repete",
+    "interval": "A cada",
+    "day": "Dia do mês",
+    "dayHint": "Em meses curtos, vale o último dia.",
+    "start": "Começa em",
+    "startHint": "Para incluir um vencimento deste mês que já passou, escolha uma data anterior a ele.",
+    "end": "Termina em",
+    "frequency": {
+      "weekly": "Por semana",
+      "monthly": "Por mês",
+      "yearly": "Por ano"
+    },
+    "every": {
+      "weekly": "Toda semana | A cada {count} semanas",
+      "monthly": "Todo mês | A cada {count} meses",
+      "yearly": "Todo ano | A cada {count} anos"
+    },
+    "onDay": "dia {day}",
+    "until": "até {date}",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "ofMonth": "Vencimentos do mês",
+    "all": "Cadastrados",
+    "expected": {
+      "expense": "Despesas previstas",
+      "income": "Receitas previstas"
+    },
+    "done": {
+      "expense": "Pago: {amount}",
+      "income": "Recebido: {amount}"
+    },
+    "status": {
+      "paid": "Confirmado",
+      "skipped": "Pulado",
+      "late": "Atrasado",
+      "pending": "A confirmar"
+    },
+    "paidOn": "confirmado em {date}",
+    "confirm": "Confirmar",
+    "confirmName": "Confirmar {name}",
+    "confirmed": "Confirmado e lançado no extrato",
+    "confirmTitle": {
+      "expense": "Confirmar pagamento",
+      "income": "Confirmar recebimento",
+      "transfer": "Confirmar transferência"
+    },
+    "undoHint": "Para desfazer, exclua o lançamento no extrato.",
+    "emptyTitle": "Nada recorrente ainda",
+    "emptyText": "Cadastre aluguel, assinaturas ou salário uma vez só.",
+    "noneTitle": "Sem vencimentos neste mês",
+    "noneText": "Escolha outro mês para ver os vencimentos."
   }
 }
