@@ -615,7 +615,8 @@
       "tasks": "tarefas {done} de {total}",
       "habits": "hábitos {done} de {total} dias",
       "courses": "cursos {done} de {total}"
-    }
+    },
+    "moneyLoss": "Isto apaga o valor, a quantidade, o já guardado e a ligação com conta ou investimento deste objetivo. Salve de novo para confirmar."
   },
   "imports": {
     "subtitle": "Extrato do banco em OFX ou CSV. Você confere antes de gravar, e importar de novo não duplica.",
@@ -636,7 +637,8 @@
       "new": "Novo",
       "duplicate": "Já importado",
       "possible_match": "Parece já lançado",
-      "error": "Não lido"
+      "error": "Não lido",
+      "probable_duplicate": "Provável repetido"
     },
     "errors": {
       "date": "data não reconhecida",
@@ -654,8 +656,10 @@
     "done": "Importado: {imported} novo(s), {matched} vinculado(s)",
     "history": "Importações feitas",
     "counts": "{imported} novos, {matched} vinculados, {duplicate} repetidos",
-    "undoAgain": "Toque de novo: apaga os lançamentos criados",
-    "undone": "Importação desfeita"
+    "undoAgain": "Toque de novo: apaga os criados que você não editou",
+    "undone": "Importação desfeita",
+    "probableHint": "mesma data e valor de uma importação em outro formato: ficará de fora se você não mudar",
+    "undoneKept": "Importação desfeita. Mantidos {kept} lançamento(s) que você editou."
   },
   "tasks": {
     "new": "Nova tarefa",

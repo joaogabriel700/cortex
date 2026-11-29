@@ -1,4 +1,4 @@
-export type RowStatus = 'new' | 'duplicate' | 'possible_match' | 'error'
+export type RowStatus = 'new' | 'duplicate' | 'probable_duplicate' | 'possible_match' | 'error'
 export type Choice = 'import' | 'skip' | 'match'
 
 export interface Mapping {
@@ -40,8 +40,8 @@ export interface Batch {
 /** What happens to each line unless the person changes it. Duplicates and errors never enter. */
 export function defaultChoices(rows: readonly PreviewRow[]): Record<number, Choice> {
   return Object.fromEntries(
-    rows.filter((row) => row.status === 'new' || row.status === 'possible_match')
-      .map((row) => [row.row_number, row.status === 'new' ? 'import' : 'match']),
+    rows.filter((row) => row.status === 'new' || row.status === 'possible_match' || row.status === 'probable_duplicate')
+      .map((row) => [row.row_number, row.status === 'new' ? 'import' : row.status === 'possible_match' ? 'match' : 'skip']),
   )
 }
 

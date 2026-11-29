@@ -89,8 +89,8 @@ async function undo(batch: Batch) {
   }
   undoing.value = ''
   try {
-    await api.request('DELETE', apiPath`/imports/${batch.id}`)
-    show(t('imports.undone'), { tone: 'info' })
+    const result = (await api.request<{ data: { removed: number; kept_edited: number } }>('DELETE', apiPath`/imports/${batch.id}`)).data
+    show(result.kept_edited ? t('imports.undoneKept', { kept: result.kept_edited }) : t('imports.undone'), { tone: 'info' })
   } catch (error) {
     show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
   }
@@ -153,10 +153,11 @@ const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
             <div class="grow">
               <div class="name">
                 {{ row.description || t('imports.line', { n: row.row_number }) }}
-                <span class="badge" :class="row.status === 'new' ? 'badge-success' : row.status === 'error' ? 'badge-danger' : row.status === 'possible_match' ? 'badge-warning' : 'badge-neutral'">{{ t(`imports.status.${row.status}`) }}</span>
+                <span class="badge" :class="row.status === 'new' ? 'badge-success' : row.status === 'error' ? 'badge-danger' : row.status === 'possible_match' || row.status === 'probable_duplicate' ? 'badge-warning' : 'badge-neutral'">{{ t(`imports.status.${row.status}`) }}</span>
               </div>
               <div class="meta">
                 {{ row.occurred_on ? formatDate(row.occurred_on, locale) : t('imports.line', { n: row.row_number }) }}
+                <template v-if="row.status === 'probable_duplicate'"> · {{ t('imports.probableHint') }}</template>
                 <template v-if="row.error"> · {{ t(`imports.errors.${row.error}`) }}</template>
                 <template v-if="row.match"> · {{ t('imports.looksLike', { name: row.match.description || '—', date: formatDate(row.match.occurred_on, locale) }) }}</template>
                 <template v-if="row.before_opening"> · {{ t('imports.beforeOpening') }}</template>

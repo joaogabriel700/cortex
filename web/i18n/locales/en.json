@@ -615,7 +615,8 @@
       "tasks": "tasks {done} of {total}",
       "habits": "habits {done} of {total} days",
       "courses": "courses {done} of {total}"
-    }
+    },
+    "moneyLoss": "This erases the amount, quantity, saved value and the linked account or investment of this goal. Save again to confirm."
   },
   "imports": {
     "subtitle": "Bank statement in OFX or CSV. You review it before saving, and importing again does not duplicate.",
@@ -636,7 +637,8 @@
       "new": "New",
       "duplicate": "Already imported",
       "possible_match": "Looks already recorded",
-      "error": "Not read"
+      "error": "Not read",
+      "probable_duplicate": "Probably repeated"
     },
     "errors": {
       "date": "date not recognized",
@@ -654,8 +656,10 @@
     "done": "Imported: {imported} new, {matched} linked",
     "history": "Past imports",
     "counts": "{imported} new, {matched} linked, {duplicate} repeated",
-    "undoAgain": "Press again: deletes the entries it created",
-    "undone": "Import undone"
+    "undoAgain": "Press again: deletes the created ones you did not edit",
+    "undone": "Import undone",
+    "probableHint": "same date and amount as an import in another format: left out unless you change it",
+    "undoneKept": "Import undone. Kept {kept} entries you edited."
   },
   "tasks": {
     "new": "New task",

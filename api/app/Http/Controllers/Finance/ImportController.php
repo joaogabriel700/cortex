@@ -12,7 +12,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Statement import in two steps, both with the file text: inspect shows the preview and writes
@@ -67,11 +66,9 @@ class ImportController extends Controller
         return response()->json(['data' => $batch], $created ? 201 : 200);
     }
 
-    public function destroy(Request $request, string $id): Response
+    public function destroy(Request $request, string $id): JsonResponse
     {
-        $this->importer->undo($request->user()->id, $id);
-
-        return response()->noContent();
+        return response()->json(['data' => $this->importer->undo($request->user()->id, $id)]);
     }
 
     private function rules(): array

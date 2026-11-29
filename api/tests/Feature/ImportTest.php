@@ -69,9 +69,39 @@ it('previews, imports once and never repeats a line, even after it was deleted',
         ->and(balancesOf($browser)[0][$account])->toBe(10000 - 700 - 1000 - 3000);
 
     // Undo removes only what that import created and frees its lines.
-    $browser->delete("/api/v1/imports/{$again->json('data.id')}", as_($user))->assertNoContent();
+    $browser->delete("/api/v1/imports/{$again->json('data.id')}", as_($user))->assertOk()->assertJsonPath('data.removed', 1);
     expect(balancesOf($browser)[0][$account])->toBe(8300);
     importIt($browser, $user, csvFile($account, ['06/03/2026;Livro;-30,00']))->assertJsonPath('data.counts.imported', 1);
+});
+
+it('warns about the same period in another format instead of importing it again', function () {
+    [$user, $browser] = owner($this);
+    $account = newAccount($browser, $user, ['opening_balance_cents' => 10000, 'opening_date' => '2026-01-01']);
+    $ofx = ['source_format' => 'ofx', 'file_name' => 'a.ofx', 'account_id' => $account, 'mapping' => null,
+        'content' => '<BANKTRANLIST><STMTTRN><DTPOSTED>20260302<TRNAMT>-5.00<FITID>1<MEMO>CAFE 123</STMTTRN>'];
+    importIt($browser, $user, $ofx)->assertCreated();
+    $csv = csvFile($account, ['02/03/2026;Café da esquina;-5,00', '02/03/2026;Outro café;-5,00']);
+
+    // One line pairs with the OFX one; the second is a different entry.
+    expect(array_column($browser->post('/api/v1/imports/inspect', $csv, as_($user))->json('data.rows'), 'status'))
+        ->toBe(['probable_duplicate', 'new']);
+    importIt($browser, $user, $csv)->assertCreated()->assertJsonPath('data.counts.imported', 1)->assertJsonPath('data.counts.ignored', 1);
+    expect(balancesOf($browser)[0][$account])->toBe(9000);
+});
+
+it('keeps an entry edited after the import when the import is undone', function () {
+    [$user, $browser] = owner($this);
+    $account = newAccount($browser, $user, ['opening_date' => '2026-01-01']);
+    $file = csvFile($account, ['02/03/2026;Café;-5,00', '03/03/2026;Livro;-30,00']);
+    $batch = importIt($browser, $user, $file)->assertCreated()->json('data.id');
+
+    $coffee = collect($browser->get('/api/v1/transactions')->json('data'))->firstWhere('description', 'Café');
+    $fields = collect($coffee)->except(['id', 'created_at', 'updated_at', 'deleted_at', 'sync_version', 'last_device_id'])->all();
+    $browser->put("/api/v1/transactions/{$coffee['id']}", ['notes' => 'editado'] + $fields, as_($user, ['If-Match' => '"'.$coffee['sync_version'].'"']))->assertOk();
+
+    $browser->delete("/api/v1/imports/{$batch}", as_($user))->assertOk()->assertJsonPath('data', ['removed' => 1, 'kept_edited' => 1]);
+    expect(collect($browser->get('/api/v1/transactions')->json('data'))->pluck('description')->all())->toBe(['Café']);
+    importIt($browser, $user, $file)->assertCreated()->assertJsonPath('data.counts.duplicate', 1)->assertJsonPath('data.counts.imported', 1);
 });
 
 it('keeps imports private and accepts a file larger than the normal body limit', function () {

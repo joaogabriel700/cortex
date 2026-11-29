@@ -46,6 +46,11 @@ watch(open, (value) => {
   if (!value) emit('close')
 })
 
+// Turning money off erases the amounts of the goal: the first save only warns.
+const losesMoney = computed(() => !!current && current.unit_price_cents !== null && !form.money)
+const confirmedLoss = ref(false)
+watch(() => form.money, () => (confirmedLoss.value = false))
+
 function save(purchasedAt = current?.purchased_at ?? null) {
   const price = form.money ? parseCents(form.price, locale.value) : null
   const saved = form.money && form.saved.trim() ? parseCents(form.saved, locale.value) : 0
@@ -57,6 +62,10 @@ function save(purchasedAt = current?.purchased_at ?? null) {
     link: !!form.link.trim() && !/^https?:\/\/\S+$/i.test(form.link.trim()) && 'webLink',
   })
   if (!valid) return
+  if (losesMoney.value && !confirmedLoss.value) {
+    confirmedLoss.value = true
+    return
+  }
 
   return run(async () => {
     const [kind, id] = (form.money ? form.source : '').split(':')
@@ -134,6 +143,7 @@ function remove() {
       <UiButton v-if="record" variant="secondary" :disabled="busy || !online" @press="save(record.purchased_at ? null : new Date().toISOString())">
         {{ t(record.purchased_at ? 'goals.reopen' : 'goals.markBought') }}
       </UiButton>
+      <UiBanner v-if="losesMoney && confirmedLoss" tone="warning" role="alert">{{ t('goals.moneyLoss') }}</UiBanner>
       <div class="modal-foot">
         <UiButton v-if="record" variant="danger" class="left" :disabled="busy || !online" @press="remove">{{ t(removing ? 'recurrences.deleteAgain' : 'common.delete') }}</UiButton>
         <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>

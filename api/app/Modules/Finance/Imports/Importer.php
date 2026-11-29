@@ -21,7 +21,7 @@ class Importer
     public function __construct(private readonly TransactionWriter $transactions) {}
 
     /**
-     * Marks each line as new, duplicate, possible_match or error. Writes nothing.
+     * Marks each line as new, duplicate, probable_duplicate, possible_match or error. Writes nothing.
      *
      * @return list<array<string, mixed>>
      */
@@ -44,14 +44,22 @@ class Importer
             ->whereIn('status', self::HOLDING)->whereNull('deleted_at')
             ->whereIn('dedup_key', array_column($rows, 'dedup_key'))->pluck('dedup_key')->flip();
         $candidates = $this->candidates($userId, $account->id, $rows);
+        $elsewhere = $this->fromOtherFormats($userId, $account->id, $format, $rows);
 
-        return array_map(function (array $row) use ($known, &$candidates, $account) {
+        return array_map(function (array $row) use ($known, &$candidates, &$elsewhere, $account) {
             $row['status'] = match (true) {
                 $row['error'] !== null => 'error',
                 $known->has($row['dedup_key']) => 'duplicate',
                 default => 'new',
             };
             $row['match'] = null;
+            $same = "{$row['occurred_on']}|{$row['amount_cents']}";
+
+            // Already read from a file of the other format: left out unless the person asks.
+            if ($row['status'] === 'new' && ($elsewhere[$same] ?? 0) > 0) {
+                $elsewhere[$same]--;
+                $row['status'] = 'probable_duplicate';
+            }
 
             // Typed by hand before: same amount and direction, at most 3 days apart. The closest one.
             if ($row['status'] === 'new') {
@@ -81,6 +89,23 @@ class Importer
 
             return $row;
         }, $rows);
+    }
+
+    /**
+     * How many lines of each date and amount came from files of another format. Their keys differ
+     * (OFX has the bank id, CSV another description), so the key alone cannot see them.
+     *
+     * @return array<string, int>
+     */
+    private function fromOtherFormats(string $userId, string $accountId, string $format, array $rows): array
+    {
+        return DB::table('import_rows as r')
+            ->join('import_batches as b', fn ($join) => $join->on('b.id', 'r.batch_id')->on('b.user_id', 'r.user_id'))
+            ->where('r.user_id', $userId)->where('r.account_id', $accountId)->where('b.source_format', '<>', $format)
+            ->whereIn('r.status', self::HOLDING)->whereNull('r.deleted_at')
+            ->whereIn('r.occurred_on', array_values(array_unique(array_filter(array_column($rows, 'occurred_on')))))
+            ->get(['r.occurred_on', 'r.amount_cents'])
+            ->countBy(fn (object $row) => "{$row->occurred_on}|{$row->amount_cents}")->all();
     }
 
     /** Transactions of the account not yet tied to an imported line, by signed amount. */
@@ -143,7 +168,8 @@ class Importer
         ]);
 
         foreach ($this->review($userId, $account, $file['source_format'], $rows) as $row) {
-            $choice = $decisions[$row['row_number']] ?? ($row['status'] === 'possible_match' ? 'match' : 'import');
+            $choice = $decisions[$row['row_number']]
+                ?? ['possible_match' => 'match', 'probable_duplicate' => 'skip'][$row['status']] ?? 'import';
             [$status, $transaction] = match (true) {
                 in_array($row['status'], ['error', 'duplicate'], true) => [$row['status'], null],
                 $choice === 'skip' => ['ignored', null],
@@ -181,27 +207,47 @@ class Importer
         return $id;
     }
 
-    /** Deletes what the batch created (matched entries stay) and frees its keys. */
-    public function undo(string $userId, string $batchId): void
+    /**
+     * Deletes what the batch created and frees its lines. Matched entries stay, and so does an
+     * entry edited after the import: its line stays too, so reading the file again does not repeat it.
+     *
+     * @return array{removed: int, kept_edited: int}
+     */
+    public function undo(string $userId, string $batchId): array
     {
         $this->transactions->lock($userId);
         DB::table('import_batches')->where('user_id', $userId)->where('id', $batchId)->whereNull('deleted_at')->exists()
             || throw new ProblemException('not_found', 404);
 
         $created = DB::table('import_rows')->where('user_id', $userId)->where('batch_id', $batchId)
-            ->where('status', 'imported')->whereNull('deleted_at')->pluck('transaction_id');
+            ->where('status', 'imported')->whereNull('deleted_at')->pluck('transaction_id', 'id');
+        $removed = 0;
+        $kept = [];
 
-        foreach ($created as $id) {
+        foreach ($created as $line => $id) {
             $row = $this->transactions->find($userId, $id);
 
-            if ($row !== null) {
-                $this->transactions->delete($userId, $id, $this->transactions->etag($row));
+            if ($row === null) {
+                continue;
             }
+
+            // A new record has both instants equal; any later write moves updated_at.
+            if ($row->updated_at !== $row->created_at) {
+                $kept[] = $line;
+
+                continue;
+            }
+
+            $this->transactions->delete($userId, $id, $this->transactions->etag($row));
+            $removed++;
         }
 
         $gone = ['deleted_at' => now('UTC')->format('Y-m-d H:i:s.uP'), 'updated_at' => now('UTC')->format('Y-m-d H:i:s.uP')];
-        DB::table('import_rows')->where('user_id', $userId)->where('batch_id', $batchId)->whereNull('deleted_at')->update($gone);
+        DB::table('import_rows')->where('user_id', $userId)->where('batch_id', $batchId)->whereNull('deleted_at')
+            ->whereNotIn('id', $kept)->update($gone);
         DB::table('import_batches')->where('user_id', $userId)->where('id', $batchId)->update($gone);
+
+        return ['removed' => $removed, 'kept_edited' => count($kept)];
     }
 
     /** @return list<array<string, mixed>> the latest imports */
