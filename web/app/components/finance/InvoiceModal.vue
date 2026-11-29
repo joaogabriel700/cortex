@@ -12,8 +12,9 @@ const online = useOnline()
 const { busy, failure, message, run, check, reset } = useSubmit()
 
 const open = ref(true)
+// Always from the server: a saved copy may not show a payment, and the payment id would change.
 const { data, status, load } = useResource(async () =>
-  (await api.request<{ data: InvoiceDetail }>('GET', apiPath`/card-invoices/${props.invoiceId}`)).data,
+  (await api.request<{ data: InvoiceDetail }>('GET', apiPath`/card-invoices/${props.invoiceId}`, { fresh: true })).data,
 )
 const money = (cents: number) => formatMoney(cents, locale.value, props.card.currency)
 

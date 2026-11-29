@@ -40,12 +40,12 @@ async function logout() {
   leaving.value = false
   try {
     const user = session.user.value?.id
-    if (!navigator.onLine) throw new ApiError(0, 'network_error')
-    if (user && pending.value.length) {
+    await session.logout()
+    // Only after signing out really happened: if it fails, what was not sent stays.
+    if (user) {
       await outbox.discardAll(user)
       pending.value = []
     }
-    await session.logout()
   } catch (error) {
     show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
   }
