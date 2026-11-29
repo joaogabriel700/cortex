@@ -6,8 +6,7 @@ const emit = defineEmits<{ saved: []; close: []; reload: []; delete: [] }>()
 
 const { t, locale } = useI18n()
 const { show } = useToast()
-const api = useApi()
-const online = useOnline()
+const queue = useOutbox()
 const { busy, failure, message, run, check } = useSubmit()
 
 const newId = uuidv7()
@@ -73,12 +72,11 @@ function save() {
       },
       props.record ?? undefined,
     )
-    if (props.record) {
-      await api.request('PUT', apiPath`/transactions/${props.record.id}`, { body, version: props.record.sync_version })
-    } else {
-      await api.request('POST', '/transactions', { body: { id: newId, ...body } })
-    }
-    show(t(props.record ? 'statement.saved' : 'statement.created'))
+    const label = { title: body.description || t(`kinds.${body.kind}`), cents: body.amount_cents, date: body.occurred_on }
+    const result = await queue.write(props.record
+      ? { kind: 'tx_update', recordId: props.record.id, method: 'PUT', path: apiPath`/transactions/${props.record.id}`, body: { ...body }, version: props.record.sync_version, label }
+      : { kind: 'tx_create', recordId: newId, method: 'POST', path: '/transactions', body: { id: newId, ...body }, label })
+    show(t(result === 'queued' ? 'offline.kept' : props.record ? 'statement.saved' : 'statement.created'))
     emit('saved')
   })
 }
@@ -102,11 +100,11 @@ function save() {
       <UiField v-model="form.description" :label="t('statement.description')" :note="t('common.optional')" maxlength="200" :error="message('description')" />
       <UiTextarea v-model="form.notes" :label="t('statement.notes')" :note="t('common.optional')" maxlength="5000" :error="message('notes')" />
       <div class="modal-foot">
-        <UiButton v-if="record" variant="danger" class="left" :disabled="busy || !online" @press="emit('delete')">
+        <UiButton v-if="record" variant="danger" class="left" :disabled="busy" @press="emit('delete')">
           <Trash2 aria-hidden="true" />{{ t('common.delete') }}
         </UiButton>
         <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>
-        <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t(record ? 'common.saveChanges' : 'common.save') }}</UiButton>
+        <UiButton type="submit" variant="primary" :loading="busy">{{ t(record ? 'common.saveChanges' : 'common.save') }}</UiButton>
       </div>
     </form>
   </UiModal>

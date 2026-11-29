@@ -17,8 +17,15 @@ export function useTaskActions(reload: () => Promise<unknown>) {
     busy.value = ''
   }
 
-  const mark = (task: { id: string }, date: string, done: boolean) =>
-    write(task.id, () => api.request('PUT', apiPath`/tasks/${task.id}/done`, { body: { date, done } }))
+  const queue = useOutbox()
+  const mark = (task: { id: string; title: string }, date: string, done: boolean) =>
+    write(task.id, async () => {
+      const result = await queue.write({
+        kind: 'task_done', recordId: task.id, method: 'PUT', path: apiPath`/tasks/${task.id}/done`,
+        body: { date, done }, label: { title: task.title, date },
+      })
+      if (result === 'queued') show(t('offline.kept'))
+    })
 
   const change = (task: Task, changes: Partial<TaskFields>) =>
     write(task.id, () => api.request('PUT', apiPath`/tasks/${task.id}`, { body: { ...taskBody(task), ...changes }, version: task.sync_version }))

@@ -22,8 +22,9 @@ export function useStatement(filters: StatementFilters, valid: () => boolean) {
       const page = await fetchPage()
       let none = false
       if (!page.data.length) {
-        const any = await api.request<StatementPage>('GET', '/transactions', { query: { limit: 1 } })
-        none = !any.data.length
+        // Only picks the empty message: without it (offline), the list still shows.
+        const any = await api.request<StatementPage>('GET', '/transactions', { query: { limit: 1 } }).catch(() => null)
+        none = !!any && !any.data.length
       }
       if (mine !== latest) return
       items.value = page.data
@@ -55,6 +56,7 @@ export function useStatement(filters: StatementFilters, valid: () => boolean) {
   }
 
   watch(() => JSON.stringify(filters), () => load())
+  watch(useOfflineState().synced, () => void load({ silent: true }))
   onMounted(() => load())
   onBeforeUnmount(() => latest++)
 
