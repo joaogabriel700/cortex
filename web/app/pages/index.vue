@@ -1,10 +1,95 @@
 <script setup lang="ts">
-// Layout only: the content comes in a later task, from the approved prototype.
-const { t } = useI18n()
+import { ArrowLeftRight, ArrowUpRight, CreditCard } from '@lucide/vue'
+
+interface Bill {
+  source: 'recurrence' | 'card_invoice'
+  id: string
+  due_on: string
+  amount_cents: number
+  currency: string
+  kind: 'expense' | 'transfer' | 'investment_in' | 'card_invoice'
+  title: string
+  card_id: string | null
+  days_until_due: number
+}
+
+interface Today {
+  today: string
+  currency: string
+  blocks: {
+    month_summary: { data: MonthView['totals'] }
+    upcoming_bills: { data: { items: Bill[]; totals: { currency: string; cents: number }[] } }
+  }
+}
+
+const { t, locale } = useI18n()
+const api = useApi()
+const { status: session } = useSessionState()
 
 useHead({ title: () => t('nav.today') })
+
+const { data, status, load } = useResource(async () => (await api.request<{ data: Today }>('GET', '/today')).data)
+
+const money = (cents: number, currency = data.value?.currency ?? 'BRL') => formatMoney(cents, locale.value, currency)
+const summary = computed(() => data.value?.blocks.month_summary.data)
+const bills = computed(() => data.value?.blocks.upcoming_bills.data)
+const ICONS = { expense: ArrowUpRight, transfer: ArrowLeftRight, investment_in: ArrowUpRight, card_invoice: CreditCard }
+
+const when = (days: number) =>
+  days < 0 ? t('today.late', { days: -days }) : days === 0 ? t('today.dueToday') : t('today.inDays', { days })
+// A card invoice is paid on the cards screen; a recurrence is confirmed on its own screen.
+const target = (bill: Bill) =>
+  bill.source === 'card_invoice' ? { path: '/financas/cartoes', query: { cartao: bill.card_id! } } : { path: '/financas/recorrentes', query: { mes: bill.due_on.slice(0, 7) } }
+const billName = (bill: Bill) =>
+  bill.source === 'card_invoice' ? t('today.invoice', { name: bill.title }) : bill.title || t(`kinds.${bill.kind}`)
 </script>
 
 <template>
-  <h1 class="sr-only">{{ t('nav.today') }}</h1>
+  <div v-if="session === 'in'">
+    <h1 class="t-h1">{{ t('nav.today') }}</h1>
+
+    <UiSkeleton v-if="status === 'loading'" />
+    <UiLoadError v-else-if="status === 'error' || !summary || !bills" @retry="load()" />
+    <template v-else>
+      <h2 class="t-h3 section-title">{{ t('today.summary') }}</h2>
+      <UiCard glow class="total-card">
+        <div class="two">
+          <div v-for="kind in (['expense', 'income'] as const)" :key="kind">
+            <span class="t-eyebrow">{{ t(`kindsPlural.${kind}`) }}</span>
+            <div class="num total-value">{{ money(summary[`${kind}_actual_cents`]) }}</div>
+            <small class="muted">{{ t('planning.ofPlanned', { amount: money(summary[`${kind}_planned_cents`]) }) }}</small>
+          </div>
+        </div>
+        <NuxtLink to="/financas">{{ t('today.seeMonth') }}</NuxtLink>
+      </UiCard>
+
+      <h2 class="t-h3 section-title">{{ t('today.bills') }}</h2>
+      <UiState v-if="!bills.items.length" :title="t('today.noBillsTitle')" :text="t('today.noBillsText')" />
+      <template v-else>
+        <p v-for="total in bills.totals" :key="total.currency" class="muted">{{ t('today.billsTotal', { amount: money(total.cents, total.currency) }) }}</p>
+        <ul class="card entity-list" role="list">
+          <li v-for="bill in bills.items" :key="bill.id">
+            <NuxtLink :to="target(bill)" class="entity bill">
+              <span class="ico"><component :is="ICONS[bill.kind]" aria-hidden="true" /></span>
+              <span class="grow">
+                <span class="name">{{ billName(bill) }}
+                  <span v-if="bill.days_until_due < 0" class="badge badge-danger">{{ t('recurrences.status.late') }}</span>
+                </span>
+                <span class="meta entry-meta">{{ formatDate(bill.due_on, locale) }} · {{ when(bill.days_until_due) }}</span>
+              </span>
+              <span class="val num">{{ money(bill.amount_cents, bill.currency) }}</span>
+            </NuxtLink>
+          </li>
+        </ul>
+      </template>
+
+      <h2 class="t-h3 section-title">{{ t('today.more') }}</h2>
+      <ul class="card entity-list" role="list">
+        <li v-for="key in (['tasks', 'studies', 'career', 'goals'] as const)" :key="key" class="entity">
+          <span class="grow name">{{ t(`nav.${key}`) }}</span>
+          <span class="badge badge-neutral">{{ t('nav.soon') }}</span>
+        </li>
+      </ul>
+    </template>
+  </div>
 </template>

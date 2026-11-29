@@ -9,7 +9,9 @@ const { user } = useSessionState()
 useHead({ title: () => t('finance.recurrences') })
 
 const today = computed(() => todayIn(user.value?.timezone))
-const month = ref(today.value.slice(0, 7))
+// "Hoje" links to the month of a bill with ?mes=.
+const asked = String(useRoute().query.mes ?? '')
+const month = ref(/^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : today.value.slice(0, 7))
 
 const { data, status, load } = useResource(async () => {
   const [occurrences, recurrences, accounts, categories, cards] = await Promise.all([
@@ -57,6 +59,24 @@ const confirming = shallowRef<Occurrence | null>(null)
 async function saved() {
   editor.close()
   confirming.value = null
+  await reload()
+}
+
+const { show } = useToast()
+const skipping = ref('')
+async function setSkipped(item: Occurrence, skip: boolean) {
+  if (skipping.value) return
+  skipping.value = item.id
+  try {
+    await api.request('PUT', apiPath`/recurrence-occurrences/${item.id}`, {
+      body: { due_on: item.due_on, amount_cents: item.amount_cents, skipped_at: skip ? new Date().toISOString() : null },
+      version: item.sync_version,
+    })
+    show(t(skip ? 'recurrences.skippedDone' : 'recurrences.resumedDone'), { tone: 'info' })
+  } catch (error) {
+    show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
+  }
+  skipping.value = ''
   await reload()
 }
 
@@ -113,6 +133,12 @@ async function reopen() {
           </div>
           <div class="val num">{{ money(item.record?.amount_cents ?? item.amount_cents) }}</div>
           <div class="acts">
+            <UiButton v-if="item.status === 'pending'" variant="ghost" size="sm" :disabled="!online || !!skipping" :label="t('recurrences.skipName', { name: item.description || t(`kinds.${item.kind}`) })" @press="setSkipped(item, true)">
+              {{ t('recurrences.skip') }}
+            </UiButton>
+            <UiButton v-if="item.status === 'skipped'" variant="ghost" size="sm" :disabled="!online || !!skipping" @press="setSkipped(item, false)">
+              {{ t('recurrences.resume') }}
+            </UiButton>
             <UiButton v-if="item.status === 'pending'" variant="secondary" size="sm" :disabled="!online" :label="t('recurrences.confirmName', { name: item.description || t(`kinds.${item.kind}`) })" @press="confirming = item">
               <Check aria-hidden="true" /><span class="hide-m">{{ t('recurrences.confirm') }}</span>
             </UiButton>

@@ -2,6 +2,7 @@
 const props = defineProps<{ record: Recurrence | null; accounts: Account[]; cards: Card[]; categories: Category[]; today: string }>()
 const emit = defineEmits<{ saved: []; close: []; reload: [] }>()
 
+
 const { t, locale } = useI18n()
 const { show } = useToast()
 const api = useApi()
@@ -54,6 +55,48 @@ watch(() => form.kind, (kind) => {
 watch(open, (value) => {
   if (!value) emit('close')
 })
+
+// Was this month already paid? Only asked when editing.
+const paidThisMonth = ref(false)
+onMounted(async () => {
+  if (!props.record) return
+  try {
+    const found = await api.request<{ data: Occurrence[] }>('GET', '/recurrence-occurrences', {
+      query: { ...monthRange(props.today.slice(0, 7)), status: 'confirmed', recurrence_id: props.record.id },
+    })
+    paidThisMonth.value = found.data.length > 0
+  } catch {
+    // Without the answer there is no warning; saving is not affected.
+  }
+})
+const repeats = computed(() =>
+  !!props.record &&
+  mayRepeatPaidMonth(
+    props.record,
+    recurrenceBody({
+      kind: form.kind, description: '', amount_cents: 1, frequency: form.frequency as Frequency, interval_count: 1,
+      day: Number(form.day), start_date: form.start, end_date: '', account_id: '', counter_account_id: '', category_id: '',
+    }),
+    paidThisMonth.value,
+  ),
+)
+
+/** The second press confirms. */
+const removing = ref(false)
+function remove() {
+  if (!removing.value) {
+    removing.value = true
+    return
+  }
+  removing.value = false
+  const record = props.record!
+
+  return run(async () => {
+    await api.request('DELETE', apiPath`/recurrences/${record.id}`, { version: record.sync_version })
+    show(t('recurrences.deleted'), { tone: 'info' })
+    emit('saved')
+  })
+}
 
 const wholeIn = (text: string, min: number, max: number) => /^\d+$/.test(text.trim()) && Number(text) >= min && Number(text) <= max
 
@@ -120,7 +163,11 @@ function save() {
       <UiSelect v-model="form.account" :label="t(form.kind === 'transfer' ? 'statement.origin' : 'statement.account')" :options="sources" :error="message('account_id') ?? message('card_id')" />
       <UiSelect v-if="form.kind === 'transfer'" v-model="form.counter" :label="t('statement.destination')" :options="accountOptions(record?.counter_account_id)" :error="message('counter_account_id')" />
       <UiSelect v-else v-model="form.category" :label="t('statement.category')" :options="categoryChoices" :error="message('category_id')" />
+      <UiBanner v-if="repeats" tone="warning" role="status">{{ t('recurrences.paidMonthWarning') }}</UiBanner>
       <div class="modal-foot">
+        <UiButton v-if="record" variant="danger" class="left" :disabled="busy || !online" @press="remove">
+          {{ t(removing ? 'recurrences.deleteAgain' : 'common.delete') }}
+        </UiButton>
         <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>
         <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t(record ? 'common.saveChanges' : 'common.save') }}</UiButton>
       </div>

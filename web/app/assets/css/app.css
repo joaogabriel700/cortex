@@ -87,3 +87,5 @@ button.row-button .grow { display: flex; flex-direction: column; }
 .bar { height: 6px; margin: 6px 0 4px; border-radius: var(--r-full); background: var(--surface-3); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: inherit; background: var(--axon-400); }
 .bar i.over { background: var(--danger); }
+a.entity.bill { color: inherit; text-decoration: none; }
+a.entity.bill .grow { display: flex; flex-direction: column; }

@@ -31,6 +31,8 @@ export interface Occurrence {
   kind: TxKind
   account_id: string | null
   card_id: string | null
+  skipped_at: string | null
+  sync_version: number
   record: { id: string; paid_on: string; amount_cents: number } | null
 }
 
@@ -97,4 +99,15 @@ export function monthRange(month: string): { from: string; to: string } {
   const [year = 0, number = 1] = month.split('-').map(Number)
 
   return { from: `${month}-01`, to: new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10) }
+}
+
+/**
+ * A paid month keeps its payment: a new day (or frequency or start) can add another due date in
+ * the same month.
+ */
+export function mayRepeatPaidMonth(before: RecurrenceFields, after: RecurrenceFields, paidThisMonth: boolean): boolean {
+  const changed =
+    before.day_of_month !== after.day_of_month || before.frequency !== after.frequency || before.start_date !== after.start_date
+
+  return paidThisMonth && changed
 }

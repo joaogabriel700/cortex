@@ -150,7 +150,8 @@
     "currency_counter_amount": "Between different currencies, the credited amount cannot be entered here yet. You cannot create this transfer or change its amount or accounts.",
     "occurrence_already_confirmed": "This due date is already confirmed. Close and check the list.",
     "occurrence_skipped": "This due date was skipped.",
-    "lastFour": "Enter exactly the last 4 digits."
+    "lastFour": "Enter exactly the last 4 digits.",
+    "has_live_children": "This recurring entry has confirmed or skipped dates. Fill in \"Ends on\" to end it."
   },
   "finance": {
     "sections": "Finance sections",
@@ -397,7 +398,15 @@
     "noneTitle": "Nothing due this month",
     "noneText": "Pick another month to see its due dates.",
     "onCard": "Card {name}",
-    "undoCardHint": "It becomes a purchase on the invoice. To undo, delete the purchase in the invoice."
+    "undoCardHint": "It becomes a purchase on the invoice. To undo, delete the purchase in the invoice.",
+    "skip": "Skip",
+    "resume": "Resume",
+    "skipName": "Skip {name}",
+    "skippedDone": "Due date skipped",
+    "resumedDone": "Due date resumed",
+    "deleted": "Recurring entry deleted",
+    "deleteAgain": "Press again to delete",
+    "paidMonthWarning": "This month is already paid. The change may add another due date this month; skip it if so."
   },
   "cards": {
     "subtitle": "Invoices, installment purchases and payments.",
@@ -480,5 +489,18 @@
     "editName": "Budget of {name}",
     "emptyTitle": "Nothing this month",
     "emptyText": "Set a budget, add a recurring entry or record an expense."
+  },
+  "today": {
+    "summary": "Month summary",
+    "seeMonth": "See the month by category",
+    "bills": "Bills to pay",
+    "billsTotal": "Total to pay: {amount}",
+    "noBillsTitle": "Nothing due",
+    "noBillsText": "No late bills and none in the next 10 days.",
+    "invoice": "{name} invoice",
+    "late": "{days} day(s) late",
+    "dueToday": "due today",
+    "inDays": "in {days} day(s)",
+    "more": "Coming soon here"
   }
 }

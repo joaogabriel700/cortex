@@ -150,7 +150,8 @@
     "currency_counter_amount": "Entre moedas diferentes, o valor creditado ainda não pode ser informado aqui. Não é possível criar essa transferência nem mudar o valor ou as contas.",
     "occurrence_already_confirmed": "Este vencimento já foi confirmado. Feche e confira a lista.",
     "occurrence_skipped": "Este vencimento foi pulado.",
-    "lastFour": "Informe exatamente os 4 últimos dígitos."
+    "lastFour": "Informe exatamente os 4 últimos dígitos.",
+    "has_live_children": "Este recorrente já tem vencimento confirmado ou pulado. Preencha \"Termina em\" para encerrar."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -397,7 +398,15 @@
     "noneTitle": "Sem vencimentos neste mês",
     "noneText": "Escolha outro mês para ver os vencimentos.",
     "onCard": "Cartão {name}",
-    "undoCardHint": "Vira uma compra na fatura. Para desfazer, exclua a compra na fatura."
+    "undoCardHint": "Vira uma compra na fatura. Para desfazer, exclua a compra na fatura.",
+    "skip": "Pular",
+    "resume": "Retomar",
+    "skipName": "Pular {name}",
+    "skippedDone": "Vencimento pulado",
+    "resumedDone": "Vencimento retomado",
+    "deleted": "Recorrente excluído",
+    "deleteAgain": "Toque de novo para excluir",
+    "paidMonthWarning": "Este mês já foi pago. Com a mudança pode aparecer outro vencimento neste mês; se for o caso, pule-o."
   },
   "cards": {
     "subtitle": "Faturas, compras parceladas e pagamentos.",
@@ -480,5 +489,18 @@
     "editName": "Orçamento de {name}",
     "emptyTitle": "Nada neste mês",
     "emptyText": "Defina um orçamento, cadastre um recorrente ou lance um gasto."
+  },
+  "today": {
+    "summary": "Resumo do mês",
+    "seeMonth": "Ver o mês por categoria",
+    "bills": "Contas a vencer",
+    "billsTotal": "Total a pagar: {amount}",
+    "noBillsTitle": "Nada a vencer",
+    "noBillsText": "Nenhuma conta atrasada nem nos próximos 10 dias.",
+    "invoice": "Fatura {name}",
+    "late": "atrasada há {days} dia(s)",
+    "dueToday": "vence hoje",
+    "inDays": "em {days} dia(s)",
+    "more": "Em breve no Hoje"
   }
 }
