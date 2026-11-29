@@ -48,7 +48,7 @@ abstract class RecordController extends Controller
     }
 
     /** Live records of the user, complete (these lists are not paginated). */
-    protected function listQuery(Request $request, string $table): Builder
+    protected function listQuery(Request $request, string $table, string $order = 'sort_order'): Builder
     {
         $includeArchived = $this->includeArchived($request);
 
@@ -56,7 +56,7 @@ abstract class RecordController extends Controller
             ->where('user_id', $request->user()->id)
             ->whereNull('deleted_at')
             ->when(! $includeArchived, fn (Builder $query) => $query->whereNull('archived_at'))
-            ->orderBy('sort_order')
+            ->orderBy($order)
             ->orderBy('id');
     }
 }

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'currency_mismatch_investment' => 'The account and the investment must use the same currency',
+    'balance_check_before_opening' => 'The balance check cannot be before the start date of the investment',
     'has_live_children' => 'It has linked records: end it instead of deleting',
     'currency_mismatch_card_account' => 'The payment account must use the currency of the card',
     'currency_mismatch_card_payment' => 'The account must use the currency of the card',
