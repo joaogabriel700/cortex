@@ -10,6 +10,7 @@ use App\Http\Controllers\Finance\CardPurchaseController;
 use App\Http\Controllers\Finance\IdentityController;
 use App\Http\Controllers\Finance\InvestmentController;
 use App\Http\Controllers\Finance\CategoryController;
+use App\Http\Controllers\Finance\GoalController;
 use App\Http\Controllers\Finance\OccurrenceController;
 use App\Http\Controllers\Finance\RecurrenceController;
 use App\Http\Controllers\Finance\TodayController;
@@ -91,4 +92,9 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::delete('/investment-rates/{id}', [IdentityController::class, 'deleteRate'])->whereUuid('id')->name('rates.destroy');
     Route::put('/investment-balance-checks/{id}', [IdentityController::class, 'putCheck'])->whereUuid('id')->name('checks.put');
     Route::delete('/investment-balance-checks/{id}', [IdentityController::class, 'deleteCheck'])->whereUuid('id')->name('checks.destroy');
+
+    Route::get('/goals', [GoalController::class, 'index'])->name('goals.index');
+    Route::post('/goals', [GoalController::class, 'store'])->name('goals.store');
+    Route::put('/goals/{id}', [GoalController::class, 'update'])->whereUuid('id')->name('goals.update');
+    Route::delete('/goals/{id}', [GoalController::class, 'destroy'])->whereUuid('id')->name('goals.destroy');
 });

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'goal_source_taken' => 'This account or investment is already linked to another open goal',
     'currency_mismatch_investment' => 'The account and the investment must use the same currency',
     'balance_check_before_opening' => 'The balance check cannot be before the start date of the investment',
     'has_live_children' => 'It has linked records: end it instead of deleting',
