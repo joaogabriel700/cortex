@@ -6,6 +6,9 @@
 *.key
 secrets/
 
+# Marks the checkout that runs the real-data stack
+.cortex-real
+
 # Database dumps and backups
 *.dump
 *.sql.gz

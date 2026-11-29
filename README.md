@@ -108,3 +108,67 @@ docker compose exec api php artisan cortex:user:reset-password you@example.com
 
 In development, add `-f compose.yaml -f compose.dev.yaml` after `docker compose`.
 Resetting a password signs the account out of every device.
+
+## Dados reais (uso local)
+
+A demo e o desenvolvimento são recriados com frequência. Seus dados de verdade ficam em uma pilha separada, `cortex-real`, em <http://localhost:8090>, acessível só neste computador. Ela tem containers, imagens e volumes próprios, e nenhum comando do projeto apaga esses dados. Só você deve rodar os comandos `make real-*`.
+
+**Instalar** (uma vez, no WSL, com o Docker ligado). Use um clone separado do de desenvolvimento, em uma branch que já tenha `scripts/real.sh` e que você já revisou:
+
+```bash
+git clone git@github.com:joaogabriel700/cortex.git ~/cortex-real
+cd ~/cortex-real            # git switch <branch>, se necessário
+make real-install           # pede que você digite "instalar"
+```
+
+**Criar seu usuário** (a senha é digitada sem aparecer, de 12 a 72 caracteres):
+
+```bash
+make real-user
+make real-reset-password EMAIL=voce@exemplo.com   # se esquecer a senha
+```
+
+**Dia a dia:** `make real-start`, `make real-stop`, `make real-status`.
+
+**Backup:** `make real-backup` grava um `pg_dump` em `~/cortex-backups/cortex-real/` (pasta `700`, arquivos `600`). O script recusa pastas em `/mnt` (disco do Windows e OneDrive) ou dentro de um repositório. O arquivo tem todos os seus dados e os hashes de senha e **não é criptografado**: não o envie para nuvem. Não há backup automático. A cópia fica no mesmo disco virtual do WSL: ela protege contra erro e atualização ruim, não contra perda do computador ou da distro. O backup cobre o banco; arquivos temporários de importação não entram. Pela [política de retenção](docs/backup-and-retention.md), apague manualmente cópias com mais de 30 dias.
+
+**Restaurar** (o app fica fora do ar por alguns instantes):
+
+```bash
+ls ~/cortex-backups/cortex-real/
+make real-restore FILE=~/cortex-backups/cortex-real/ARQUIVO.dump   # pede que você digite "restaurar"
+```
+
+Antes de restaurar, o script faz uma cópia do estado atual. O banco anterior é renomeado para `cortex_before_<data>`, não apagado. Se o backup for mais antigo que o código, as migrations pendentes são aplicadas.
+
+**Atualizar** (só quando você quiser):
+
+```bash
+cd ~/cortex-real && make real-update
+```
+
+O comando para o app, faz o backup, executa `git pull --ff-only` na branch atual, reconstrói, aplica as migrations e sobe. Ele só termina com `pronto` se tudo der certo.
+
+- Se o backup, o `git pull` ou o build falhar, as imagens em uso não mudam e nenhuma migration roda. `make real-start` volta para a versão anterior.
+- Se falhar ao subir (por exemplo, numa migration), a atualização **não** está pronta e o app pode ficar parado. Anote o caminho do backup mostrado e volte para a versão anterior.
+
+**Voltar para a versão anterior** (voltar o código não desfaz migrations, por isso o banco também é restaurado). O que foi registrado depois do backup `antes-de-atualizar` não volta:
+
+```bash
+cd ~/cortex-real
+git log --oneline -5                 # escolha o commit em que o app funcionava
+git switch --detach <commit>
+make real-rebuild                    # faz outro backup e reconstrói; não sobe o app
+make real-restore FILE=~/cortex-backups/cortex-real/ARQUIVO-antes-de-atualizar.dump
+```
+
+Para atualizar de novo depois, volte à branch com `git switch <branch>`. Isso vale para versões que já têm `real-rebuild`.
+
+**Reconectar um banco existente** (por exemplo, se você apagou a pasta `~/cortex-real`, mas os volumes continuam). `make real-install` recusa um volume com banco, porque aplicaria migrations sem backup. No clone novo:
+
+```bash
+echo cortex-real > .cortex-real
+make real-update                     # faz o backup antes de construir e migrar
+```
+
+**Cuidados:** não rode `docker volume rm`, `docker volume prune -a` ou `docker system prune --volumes`, e não use "Reset to factory defaults" nem "Clean / Purge data" no Docker Desktop: isso apaga volumes. A demo (porta 8080) e a pilha real compartilham o cookie `XSRF-TOKEN` do `localhost`; se um salvamento falhar logo depois de usar as duas, recarregue a página.
