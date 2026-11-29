@@ -18,6 +18,8 @@ use App\Http\Controllers\Finance\TodayController;
 use App\Http\Controllers\Finance\TransactionController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Internal\TickController;
+use App\Http\Controllers\Studies\ConceptController;
+use App\Http\Controllers\Studies\CourseController;
 use App\Http\Controllers\Tasks\TaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -111,4 +113,14 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::put('/tasks/{id}', [TaskController::class, 'update'])->whereUuid('id')->name('tasks.update');
     Route::put('/tasks/{id}/done', [TaskController::class, 'done'])->whereUuid('id')->name('tasks.done');
     Route::delete('/tasks/{id}', [TaskController::class, 'destroy'])->whereUuid('id')->name('tasks.destroy');
+
+    Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+    Route::post('/courses', [CourseController::class, 'store'])->name('courses.store');
+    Route::put('/courses/{id}', [CourseController::class, 'update'])->whereUuid('id')->name('courses.update');
+    Route::delete('/courses/{id}', [CourseController::class, 'destroy'])->whereUuid('id')->name('courses.destroy');
+    Route::get('/concepts', [ConceptController::class, 'index'])->name('concepts.index');
+    Route::post('/concepts', [ConceptController::class, 'store'])->name('concepts.store');
+    Route::put('/concepts/{id}', [ConceptController::class, 'update'])->whereUuid('id')->name('concepts.update');
+    Route::post('/concepts/{id}/review', [ConceptController::class, 'review'])->whereUuid('id')->name('concepts.review');
+    Route::delete('/concepts/{id}', [ConceptController::class, 'destroy'])->whereUuid('id')->name('concepts.destroy');
 });

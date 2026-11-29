@@ -9,11 +9,12 @@ use App\Modules\Finance\Recurrences\OccurrenceGenerator;
 use App\Modules\Tasks\DayView;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** The "Hoje" panel (decisions 23 and 50): only the blocks with real data. */
 class TodayController extends Controller
 {
-    private const COMING_SOON = ['focus_goal', 'study_reviews', 'interviews', 'quick_capture'];
+    private const COMING_SOON = ['focus_goal', 'interviews', 'quick_capture'];
 
     private const BILL_DAYS = 10;
 
@@ -29,6 +30,9 @@ class TodayController extends Controller
             'blocks' => [
                 'month_summary' => ['status' => 'ready', 'data' => $month->of($user->id, substr($today, 0, 8).'01', $currency)['totals']],
                 'upcoming_bills' => ['status' => 'ready', 'data' => $bills->until($user->id, $today, self::BILL_DAYS)],
+                'study_reviews' => ['status' => 'ready', 'data' => DB::table('concepts')->where('user_id', $user->id)
+                    ->whereNull('deleted_at')->where('review_on', '<=', $today)->orderBy('review_on')->orderBy('title')
+                    ->get(['id', 'title', 'level', 'review_on'])->all()],
                 'tasks_and_habits' => ['status' => 'ready', 'data' => array_intersect_key(
                     $tasks->of($user->id, $today, $today), ['tasks' => 0, 'routines' => 0],
                 )],

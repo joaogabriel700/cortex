@@ -121,3 +121,13 @@ button.row-button .grow .bar { display: block; width: 100%; }
 .heat { display: grid; grid-template-columns: repeat(7, minmax(0, 28px)); gap: 5px; }
 .heat i { aspect-ratio: 1; border-radius: 6px; background: color-mix(in srgb, var(--mod-tarefas) calc(var(--a) * 100%), var(--surface-3)); }
 .card > ul.entity-list { list-style: none; margin: 0; padding: 0; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.flash, .flash-edit { display: grid; gap: var(--s-2); padding: var(--s-3); border-radius: var(--r-md); background: var(--surface-2); }
+.flash { justify-items: start; margin-bottom: var(--s-2); }
+.sources { overflow-wrap: anywhere; padding-left: 18px; }
+.review-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin: var(--s-3) 0; }
+.chips-scroll { max-height: 130px; overflow-y: auto; }
+.study-list, .study-search { margin-top: var(--s-3); }
+.entity.bill .name, .study-list .name { overflow-wrap: anywhere; }
+.modal .muted .badge { margin-right: 6px; }
+.seg + .field { margin-top: var(--s-3); }

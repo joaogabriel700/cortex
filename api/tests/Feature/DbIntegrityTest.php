@@ -44,6 +44,9 @@ function fullGraph(string $u): array
 
     $ids['goals'] = row('goals', $u, ['name' => 'Goal', 'unit_price_cents' => 100]);
     $ids['tasks'] = row('tasks', $u, ['title' => 'Task', 'kind' => 'routine', 'frequency' => 'daily', 'start_on' => '2026-01-01']);
+    $ids['courses'] = row('courses', $u, ['name' => 'Course']);
+    $ids['concepts'] = row('concepts', $u, ['title' => 'Concept']);
+    $ids['concept_links'] = row('concept_links', $u, ['concept_id' => $ids['concepts'], 'course_id' => $ids['courses']]);
     $ids['task_checks'] = row('task_checks', $u, ['task_id' => $ids['tasks'], 'done_on' => '2026-02-01']);
 
     return $ids;
