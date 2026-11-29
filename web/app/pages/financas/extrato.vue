@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftRight, ChevronRight, CreditCard, Funnel, Plus, X } from '@lucide/vue'
+import { ArrowLeftRight, ChevronRight, CreditCard, TrendingUp, Funnel, Plus, X } from '@lucide/vue'
 
 const { t, locale } = useI18n()
 const api = useApi()
@@ -81,10 +81,12 @@ function row(record: Transaction) {
   const transfer = record.kind === 'transfer'
   const look = category ? categoryLook(category) : { icon: 'none', color: '#9AA3BF' }
   const account = (id: string | null) => (id ? (accountById.value.get(id)?.name ?? '') : '')
-  const payment = record.kind === 'card_payment'
+  // Made on other screens: here they are only listed and deleted.
+  const invest = record.kind === 'investment_in' || record.kind === 'investment_out'
+  const payment = record.kind === 'card_payment' || invest
   const categoryLabel = category ? categoryName(category, t) : t('statement.noCategory')
   const title = record.description || (transfer || payment ? t(`kinds.${record.kind}`) : categoryLabel)
-  const sign = record.kind === 'income' ? '+ ' : record.kind === 'expense' || payment ? '− ' : ''
+  const sign = record.kind === 'income' || record.kind === 'investment_out' ? '+ ' : record.kind === 'expense' || payment ? '− ' : ''
   const currency = accountById.value.get(record.account_id ?? '')?.currency ?? 'BRL'
   const amount = formatMoney(record.amount_cents, locale.value, currency)
 
@@ -94,7 +96,7 @@ function row(record: Transaction) {
     amount,
     value: `${sign}${amount}`,
     meta: transfer ? `${account(record.account_id)} → ${account(record.counter_account_id)}` : payment ? account(record.account_id) : `${categoryLabel} · ${account(record.account_id)}`,
-    icon: transfer ? ArrowLeftRight : payment ? CreditCard : categoryIcon(look.icon),
+    icon: transfer ? ArrowLeftRight : invest ? TrendingUp : payment ? CreditCard : categoryIcon(look.icon),
     color: transfer || payment ? 'var(--info)' : look.color,
     label: t('statement.rowLabel', { kind: t(`kinds.${record.kind}`), title, amount, date: formatDate(record.occurred_on, locale.value) }),
   }
@@ -110,6 +112,8 @@ const days = computed(() => {
   }
   return groups
 })
+
+const isManual = (record: Transaction) => (TX_KINDS as readonly string[]).includes(record.kind)
 
 const editor = useEditor<Transaction>()
 const { editing } = editor
@@ -202,7 +206,7 @@ async function confirmDelete() {
       <div v-else class="card statement-card">
         <template v-for="day in days" :key="day.date">
           <h2 class="day-head t-eyebrow">{{ formatDayHeading(day.date, locale) }}</h2>
-          <button v-for="item in day.rows" :key="item.record.id" type="button" class="entity" :aria-label="item.label" @click="item.record.kind === 'card_payment' ? askDelete(item.record) : editor.open(item.record)">
+          <button v-for="item in day.rows" :key="item.record.id" type="button" class="entity" :aria-label="item.label" @click="isManual(item.record) ? editor.open(item.record) : askDelete(item.record)">
             <span class="ico" :style="{ '--c': item.color }"><component :is="item.icon" aria-hidden="true" /></span>
             <span class="grow">
               <span class="name entry-title">{{ item.title }}</span>

@@ -123,7 +123,7 @@
     "conflict": "Este registro mudou depois que você abriu. Recarregue para ver a versão atual.",
     "gone": "Este registro não existe mais. Recarregue a lista.",
     "network": "Sem conexão com o servidor. Confira a internet e tente de novo.",
-    "rate": "Muitas ações seguidas. Espere um pouco e tente de novo.",
+    "rate": "Informe a taxa ao ano, como 12,25.",
     "busy": "O servidor está ocupado. Tente de novo em instantes.",
     "validation": "Confira os campos marcados.",
     "category_depth": "Categorias têm no máximo 2 níveis.",
@@ -160,13 +160,16 @@
     "accounts": "Contas",
     "categories": "Categorias",
     "recurrences": "Recorrentes",
-    "cards": "Cartões"
+    "cards": "Cartões",
+    "investments": "Investimentos"
   },
   "kinds": {
     "income": "Receita",
     "expense": "Despesa",
     "transfer": "Transferência",
-    "card_payment": "Pagamento de fatura"
+    "card_payment": "Pagamento de fatura",
+    "investment_in": "Aporte",
+    "investment_out": "Resgate"
   },
   "kindsPlural": {
     "income": "Receitas",
@@ -505,5 +508,55 @@
     "dueToday": "vence hoje",
     "inDays": "em {days} dia(s)",
     "more": "Em breve no Hoje"
+  },
+  "investments": {
+    "subtitle": "Aportes, resgates e rendimento. Entre as conferências o valor é estimado.",
+    "new": "Novo investimento",
+    "edit": "Editar investimento",
+    "saved": "Investimento salvo",
+    "recorded": "Registrado",
+    "openingBalance": "Saldo inicial",
+    "openingHint": "O que já estava aplicado.",
+    "openingDate": "Desde",
+    "goal": "Meta",
+    "goalDate": "Prazo da meta",
+    "estimated": "Valor estimado",
+    "estimatedTotal": "Total estimado",
+    "yield": "Rendimento",
+    "yieldShort": "rendimento {amount}",
+    "goalProgress": "{percent}% da meta de {amount}",
+    "checkedOn": "Conferido com o banco em {date}",
+    "neverChecked": "Ainda sem conferência com o banco",
+    "rateNow": "{rate} ao ano",
+    "noRate": "sem taxa: não estima rendimento",
+    "flows": "Aportes {in} · Resgates {out}",
+    "outside": "Fora das contas do app",
+    "actions": {
+      "investment_in": "Aportar",
+      "investment_out": "Resgatar",
+      "check": "Conferir saldo",
+      "rate": "Definir taxa"
+    },
+    "annualRate": "Taxa ao ano",
+    "bankBalance": "Saldo no banco",
+    "validFrom": "Vale a partir de",
+    "fromAccount": "Sai da conta",
+    "toAccount": "Entra na conta",
+    "checkItem": "Saldo conferido em {date}",
+    "periodYield": "rendimento no período {amount}",
+    "rateFrom": "Taxa desde {date}",
+    "undoHint": "Para desfazer um aporte ou resgate, exclua o lançamento no extrato.",
+    "emptyTitle": "Nenhum investimento ainda",
+    "emptyText": "Cadastre onde o seu dinheiro está aplicado.",
+    "types": {
+      "fixed_income": "Renda fixa",
+      "treasury": "Tesouro",
+      "fund": "Fundo",
+      "stock": "Ações",
+      "savings_box": "Caixinha",
+      "pension": "Previdência",
+      "crypto": "Cripto",
+      "other": "Outro"
+    }
   }
 }

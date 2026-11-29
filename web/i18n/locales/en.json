@@ -123,7 +123,7 @@
     "conflict": "This record changed after you opened it. Reload to see the current version.",
     "gone": "This record no longer exists. Reload the list.",
     "network": "Cannot reach the server. Check your connection and try again.",
-    "rate": "Too many actions in a row. Wait a moment and try again.",
+    "rate": "Enter the yearly rate, such as 12.25.",
     "busy": "The server is busy. Try again in a moment.",
     "validation": "Check the highlighted fields.",
     "category_depth": "Categories have at most 2 levels.",
@@ -160,13 +160,16 @@
     "accounts": "Accounts",
     "categories": "Categories",
     "recurrences": "Recurring",
-    "cards": "Cards"
+    "cards": "Cards",
+    "investments": "Investments"
   },
   "kinds": {
     "income": "Income",
     "expense": "Expense",
     "transfer": "Transfer",
-    "card_payment": "Card payment"
+    "card_payment": "Card payment",
+    "investment_in": "Contribution",
+    "investment_out": "Redemption"
   },
   "kindsPlural": {
     "income": "Income",
@@ -505,5 +508,55 @@
     "dueToday": "due today",
     "inDays": "in {days} day(s)",
     "more": "Coming soon here"
+  },
+  "investments": {
+    "subtitle": "Contributions, redemptions and yield. Between balance checks the value is an estimate.",
+    "new": "New investment",
+    "edit": "Edit investment",
+    "saved": "Investment saved",
+    "recorded": "Recorded",
+    "openingBalance": "Opening balance",
+    "openingHint": "What was already invested.",
+    "openingDate": "Since",
+    "goal": "Goal",
+    "goalDate": "Goal deadline",
+    "estimated": "Estimated value",
+    "estimatedTotal": "Estimated total",
+    "yield": "Yield",
+    "yieldShort": "yield {amount}",
+    "goalProgress": "{percent}% of the {amount} goal",
+    "checkedOn": "Checked with the bank on {date}",
+    "neverChecked": "Not checked with the bank yet",
+    "rateNow": "{rate} a year",
+    "noRate": "no rate: no yield estimate",
+    "flows": "Contributions {in} · Redemptions {out}",
+    "outside": "Outside the accounts of the app",
+    "actions": {
+      "investment_in": "Contribute",
+      "investment_out": "Redeem",
+      "check": "Check balance",
+      "rate": "Set rate"
+    },
+    "annualRate": "Yearly rate",
+    "bankBalance": "Balance at the bank",
+    "validFrom": "Valid from",
+    "fromAccount": "From account",
+    "toAccount": "To account",
+    "checkItem": "Balance checked on {date}",
+    "periodYield": "yield in the period {amount}",
+    "rateFrom": "Rate since {date}",
+    "undoHint": "To undo a contribution or redemption, delete it in the statement.",
+    "emptyTitle": "No investments yet",
+    "emptyText": "Add where your money is invested.",
+    "types": {
+      "fixed_income": "Fixed income",
+      "treasury": "Treasury",
+      "fund": "Fund",
+      "stock": "Stocks",
+      "savings_box": "Savings box",
+      "pension": "Pension",
+      "crypto": "Crypto",
+      "other": "Other"
+    }
   }
 }
