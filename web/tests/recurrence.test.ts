@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { transactionBody, type Transaction } from '../app/utils/finance'
-import { monthRange, monthTotals, recurrenceBody, shiftMonth, type Occurrence, type RecurrenceDraft } from '../app/utils/recurrence'
+import { mayRepeatPaidMonth, monthRange, monthTotals, recurrenceBody, shiftMonth, type Occurrence, type RecurrenceDraft } from '../app/utils/recurrence'
 
 const draft: RecurrenceDraft = {
   kind: 'expense', description: ' Aluguel ', amount_cents: 150000, frequency: 'monthly', interval_count: 1, day: 10,
@@ -22,6 +22,13 @@ describe('recurring entries', () => {
       item('expense', 'confirmed', 1000, 900), item('expense', 'pending', 500), item('expense', 'skipped', 700),
       item('income', 'pending', 3000), item('transfer', 'pending', 9999),
     ])).toEqual({ expense: { expected: 1500, paid: 900 }, income: { expected: 3000, paid: 0 } })
+  })
+
+  it('warns only when a paid month may get another due date', () => {
+    const before = recurrenceBody(draft)
+    expect(mayRepeatPaidMonth(before, recurrenceBody({ ...draft, day: 25 }), true)).toBe(true)
+    expect(mayRepeatPaidMonth(before, recurrenceBody({ ...draft, day: 25 }), false)).toBe(false)
+    expect(mayRepeatPaidMonth(before, recurrenceBody({ ...draft, amount_cents: 1 }), true)).toBe(false)
   })
 
   it('moves between months across years', () => {

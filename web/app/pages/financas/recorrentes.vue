@@ -9,16 +9,19 @@ const { user } = useSessionState()
 useHead({ title: () => t('finance.recurrences') })
 
 const today = computed(() => todayIn(user.value?.timezone))
-const month = ref(today.value.slice(0, 7))
+// "Hoje" links to the month of a bill with ?mes=.
+const asked = String(useRoute().query.mes ?? '')
+const month = ref(/^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : today.value.slice(0, 7))
 
 const { data, status, load } = useResource(async () => {
-  const [occurrences, recurrences, accounts, categories] = await Promise.all([
+  const [occurrences, recurrences, accounts, categories, cards] = await Promise.all([
     api.request<{ data: Occurrence[] }>('GET', '/recurrence-occurrences', { query: monthRange(month.value) }),
     api.request<{ data: Recurrence[] }>('GET', '/recurrences'),
     api.request<AccountList>('GET', '/accounts', { query: { include_archived: true, history_points: 0 } }),
     api.request<{ data: Category[] }>('GET', '/categories', { query: { include_archived: true } }),
+    api.request<{ data: Card[] }>('GET', '/cards', { query: { include_archived: true } }),
   ])
-  return { occurrences: occurrences.data, recurrences: recurrences.data, accounts: accounts.data, categories: categories.data }
+  return { occurrences: occurrences.data, recurrences: recurrences.data, accounts: accounts.data, categories: categories.data, cards: cards.data }
 })
 const reload = () => load({ silent: true })
 watch(month, () => load())
@@ -44,7 +47,8 @@ function rule(item: Recurrence) {
   const every = t(`recurrences.every.${item.frequency}`, { count: item.interval_count }, item.interval_count)
   const day = item.frequency === 'monthly' ? t('recurrences.onDay', { day: item.day_of_month }) : ''
   const ended = item.end_date ? t('recurrences.until', { date: formatDate(item.end_date, locale.value) }) : ''
-  return [every, day, ended, accountName(item.account_id)].filter(Boolean).join(' · ')
+  const source = item.card_id ? (data.value?.cards.find((card) => card.id === item.card_id)?.name ?? '') : accountName(item.account_id)
+  return [every, day, ended, source].filter(Boolean).join(' · ')
 }
 
 const editor = useEditor<Recurrence>()
@@ -55,6 +59,24 @@ const confirming = shallowRef<Occurrence | null>(null)
 async function saved() {
   editor.close()
   confirming.value = null
+  await reload()
+}
+
+const { show } = useToast()
+const skipping = ref('')
+async function setSkipped(item: Occurrence, skip: boolean) {
+  if (skipping.value) return
+  skipping.value = item.id
+  try {
+    await api.request('PUT', apiPath`/recurrence-occurrences/${item.id}`, {
+      body: { due_on: item.due_on, amount_cents: item.amount_cents, skipped_at: skip ? new Date().toISOString() : null },
+      version: item.sync_version,
+    })
+    show(t(skip ? 'recurrences.skippedDone' : 'recurrences.resumedDone'), { tone: 'info' })
+  } catch (error) {
+    show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
+  }
+  skipping.value = ''
   await reload()
 }
 
@@ -111,6 +133,12 @@ async function reopen() {
           </div>
           <div class="val num">{{ money(item.record?.amount_cents ?? item.amount_cents) }}</div>
           <div class="acts">
+            <UiButton v-if="item.status === 'pending'" variant="ghost" size="sm" :disabled="!online || !!skipping" :label="t('recurrences.skipName', { name: item.description || t(`kinds.${item.kind}`) })" @press="setSkipped(item, true)">
+              {{ t('recurrences.skip') }}
+            </UiButton>
+            <UiButton v-if="item.status === 'skipped'" variant="ghost" size="sm" :disabled="!online || !!skipping" @press="setSkipped(item, false)">
+              {{ t('recurrences.resume') }}
+            </UiButton>
             <UiButton v-if="item.status === 'pending'" variant="secondary" size="sm" :disabled="!online" :label="t('recurrences.confirmName', { name: item.description || t(`kinds.${item.kind}`) })" @press="confirming = item">
               <Check aria-hidden="true" /><span class="hide-m">{{ t('recurrences.confirm') }}</span>
             </UiButton>
@@ -141,6 +169,7 @@ async function reopen() {
       :key="editing.key"
       :record="editing.record"
       :accounts="data.accounts"
+      :cards="data.cards"
       :categories="data.categories"
       :today="today"
       @saved="saved"

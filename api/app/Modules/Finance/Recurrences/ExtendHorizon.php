@@ -4,6 +4,9 @@ namespace App\Modules\Finance\Recurrences;
 
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+use Throwable;
 
 /** Daily task: keeps the occurrences of the active recurrences 12 months ahead. */
 class ExtendHorizon
@@ -21,8 +24,30 @@ class ExtendHorizon
             return;
         }
 
-        foreach (DB::connection('pgsql_maintenance')->table('users')->pluck('id') as $userId) {
-            $this->forUser($userId);
+        $this->forUsers(DB::connection('pgsql_maintenance')->table('users')->pluck('id'));
+    }
+
+    /**
+     * A user that fails does not stop the others; the task still fails, so it runs again.
+     *
+     * @param  iterable<string>  $userIds
+     */
+    public function forUsers(iterable $userIds): void
+    {
+        $failed = 0;
+
+        foreach ($userIds as $userId) {
+            try {
+                $this->forUser($userId);
+            } catch (Throwable $e) {
+                $failed++;
+                // No message: it may carry the user's values.
+                Log::error('extend-recurrences failed for a user', ['user_id' => $userId, 'error' => $e::class, 'code' => (string) $e->getCode()]);
+            }
+        }
+
+        if ($failed > 0) {
+            throw new RuntimeException("extend-recurrences failed for {$failed} user(s).");
         }
     }
 

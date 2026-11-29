@@ -15,8 +15,8 @@ export interface RecurrenceFields {
   account_id: string | null
   counter_account_id: string | null
   category_id: string | null
+  card_id: string | null
   // Not accepted by the API yet: always null.
-  card_id: null
   investment_product_id: null
 }
 export type Recurrence = Synced & RecurrenceFields
@@ -30,6 +30,9 @@ export interface Occurrence {
   description: string
   kind: TxKind
   account_id: string | null
+  card_id: string | null
+  skipped_at: string | null
+  sync_version: number
   record: { id: string; paid_on: string; amount_cents: number } | null
 }
 
@@ -43,6 +46,8 @@ export interface RecurrenceDraft {
   start_date: string
   end_date: string
   account_id: string
+  /** Chosen instead of the account, for an expense. */
+  card_id?: string
   counter_account_id: string
   category_id: string
 }
@@ -61,10 +66,10 @@ export function recurrenceBody(draft: RecurrenceDraft): RecurrenceFields {
     day_of_month: day,
     start_date: draft.start_date,
     end_date: draft.end_date || null,
-    account_id: draft.account_id || null,
+    account_id: draft.kind === 'expense' && draft.card_id ? null : draft.account_id || null,
     counter_account_id: transfer ? draft.counter_account_id || null : null,
     category_id: transfer ? null : ((draft.category_id || null) as string | null),
-    card_id: null,
+    card_id: (draft.kind === 'expense' && draft.card_id) || null,
     investment_product_id: null,
   }
 }
@@ -94,4 +99,15 @@ export function monthRange(month: string): { from: string; to: string } {
   const [year = 0, number = 1] = month.split('-').map(Number)
 
   return { from: `${month}-01`, to: new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10) }
+}
+
+/**
+ * A paid month keeps its payment: a new day (or frequency or start) can add another due date in
+ * the same month.
+ */
+export function mayRepeatPaidMonth(before: RecurrenceFields, after: RecurrenceFields, paidThisMonth: boolean): boolean {
+  const changed =
+    before.day_of_month !== after.day_of_month || before.frequency !== after.frequency || before.start_date !== after.start_date
+
+  return paidThisMonth && changed
 }

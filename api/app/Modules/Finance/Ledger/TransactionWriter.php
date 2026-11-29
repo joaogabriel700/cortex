@@ -2,47 +2,24 @@
 
 namespace App\Modules\Finance\Ledger;
 
-use App\Modules\Finance\Recurrences\OccurrenceGenerator;
+use App\Modules\Finance\Support\ConfirmsOccurrence;
 use App\Modules\Finance\Support\RecordWriter;
 use App\Modules\Finance\Support\Values;
 use App\Support\Http\Fields;
 use App\Support\Http\ProblemException;
 use Illuminate\Support\Facades\DB;
-use Ramsey\Uuid\Uuid;
 
 /**
- * Income, expense and transfer (one row). Card payments, investments and the links to plan
- * items are not accepted yet. The link to a recurrence is only made by "confirm payment".
+ * Income, expense, transfer and card invoice payment (one row). Investments and the links to
+ * plan items are not accepted yet. The link to a recurrence is only made by "confirm payment".
  */
 class TransactionWriter extends RecordWriter
 {
-    public const KINDS = ['income', 'expense', 'transfer'];
+    use ConfirmsOccurrence;
 
-    private const LATER_LINKS = ['card_invoice_id', 'investment_product_id', 'plan_item_id'];
+    public const KINDS = ['income', 'expense', 'transfer', 'card_payment'];
 
-    /** The occurrence being confirmed, only while createConfirmation() runs. */
-    private ?string $confirming = null;
-
-    /** @return array{0: object, 1: bool} */
-    public function createConfirmation(string $userId, string $occurrenceId, array $input): array
-    {
-        $this->confirming = $occurrenceId;
-
-        try {
-            return $this->create($userId, $input);
-        } finally {
-            $this->confirming = null;
-        }
-    }
-
-    /** A confirmation also accepts the deterministic id of its occurrence (sync.md §6). */
-    protected function checkId(string $id): void
-    {
-        if ($this->confirming === null
-            || $id !== Uuid::uuid5(OccurrenceGenerator::ID_NAMESPACE, "confirm|{$this->confirming}")->toString()) {
-            parent::checkId($id);
-        }
-    }
+    private const LATER_LINKS = ['investment_product_id', 'plan_item_id'];
 
     protected function table(): string
     {
@@ -61,15 +38,14 @@ class TransactionWriter extends RecordWriter
             'counter_account_id' => Values::nullableUuid(),
             'counter_amount_cents' => Values::positiveCents(nullable: true),
             'category_id' => Values::nullableUuid(),
-            // It stays as it is: null for a new record, the stored occurrence for a confirmation.
-            'recurrence_occurrence_id' => fn (mixed $v): ?string => $v === ($this->confirming ?? $current?->recurrence_occurrence_id)
-                ? null : 'prohibited',
+            'card_invoice_id' => Values::nullableUuid(),
+            'recurrence_occurrence_id' => $this->occurrenceRule($current),
         ] + array_fill_keys(self::LATER_LINKS, Values::onlyNull());
     }
 
     protected function normalize(array $data): array
     {
-        foreach (['account_id', 'counter_account_id', 'category_id'] as $field) {
+        foreach (['account_id', 'counter_account_id', 'category_id', 'card_invoice_id'] as $field) {
             if (is_string($data[$field])) {
                 $data[$field] = strtolower($data[$field]);
             }
@@ -98,6 +74,10 @@ class TransactionWriter extends RecordWriter
             }
         }
 
+        if ($data['card_invoice_id'] !== null && ! $this->owns('card_invoices', $userId, $data['card_invoice_id'])) {
+            throw new ProblemException('invalid_reference', 422);
+        }
+
         if ($data['category_id'] !== null
             && ! $this->owns('categories', $userId, $data['category_id'], ['kind' => $data['kind']])) {
             throw new ProblemException('invalid_reference', 422);
@@ -122,6 +102,14 @@ class TransactionWriter extends RecordWriter
 
         if ($data['account_id'] === null) {
             $errors[] = ['account_id', 'required'];
+        }
+
+        if (($data['kind'] === 'card_payment') !== ($data['card_invoice_id'] !== null)) {
+            $errors[] = ['card_invoice_id', $data['card_invoice_id'] === null ? 'required' : 'prohibited'];
+        }
+
+        if ($data['kind'] === 'card_payment' && $data['category_id'] !== null) {
+            $errors[] = ['category_id', 'prohibited'];
         }
 
         if ($transfer) {

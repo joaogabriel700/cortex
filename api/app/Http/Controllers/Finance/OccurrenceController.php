@@ -52,6 +52,13 @@ class OccurrenceController extends Controller
         ]);
     }
 
+    public function update(Request $request, string $id): JsonResponse
+    {
+        $data = $this->occurrences->update($request->user()->id, $id, $request->headers->get('If-Match'), $request->json()->all());
+
+        return response()->json(['data' => $data], 200, ['ETag' => '"'.$data['sync_version'].'"']);
+    }
+
     public function confirm(Request $request, string $id): JsonResponse
     {
         [$data, $created] = $this->occurrences->confirm($request->user()->id, $id, $request->json()->all());

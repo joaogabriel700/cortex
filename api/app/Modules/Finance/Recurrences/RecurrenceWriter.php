@@ -9,14 +9,14 @@ use App\Support\Http\ProblemException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Recurring income, expense and transfer (decision 12). Card subscriptions and planned
+ * Recurring income, expense (from an account or on a card) and transfer (decision 12). Planned
  * investments are not accepted yet. Every write also writes the occurrences.
  */
 class RecurrenceWriter extends RecordWriter
 {
     public const KINDS = ['income', 'expense', 'transfer'];
 
-    private const REFERENCES = ['account_id', 'counter_account_id', 'category_id'];
+    private const REFERENCES = ['account_id', 'counter_account_id', 'category_id', 'card_id'];
 
     public function __construct(private readonly OccurrenceGenerator $generator) {}
 
@@ -46,6 +46,29 @@ class RecurrenceWriter extends RecordWriter
         return $row;
     }
 
+    /**
+     * Only a recurrence registered by mistake: nothing confirmed nor skipped. Otherwise it is
+     * ended with end_date, which keeps the history.
+     */
+    protected function guardDelete(object $current): void
+    {
+        $used = DB::table('v_occurrence_status')->where('user_id', $current->user_id)
+            ->where('recurrence_id', $current->id)->where('status', '<>', 'pending')->exists();
+
+        if ($used) {
+            throw new ProblemException('has_live_children', 409);
+        }
+    }
+
+    /** Its pending occurrences go with it. */
+    protected function writeChildren(string $userId, string $id, array $data, string $at): void
+    {
+        if (isset($data['deleted_at'])) {
+            DB::table('recurrence_occurrences')->where('user_id', $userId)->where('recurrence_id', $id)->whereNull('deleted_at')
+                ->update(['deleted_at' => $at, 'updated_at' => $at, 'last_device_id' => null]);
+        }
+    }
+
     protected function rules(?object $current): array
     {
         return [
@@ -60,7 +83,7 @@ class RecurrenceWriter extends RecordWriter
             'account_id' => Values::nullableUuid(),
             'counter_account_id' => Values::nullableUuid(),
             'category_id' => Values::nullableUuid(),
-            'card_id' => Values::onlyNull(),
+            'card_id' => Values::nullableUuid(),
             'investment_product_id' => Values::onlyNull(),
         ];
     }
@@ -93,7 +116,10 @@ class RecurrenceWriter extends RecordWriter
             $errors[] = ['end_date', 'out_of_range'];
         }
 
-        if ($data['account_id'] === null) {
+        // An expense comes from an account or goes on a card, never both.
+        if ($data['card_id'] !== null && ($data['kind'] !== 'expense' || $data['account_id'] !== null)) {
+            $errors[] = ['card_id', 'prohibited'];
+        } elseif ($data['account_id'] === null && $data['card_id'] === null) {
             $errors[] = ['account_id', 'required'];
         }
 
@@ -118,7 +144,8 @@ class RecurrenceWriter extends RecordWriter
                 continue;
             }
 
-            $query = DB::table($field === 'category_id' ? 'categories' : 'accounts')
+            $table = ['category_id' => 'categories', 'card_id' => 'credit_cards'][$field] ?? 'accounts';
+            $query = DB::table($table)
                 ->where('user_id', $userId)->where('id', $data[$field])->whereNull('deleted_at');
 
             // The same answer for a missing record and another user's.
