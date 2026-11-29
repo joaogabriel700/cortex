@@ -120,3 +120,4 @@ button.row-button .grow .bar { display: block; width: 100%; }
 .add-row input { flex: 1; min-width: 0; background: none; border: 0; color: var(--text-1); font: inherit; }
 .heat { display: grid; grid-template-columns: repeat(7, minmax(0, 28px)); gap: 5px; }
 .heat i { aspect-ratio: 1; border-radius: 6px; background: color-mix(in srgb, var(--mod-tarefas) calc(var(--a) * 100%), var(--surface-3)); }
+.card > ul.entity-list { list-style: none; margin: 0; padding: 0; }
