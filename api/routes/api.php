@@ -10,6 +10,7 @@ use App\Http\Controllers\Finance\CardPurchaseController;
 use App\Http\Controllers\Finance\CategoryController;
 use App\Http\Controllers\Finance\OccurrenceController;
 use App\Http\Controllers\Finance\RecurrenceController;
+use App\Http\Controllers\Finance\TodayController;
 use App\Http\Controllers\Finance\TransactionController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Internal\TickController;
@@ -75,4 +76,8 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::put('/budgets/{id}', [BudgetController::class, 'upsert'])->whereUuid('id')->name('budgets.upsert');
     Route::delete('/budgets/{id}', [BudgetController::class, 'destroy'])->whereUuid('id')->name('budgets.destroy');
     Route::get('/finance/months/{month}', [BudgetController::class, 'month'])->name('finance.month');
+
+    Route::get('/today', TodayController::class)->name('today');
+    Route::put('/recurrence-occurrences/{id}', [OccurrenceController::class, 'update'])->whereUuid('id')->name('occurrences.update');
+    Route::delete('/recurrences/{id}', [RecurrenceController::class, 'destroy'])->whereUuid('id')->name('recurrences.destroy');
 });

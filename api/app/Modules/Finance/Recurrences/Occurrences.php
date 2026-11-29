@@ -7,6 +7,7 @@ use App\Modules\Finance\Ledger\TransactionWriter;
 use App\Modules\Finance\Support\Values;
 use App\Support\Http\Fields;
 use App\Support\Http\ProblemException;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -28,6 +29,44 @@ class Occurrences
             ->when($recurrenceId !== null, fn (Builder $q) => $q->where('o.recurrence_id', $recurrenceId))
             ->orderBy('o.due_on')->orderBy('o.id')->get()
             ->map($this->toArray(...))->all();
+    }
+
+    /** Reschedules, changes the amount of that date, skips (skipped_at) or resumes (null). */
+    public function update(string $userId, string $occurrenceId, ?string $ifMatch, array $input): array
+    {
+        $data = Fields::check($input, [
+            'due_on' => Values::date(),
+            'amount_cents' => Values::positiveCents(),
+            'skipped_at' => Values::nullableInstant(),
+        ]);
+
+        if ($ifMatch === null || $ifMatch === '') {
+            throw new ProblemException('precondition_required', 428);
+        }
+
+        $this->transactions->lock($userId);
+        $find = fn () => $this->query($userId)->where('o.id', $occurrenceId)->first();
+        $current = $find() ?? throw new ProblemException('not_found', 404);
+
+        // The web server renames the ETag of a compressed response.
+        if (preg_replace('/-(gzip|zstd|br)"$/D', '"', $ifMatch) !== '"'.$current->sync_version.'"') {
+            throw new ProblemException('version_conflict', 412, ['current' => $this->toArray($current)]);
+        }
+
+        if ($current->status === 'confirmed') {
+            throw new ProblemException('occurrence_already_confirmed', 409);
+        }
+
+        $now = CarbonImmutable::now('UTC');
+        $after = CarbonImmutable::parse($current->updated_at)->utc()->addMicrosecond();
+
+        DB::table('recurrence_occurrences')->where('user_id', $userId)->where('id', $current->id)->update($data + [
+            // Later than the stored one and than the recurrence, so a generation never undoes it.
+            'updated_at' => ($now->greaterThan($after) ? $now : $after)->format('Y-m-d H:i:s.uP'),
+            'last_device_id' => null,
+        ]);
+
+        return $this->toArray($find());
     }
 
     /**

@@ -311,6 +311,7 @@ it('exposes only the routes built so far', function () {
         'POST api/v1/card-purchases', 'POST api/v1/cards', 'PUT api/v1/cards/{id}',
         'DELETE api/v1/budgets/{id}', 'GET api/v1/budgets', 'GET api/v1/finance/months/{month}', 'POST api/v1/budgets/copy',
         'PUT api/v1/budgets/{id}',
+        'GET api/v1/today', 'PUT api/v1/recurrence-occurrences/{id}', 'DELETE api/v1/recurrences/{id}',
         'DELETE api/v1/transactions/{id}',
         'GET api/v1/accounts', 'GET api/v1/accounts/{id}', 'GET api/v1/auth/session', 'GET api/v1/categories',
         'GET api/v1/recurrence-occurrences', 'GET api/v1/recurrences', 'GET api/v1/recurrences/{id}',

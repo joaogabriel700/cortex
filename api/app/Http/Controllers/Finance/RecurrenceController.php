@@ -9,6 +9,7 @@ use App\Support\Http\ProblemException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\Response;
 
 class RecurrenceController extends RecordController
 {
@@ -31,6 +32,13 @@ class RecurrenceController extends RecordController
             ->orderBy('start_date')->orderBy('id')->get();
 
         return response()->json(['data' => $rows->map($this->writer->toArray(...))->all()]);
+    }
+
+    public function destroy(Request $request, string $id): Response
+    {
+        $this->writer->delete($request->user()->id, $id, $request->headers->get('If-Match'));
+
+        return response()->noContent();
     }
 
     public function show(Request $request, string $id): JsonResponse

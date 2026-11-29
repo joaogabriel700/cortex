@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'has_live_children' => 'It has linked records: end it instead of deleting',
     'currency_mismatch_card_account' => 'The payment account must use the currency of the card',
     'currency_mismatch_card_payment' => 'The account must use the currency of the card',
     'occurrence_already_confirmed' => 'This recurring entry is already confirmed',

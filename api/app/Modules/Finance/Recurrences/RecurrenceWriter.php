@@ -46,6 +46,29 @@ class RecurrenceWriter extends RecordWriter
         return $row;
     }
 
+    /**
+     * Only a recurrence registered by mistake: nothing confirmed nor skipped. Otherwise it is
+     * ended with end_date, which keeps the history.
+     */
+    protected function guardDelete(object $current): void
+    {
+        $used = DB::table('v_occurrence_status')->where('user_id', $current->user_id)
+            ->where('recurrence_id', $current->id)->where('status', '<>', 'pending')->exists();
+
+        if ($used) {
+            throw new ProblemException('has_live_children', 409);
+        }
+    }
+
+    /** Its pending occurrences go with it. */
+    protected function writeChildren(string $userId, string $id, array $data, string $at): void
+    {
+        if (isset($data['deleted_at'])) {
+            DB::table('recurrence_occurrences')->where('user_id', $userId)->where('recurrence_id', $id)->whereNull('deleted_at')
+                ->update(['deleted_at' => $at, 'updated_at' => $at, 'last_device_id' => null]);
+        }
+    }
+
     protected function rules(?object $current): array
     {
         return [
