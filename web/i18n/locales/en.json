@@ -462,5 +462,23 @@
     "removeAll": "Delete every installment",
     "removePayment": "Delete payment",
     "removed": "Deleted"
+  },
+  "planning": {
+    "subtitle": "Planned against actual by category. Card purchases count in the month the invoice is due.",
+    "define": "Set budget",
+    "budget": "Category budget",
+    "monthBudget": "Budget of the month",
+    "choose": "Choose",
+    "saved": "Budget saved",
+    "removed": "Budget removed",
+    "copy": "Copy from last month",
+    "copied": "Budgets copied: {count}",
+    "ofPlanned": "of {amount} planned",
+    "byCategory": "{kind} by category",
+    "over": "Over the plan",
+    "actualOfPlanned": "{actual} of {planned}",
+    "editName": "Budget of {name}",
+    "emptyTitle": "Nothing this month",
+    "emptyText": "Set a budget, add a recurring entry or record an expense."
   }
 }

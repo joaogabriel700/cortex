@@ -462,5 +462,23 @@
     "removeAll": "Excluir todas as parcelas",
     "removePayment": "Excluir pagamento",
     "removed": "Excluído"
+  },
+  "planning": {
+    "subtitle": "Previsto x realizado por categoria. No cartão, conta no mês em que a fatura vence.",
+    "define": "Definir orçamento",
+    "budget": "Orçamento da categoria",
+    "monthBudget": "Orçamento do mês",
+    "choose": "Escolha",
+    "saved": "Orçamento salvo",
+    "removed": "Orçamento removido",
+    "copy": "Copiar do mês anterior",
+    "copied": "Orçamentos copiados: {count}",
+    "ofPlanned": "de {amount} previstos",
+    "byCategory": "{kind} por categoria",
+    "over": "Passou do previsto",
+    "actualOfPlanned": "{actual} de {planned}",
+    "editName": "Orçamento de {name}",
+    "emptyTitle": "Nada neste mês",
+    "emptyText": "Defina um orçamento, cadastre um recorrente ou lance um gasto."
   }
 }

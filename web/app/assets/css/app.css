@@ -84,3 +84,6 @@ button.user small { overflow: hidden; text-overflow: ellipsis; }
 button.row-button { width: 100%; background: none; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
 button.row-button .grow { display: flex; flex-direction: column; }
 .month-text::first-letter { text-transform: uppercase; }
+.bar { height: 6px; margin: 6px 0 4px; border-radius: var(--r-full); background: var(--surface-3); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--axon-400); }
+.bar i.over { background: var(--danger); }

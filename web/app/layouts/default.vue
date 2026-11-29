@@ -17,7 +17,7 @@ function openProfile() {
 const current = computed(() => MODULES.find((item) => isActive(item, route.path)))
 const inFinance = computed(() => current.value?.key === 'finance')
 // Only these screens read and write records.
-const hasRecords = computed(() => inFinance.value && route.path !== '/financas')
+const hasRecords = computed(() => inFinance.value)
 
 function openPreferences(mode: 'preferences' | 'more') {
   preferencesMode.value = mode

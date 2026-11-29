@@ -48,6 +48,8 @@ export interface RequestOptions {
   query?: Record<string, QueryValue | readonly QueryValue[]>
   /** Version being replaced or removed, sent as If-Match. */
   version?: number
+  /** A write that must create, sent as If-None-Match: *. */
+  onlyNew?: boolean
   signal?: AbortSignal
 }
 
@@ -147,6 +149,7 @@ export function createApiClient(options: ApiClientOptions) {
       if (input.body !== undefined) headers['Content-Type'] = 'application/json'
       if (needsUser && userId) headers['X-Cortex-User'] = userId
       if (input.version !== undefined) headers['If-Match'] = `"${input.version}"`
+      if (input.onlyNew) headers['If-None-Match'] = '*'
       if (write) {
         if (!readCookie(options.readCookies(), 'XSRF-TOKEN')) await refreshCsrf()
         const token = readCookie(options.readCookies(), 'XSRF-TOKEN')
