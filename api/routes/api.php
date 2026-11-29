@@ -8,6 +8,7 @@ use App\Http\Controllers\Finance\CardController;
 use App\Http\Controllers\Finance\CardInvoiceController;
 use App\Http\Controllers\Finance\CardPurchaseController;
 use App\Http\Controllers\Finance\IdentityController;
+use App\Http\Controllers\Finance\ImportController;
 use App\Http\Controllers\Finance\InvestmentController;
 use App\Http\Controllers\Finance\CategoryController;
 use App\Http\Controllers\Finance\GoalController;
@@ -97,4 +98,9 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::post('/goals', [GoalController::class, 'store'])->name('goals.store');
     Route::put('/goals/{id}', [GoalController::class, 'update'])->whereUuid('id')->name('goals.update');
     Route::delete('/goals/{id}', [GoalController::class, 'destroy'])->whereUuid('id')->name('goals.destroy');
+
+    Route::get('/imports', [ImportController::class, 'index'])->name('imports.index');
+    Route::post('/imports/inspect', [ImportController::class, 'inspect'])->name('imports.inspect');
+    Route::post('/imports', [ImportController::class, 'store'])->name('imports.store');
+    Route::delete('/imports/{id}', [ImportController::class, 'destroy'])->whereUuid('id')->name('imports.destroy');
 });

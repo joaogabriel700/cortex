@@ -15,21 +15,25 @@ class LimitApiBody
 {
     public const MAX_BYTES = 65536;
 
+    /** The two routes that receive a statement file; the web server has the same limit. */
+    public const MAX_IMPORT_BYTES = 6 * 1024 * 1024;
+
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->is('api/v1/*') || $request->isMethodSafe()) {
             return $next($request);
         }
 
+        $max = $request->is('api/v1/imports', 'api/v1/imports/inspect') ? self::MAX_IMPORT_BYTES : self::MAX_BYTES;
         $declared = (int) $request->headers->get('Content-Length', '0');
 
-        if ($declared > self::MAX_BYTES) {
+        if ($declared > $max) {
             throw new ProblemException('payload_too_large', 413);
         }
 
         $length = strlen((string) $request->getContent());
 
-        if ($length > self::MAX_BYTES) {
+        if ($length > $max) {
             throw new ProblemException('payload_too_large', 413);
         }
 
