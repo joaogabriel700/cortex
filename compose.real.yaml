@@ -13,7 +13,7 @@ x-real-env: &real-env
   SESSION_COOKIE: cortex-real-session
 
 x-image: &real-image
-  image: cortex-api:${CORTEX_REAL_PROJECT}
+  image: cortex-api:${CORTEX_REAL_TAG:-${CORTEX_REAL_PROJECT}}
 
 services:
   init-secrets: *real-image
@@ -31,7 +31,7 @@ services:
     <<: *real-image
     environment: *real-env
   web:
-    image: cortex-web:${CORTEX_REAL_PROJECT}
+    image: cortex-web:${CORTEX_REAL_TAG:-${CORTEX_REAL_PROJECT}}
     pull_policy: never
     ports: !override ["127.0.0.1:${CORTEX_REAL_PORT}:8080"] # loopback only
 

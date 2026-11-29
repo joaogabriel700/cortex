@@ -5,6 +5,9 @@
 # Overrides, meant for throwaway tests: CORTEX_REAL_PROJECT (cortex-real or cortex-rt-*),
 # CORTEX_REAL_PORT, CORTEX_BACKUP_DIR.
 set -euo pipefail
+# Bash drops `set -e` inside $(...) unless told otherwise, and inside any function called on
+# the left of `||` no matter what. Steps whose failure matters are checked explicitly.
+shopt -s inherit_errexit
 umask 077
 export LC_ALL=C
 
@@ -50,15 +53,18 @@ prepare_backup_dir() {
         /mnt/*) die "backup em /mnt (disco do Windows, possivelmente OneDrive) nao e permitido: $resolved" ;;
         "$ROOT"/*) die "o backup deve ficar fora do repositorio: $resolved" ;;
     esac
-    mkdir -p "$resolved"
+    mkdir -p "$resolved" || die "nao foi possivel criar a pasta de backup: $resolved"
     if git -C "$resolved" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         die "o backup nao pode ficar dentro de um repositorio git: $resolved"
     fi
-    chmod 700 "$resolved"
+    chmod 700 "$resolved" || die "nao foi possivel restringir a pasta de backup: $resolved"
     BACKUP_DIR="$resolved"
 }
 
-start_db() { dc up -d --wait --wait-timeout 180 db >/dev/null; }
+start_db() { dc up -d --wait --wait-timeout 180 db >/dev/null || die "o banco nao subiu"; }
+
+# Reads the whole archive and decompresses every table: `--list` would accept a truncated file.
+readable_dump() { pg pg_restore --file=/dev/null <"$1"; }
 
 # Prints the path of the new backup on stdout; messages go to stderr.
 backup() {
@@ -69,19 +75,45 @@ backup() {
     [ ! -e "$file" ] || die "ja existe: $file"
     pg pg_dump -U postgres -d cortex --format=custom </dev/null >"$file.partial" \
         || { rm -f "$file.partial"; die "pg_dump falhou; nenhum backup foi gravado"; }
-    # A backup only counts if its table of contents can be read back.
-    pg pg_restore --list <"$file.partial" >/dev/null \
+    # A backup only counts if all of it can be read back.
+    readable_dump "$file.partial" >&2 \
         || { rm -f "$file.partial"; die "o arquivo gerado nao e um backup legivel"; }
-    chmod 600 "$file.partial"
-    mv "$file.partial" "$file"
+    chmod 600 "$file.partial" || die "nao foi possivel restringir o backup: $file.partial"
+    mv "$file.partial" "$file" || die "nao foi possivel gravar o backup: $file"
     echo "$file"
 }
 
-build() { say "construindo as imagens"; dc build api web; }
+# Builds under a temporary tag and replaces the images in use only if both builds succeed, so a
+# failed build never leaves a new image for the next `start` to run its migrations.
+build() {
+    local next="$CORTEX_REAL_PROJECT-next" image
+    say "construindo as imagens"
+    if ! CORTEX_REAL_TAG="$next" dc build api web; then
+        docker image rm "cortex-api:$next" "cortex-web:$next" >/dev/null 2>&1 || true
+        return 1
+    fi
+    for image in cortex-api cortex-web; do
+        docker tag "$image:$next" "$image:$CORTEX_REAL_PROJECT" || return 1
+        docker image rm "$image:$next" >/dev/null || return 1
+    done
+}
 
 up() {
-    dc up -d --no-build --wait --wait-timeout 300
+    dc up -d --no-build --wait --wait-timeout 300 || return 1
     say "pronto em http://localhost:$CORTEX_REAL_PORT"
+}
+
+stop_app() { dc stop "${APP_SERVICES[@]}" >/dev/null || die "nao foi possivel parar o app; nada foi alterado"; }
+
+# Prints "data" when the database volume already holds a PostgreSQL cluster, else "empty".
+# Call it as state="$(database_state)": a failed inspection then stops the script.
+database_state() {
+    local volume="${CORTEX_REAL_PROJECT}_db_data" found names
+    names="$(docker volume ls --format '{{.Name}}')" || die "nao foi possivel listar os volumes"
+    if ! grep -qxF "$volume" <<<"$names"; then echo empty; return 0; fi
+    found="$(docker run --rm --network none -v "$volume:/v:ro" postgres:18.7-trixie \
+        find /v -name PG_VERSION -print -quit)" || die "nao foi possivel inspecionar o volume $volume"
+    if [ -n "$found" ]; then echo data; else echo empty; fi
 }
 
 cmd_install() {
@@ -99,7 +131,12 @@ EOF
     read -r -p 'Digite "instalar" para continuar: ' answer || true
     [ "$answer" = "instalar" ] || die "cancelado"
     prepare_backup_dir
-    local v
+    local v state
+    state="$(database_state)"
+    [ "$state" = empty ] || die "o volume ${CORTEX_REAL_PROJECT}_db_data ja tem um banco. Nada foi alterado: \
+instalar rodaria migrations sem backup. Veja o README, \"Reconectar um banco existente\"."
+    # Nothing is created before the build works, so a failed install can simply be repeated.
+    build || die "o build falhou; nenhum volume foi criado. Corrija e rode make real-install de novo."
     for v in "${VOLUMES[@]}"; do
         if docker volume inspect "${CORTEX_REAL_PROJECT}_$v" >/dev/null 2>&1; then
             say "volume ja existe e sera reaproveitado: ${CORTEX_REAL_PROJECT}_$v"
@@ -108,8 +145,10 @@ EOF
         fi
     done
     echo "$CORTEX_REAL_PROJECT" >"$MARKER"
-    build
-    up
+    # api, worker and scheduler share app_files. Started together on an empty volume, they race
+    # while Docker copies the image content into it ("file exists"): fill it with one container.
+    dc run --rm --no-deps -T --entrypoint true api </dev/null         || die "nao foi possivel preparar o volume de arquivos. Rode make real-start."
+    up || die "a instalacao nao terminou de subir. Veja o erro acima e rode make real-start."
     say "crie seu usuario com: make real-user"
 }
 
@@ -143,14 +182,15 @@ cmd_restore() {
     [ -n "$file" ] && [ -f "$file" ] || die "informe um arquivo de backup existente"
     file="$(realpath "$file")"
     start_db
-    pg pg_restore --list <"$file" >/dev/null || die "arquivo de backup ilegivel: $file"
+    readable_dump "$file" || die "arquivo de backup ilegivel ou incompleto: $file"
     echo "Restaurar $file em $CORTEX_REAL_PROJECT. O banco atual sera guardado com outro nome."
     read -r -p 'Digite "restaurar" para continuar: ' answer || true
     [ "$answer" = "restaurar" ] || die "cancelado"
 
     stamp="$(date -u +%Y%m%d%H%M%S)"
-    dc stop "${APP_SERVICES[@]}" >/dev/null
-    safety="$(backup antes-de-restaurar)"
+    stop_app
+    safety="$(backup antes-de-restaurar)" \
+        || die "sem backup do estado atual, nada foi restaurado. Rode make real-start para voltar."
     say "copia do estado atual: $safety"
 
     # Same database-level rules as docker/postgres/init/01-roles.sh (a dump does not carry them).
@@ -174,16 +214,21 @@ ALTER DATABASE cortex_restore_$stamp RENAME TO cortex;
 SQL
     say "banco restaurado; o anterior ficou como cortex_before_$stamp"
     # An older dump may need newer migrations: `up` runs the migrate service first.
-    up
+    up || die "o banco foi restaurado, mas o app nao subiu. Copia do estado anterior: $safety"
 }
 
 cmd_update() {
     require_installed
     [ -z "$(git -C "$ROOT" status --porcelain)" ] || die "o checkout real tem alteracoes locais; nada foi atualizado"
     local file
-    file="$(backup antes-de-atualizar)"
+    start_db
+    # The app stops first, so nothing written after the backup can be lost in a rollback.
+    stop_app
+    file="$(backup antes-de-atualizar)" \
+        || die "sem backup, nada foi atualizado. O app esta parado: rode make real-start para voltar."
     say "backup antes de atualizar: $file"
-    git -C "$ROOT" pull --ff-only
+    git -C "$ROOT" pull --ff-only \
+        || die "o git pull falhou. O app esta parado: rode make real-start para voltar. Backup: $file"
     # Run the rest from the freshly pulled version of this script.
     exec "$ROOT/scripts/real.sh" apply-update "$file"
 }
@@ -191,10 +236,23 @@ cmd_update() {
 cmd_apply_update() {
     require_installed
     [ -f "${1:-}" ] || die "apply-update so roda a partir de update, depois do backup"
-    build
-    # New migrations must not run while the old version is writing.
-    dc stop "${APP_SERVICES[@]}" >/dev/null
-    up || die "a atualizacao falhou. Backup anterior: $1 (veja o README, secao de restauracao)"
+    stop_app
+    build || die "o build falhou; as imagens em uso nao mudaram e nenhuma migration rodou. \
+make real-start volta para a versao anterior. Backup: $1"
+    up || die "a atualizacao falhou ao subir (por exemplo, numa migration). NAO esta pronta. \
+Backup anterior: $1 (veja o README, \"Voltar para a versao anterior\")"
+}
+
+# Rebuilds the images from the commit currently checked out. It does not migrate or start.
+cmd_rebuild() {
+    require_installed
+    local file
+    start_db
+    stop_app
+    file="$(backup antes-de-reconstruir)" || die "sem backup, nada foi reconstruido"
+    say "backup antes de reconstruir: $file"
+    build || die "o build falhou; as imagens em uso nao mudaram"
+    say "imagens reconstruidas; o app esta parado"
 }
 
 main() {
@@ -211,7 +269,8 @@ main() {
         restore) cmd_restore "$@" ;;
         update) cmd_update ;;
         apply-update) cmd_apply_update "$@" ;;
-        *) die "uso: scripts/real.sh install|start|stop|status|user|reset-password EMAIL|backup|restore ARQUIVO|update" ;;
+        rebuild) cmd_rebuild ;;
+        *) die "uso: scripts/real.sh install|start|stop|status|user|reset-password EMAIL|backup|restore ARQUIVO|update|rebuild" ;;
     esac
 }
 

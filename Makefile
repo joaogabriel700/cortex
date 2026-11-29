@@ -5,7 +5,7 @@ TEST = docker compose -p cortex-test -f compose.yaml -f compose.test.yaml
 # Real data: separate checkout, run by the owner only. There is no target that deletes it.
 REAL = ./scripts/real.sh
 
-.PHONY: help demo down reset dev dev-down migrate migrate-status test test-api test-web logs real-install real-start real-stop real-status real-user real-reset-password real-backup real-restore real-update
+.PHONY: help demo down reset dev dev-down migrate migrate-status test test-api test-web logs real-install real-start real-stop real-status real-user real-reset-password real-backup real-restore real-update real-rebuild
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/'
@@ -70,3 +70,6 @@ real-restore: ## REAL DATA: restore a backup (FILE=...)
 
 real-update: ## REAL DATA: back up, pull and apply a new version
 	$(REAL) update
+
+real-rebuild: ## REAL DATA: back up and rebuild the checked-out version (rollback)
+	$(REAL) rebuild

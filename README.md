@@ -147,6 +147,28 @@ Antes de restaurar, o script faz uma cópia do estado atual. O banco anterior é
 cd ~/cortex-real && make real-update
 ```
 
-O comando faz o backup (se falhar, para aí), executa `git pull --ff-only` na branch atual, reconstrói, aplica as migrations e sobe. Se a atualização falhar, o app pode ficar parado. Voltar o código não desfaz migrations: volte o checkout para o commit anterior, reconstrua com `CORTEX_REAL_PROJECT=cortex-real CORTEX_REAL_PORT=8090 docker compose -p cortex-real -f compose.yaml -f compose.real.yaml build api web` e restaure o backup `antes-de-atualizar`.
+O comando para o app, faz o backup, executa `git pull --ff-only` na branch atual, reconstrói, aplica as migrations e sobe. Ele só termina com `pronto` se tudo der certo.
+
+- Se o backup, o `git pull` ou o build falhar, as imagens em uso não mudam e nenhuma migration roda. `make real-start` volta para a versão anterior.
+- Se falhar ao subir (por exemplo, numa migration), a atualização **não** está pronta e o app pode ficar parado. Anote o caminho do backup mostrado e volte para a versão anterior.
+
+**Voltar para a versão anterior** (voltar o código não desfaz migrations, por isso o banco também é restaurado). O que foi registrado depois do backup `antes-de-atualizar` não volta:
+
+```bash
+cd ~/cortex-real
+git log --oneline -5                 # escolha o commit em que o app funcionava
+git switch --detach <commit>
+make real-rebuild                    # faz outro backup e reconstrói; não sobe o app
+make real-restore FILE=~/cortex-backups/cortex-real/ARQUIVO-antes-de-atualizar.dump
+```
+
+Para atualizar de novo depois, volte à branch com `git switch <branch>`. Isso vale para versões que já têm `real-rebuild`.
+
+**Reconectar um banco existente** (por exemplo, se você apagou a pasta `~/cortex-real`, mas os volumes continuam). `make real-install` recusa um volume com banco, porque aplicaria migrations sem backup. No clone novo:
+
+```bash
+echo cortex-real > .cortex-real
+make real-update                     # faz o backup antes de construir e migrar
+```
 
 **Cuidados:** não rode `docker volume rm`, `docker volume prune -a` ou `docker system prune --volumes`, e não use "Reset to factory defaults" nem "Clean / Purge data" no Docker Desktop: isso apaga volumes. A demo (porta 8080) e a pilha real compartilham o cookie `XSRF-TOKEN` do `localhost`; se um salvamento falhar logo depois de usar as duas, recarregue a página.
