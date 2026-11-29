@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occurrence_already_confirmed' => 'Este lançamento recorrente já foi confirmado',
+    'occurrence_skipped' => 'Este lançamento recorrente foi pulado',
     'currency_counter_amount' => 'Informe o valor recebido só quando as moedas forem diferentes',
     'category_depth' => 'Categorias têm no máximo dois níveis',
     'currency_immutable' => 'A moeda não pode mudar depois que a conta é usada',

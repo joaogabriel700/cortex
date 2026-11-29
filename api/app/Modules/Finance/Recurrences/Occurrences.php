@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Modules\Finance\Recurrences;
+
+use App\Modules\Finance\Ledger\TransactionWriter;
+use App\Modules\Finance\Support\Values;
+use App\Support\Http\Fields;
+use App\Support\Http\ProblemException;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/** The occurrences with their derived status, and "confirm payment". */
+class Occurrences
+{
+    public function __construct(private readonly TransactionWriter $transactions) {}
+
+    /** @return list<array<string, mixed>> */
+    public function between(string $userId, string $from, string $to, ?string $status, ?string $recurrenceId): array
+    {
+        return $this->query($userId)
+            ->whereBetween('o.due_on', [$from, $to])
+            ->when($status !== null, fn (Builder $q) => $q->where('o.status', $status))
+            ->when($recurrenceId !== null, fn (Builder $q) => $q->where('o.recurrence_id', $recurrenceId))
+            ->orderBy('o.due_on')->orderBy('o.id')->get()
+            ->map($this->toArray(...))->all();
+    }
+
+    /**
+     * Creates the transaction of the occurrence. Omitted fields come from the occurrence and its
+     * recurrence; the date is today.
+     *
+     * @return array{0: array<string, mixed>, 1: bool} the answer and whether it was created now
+     */
+    public function confirm(string $userId, string $occurrenceId, array $input): array
+    {
+        $rules = [
+            'record_id' => fn (mixed $v): ?string => is_string($v) && Str::isUuid($v) ? null : 'uuid',
+            'occurred_on' => Values::date(),
+            'amount_cents' => Values::positiveCents(),
+            'account_id' => fn (mixed $v): ?string => is_string($v) && Str::isUuid($v) ? null : 'uuid',
+            'category_id' => Values::nullableUuid(),
+            'description' => Values::freeText(200),
+            'counter_amount_cents' => Values::positiveCents(),
+        ];
+        Fields::check($input, array_intersect_key($rules, $input + ['record_id' => null]));
+        $recordId = strtolower($input['record_id']);
+
+        $this->transactions->lock($userId);
+        $find = fn () => $this->query($userId)->where('o.id', $occurrenceId)->first();
+        $occurrence = $find() ?? throw new ProblemException('not_found', 404);
+
+        if ($occurrence->status === 'confirmed' && $occurrence->record_id !== $recordId) {
+            throw new ProblemException('occurrence_already_confirmed', 409);
+        }
+
+        if ($occurrence->status === 'skipped') {
+            throw new ProblemException('occurrence_skipped', 409);
+        }
+
+        [, $created] = $this->transactions->createConfirmation($userId, $occurrence->id, [
+            'id' => $recordId,
+            'kind' => $occurrence->kind,
+            // A retry without a date, even on another day, keeps the stored one.
+            'occurred_on' => $input['occurred_on'] ?? $occurrence->paid_on ?? OccurrenceGenerator::today($userId),
+            'amount_cents' => $input['amount_cents'] ?? (int) $occurrence->amount_cents,
+            'description' => $input['description'] ?? $occurrence->description,
+            'notes' => null,
+            'account_id' => $input['account_id'] ?? $occurrence->account_id,
+            'counter_account_id' => $occurrence->counter_account_id,
+            'counter_amount_cents' => $input['counter_amount_cents'] ?? null,
+            'category_id' => array_key_exists('category_id', $input) ? $input['category_id'] : $occurrence->category_id,
+            'card_invoice_id' => null,
+            'investment_product_id' => null,
+            'recurrence_occurrence_id' => $occurrence->id,
+            'plan_item_id' => null,
+        ]);
+
+        return [
+            ['occurrence' => $this->toArray($find()), 'record_type' => 'transaction', 'record_id' => $recordId],
+            $created,
+        ];
+    }
+
+    /** One statement: status, recurrence and payment come from the same view of the database. */
+    private function query(string $userId): Builder
+    {
+        return DB::table('v_occurrence_status as o')
+            ->join('recurrences as r', fn ($join) => $join->on('r.id', 'o.recurrence_id')->on('r.user_id', 'o.user_id'))
+            ->leftJoin('transactions as t', fn ($join) => $join->on('t.recurrence_occurrence_id', 'o.id')
+                ->on('t.user_id', 'o.user_id')->whereNull('t.deleted_at'))
+            ->where('o.user_id', $userId)->whereNull('r.deleted_at')
+            ->select('o.*', 'r.description', 'r.kind', 'r.account_id', 'r.counter_account_id', 'r.category_id', 'r.card_id',
+                't.id as record_id', 't.occurred_on as paid_on', 't.amount_cents as paid_cents');
+    }
+
+    private function toArray(object $row): array
+    {
+        return [
+            'id' => $row->id,
+            'created_at' => Values::instant($row->created_at),
+            'updated_at' => Values::instant($row->updated_at),
+            'deleted_at' => null,
+            'sync_version' => (int) $row->sync_version,
+            'last_device_id' => $row->last_device_id,
+            'recurrence_id' => $row->recurrence_id,
+            'scheduled_on' => $row->scheduled_on,
+            'due_on' => $row->due_on,
+            'amount_cents' => (int) $row->amount_cents,
+            'skipped_at' => Values::instant($row->skipped_at),
+            'status' => $row->status,
+            'description' => $row->description,
+            'kind' => $row->kind,
+            'account_id' => $row->account_id,
+            'card_id' => $row->card_id,
+            'record' => $row->record_id === null ? null : [
+                'type' => 'transaction', 'id' => $row->record_id,
+                'paid_on' => $row->paid_on, 'amount_cents' => (int) $row->paid_cents,
+            ],
+        ];
+    }
+}

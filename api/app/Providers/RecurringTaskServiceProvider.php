@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Modules\Finance\Recurrences\ExtendHorizon;
 use App\Support\Scheduling\RecurringTasks;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +24,10 @@ class RecurringTaskServiceProvider extends ServiceProvider
     /** Register business tasks here. Cron expressions are evaluated in UTC. */
     private function define(RecurringTasks $tasks): void
     {
+        $tasks->register('extend-recurrences', '20 3 * * *', function (): void {
+            app(ExtendHorizon::class)();
+        });
+
         // Failed jobs may hold SQL values: keep them for 7 days at most.
         $tasks->register('prune-failed-jobs', '0 * * * *', function (): void {
             if (Artisan::call('queue:prune-failed', ['--hours' => 168]) !== 0) {

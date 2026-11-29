@@ -308,10 +308,12 @@ it('exposes only the routes built so far', function () {
     expect($routes->sort()->values()->all())->toBe([
         'DELETE api/v1/transactions/{id}',
         'GET api/v1/accounts', 'GET api/v1/accounts/{id}', 'GET api/v1/auth/session', 'GET api/v1/categories',
+        'GET api/v1/recurrence-occurrences', 'GET api/v1/recurrences', 'GET api/v1/recurrences/{id}',
         'GET api/v1/transactions', 'GET api/v1/transactions/{id}',
         'PATCH api/v1/account/profile',
         'POST api/v1/accounts', 'POST api/v1/auth/login', 'POST api/v1/auth/logout', 'POST api/v1/categories',
-        'POST api/v1/transactions',
-        'PUT api/v1/accounts/{id}', 'PUT api/v1/categories/{id}', 'PUT api/v1/transactions/{id}',
+        'POST api/v1/recurrence-occurrences/{id}/confirm', 'POST api/v1/recurrences', 'POST api/v1/transactions',
+        'PUT api/v1/accounts/{id}', 'PUT api/v1/categories/{id}', 'PUT api/v1/recurrences/{id}',
+        'PUT api/v1/transactions/{id}',
     ]);
 });
