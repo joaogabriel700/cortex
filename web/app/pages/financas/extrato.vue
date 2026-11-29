@@ -127,7 +127,7 @@ const isManual = (record: Transaction) => (TX_KINDS as readonly string[]).includ
 const editor = useEditor<Transaction>()
 const { editing } = editor
 function create() {
-  if (status.value === 'ready') editor.open()
+  if (lookups.status.value === 'ready') editor.open()
 }
 useFabAction(create)
 
@@ -177,7 +177,7 @@ async function confirmDelete() {
 
 <template>
   <div>
-    <FinancePageHead :title="t('finance.statement')" :text="t('statement.subtitle')" :action="t('statement.new')" :disabled="status !== 'ready'" @create="create" />
+    <FinancePageHead :title="t('finance.statement')" :text="t('statement.subtitle')" :action="t('statement.new')" :disabled="lookups.status.value !== 'ready'" @create="create" />
 
     <div class="filter-bar">
       <UiButton size="sm" class="filter-btn-m" aria-controls="filters" :aria-expanded="filtersOpen" @press="filtersOpen = !filtersOpen">
