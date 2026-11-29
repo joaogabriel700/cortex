@@ -129,3 +129,5 @@ button.row-button .grow .bar { display: block; width: 100%; }
 .chips-scroll { max-height: 130px; overflow-y: auto; }
 .study-list, .study-search { margin-top: var(--s-3); }
 .entity.bill .name, .study-list .name { overflow-wrap: anywhere; }
+.modal .muted .badge { margin-right: 6px; }
+.seg + .field { margin-top: var(--s-3); }
