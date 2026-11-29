@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ApiError } from '~/utils/api-client'
 import { Trash2 } from '@lucide/vue'
 
 const props = defineProps<{ invoiceId: string; card: Card; accounts: Account[]; today: string }>()
@@ -23,8 +24,10 @@ watch(open, (value) => {
 // ---------------------------------------------------------------- pay
 const paying = ref(false)
 let paymentId = ''
+const paymentStorage = () => window.sessionStorage
 const attempt = () =>
-  paymentAttempt(() => window.sessionStorage, props.invoiceId, data.value!.payments.map((item) => item.id), uuidv7)
+  paymentAttempt(paymentStorage, props.invoiceId, data.value!.payments.map((item) => item.id), uuidv7)
+const forget = () => forgetPayment(paymentStorage, props.invoiceId)
 const form = reactive({ amount: '', date: props.today, account: '' })
 const options = computed(() =>
   props.accounts.filter((item) => !item.archived_at && item.currency === props.card.currency).map((item) => ({ value: item.id, label: item.name })),
@@ -60,12 +63,21 @@ function pay() {
     } catch (error) {
       // An earlier attempt may have arrived: the invoice tells.
       await load({ silent: true })
-      if (!data.value?.payments.some((item) => item.id === paymentId)) throw error
+      if (!data.value?.payments.some((item) => item.id === paymentId)) {
+        // Refused and not on the invoice: that id was used by a deleted payment.
+        if (status.value === 'ready' && error instanceof ApiError && error.code === 'write_rejected') {
+          forget()
+          paymentId = attempt()
+        }
+        throw error
+      }
+      forget()
       paying.value = false
       show(t('cards.alreadyPaid'), { tone: 'info' })
       emit('changed')
       return
     }
+    forget()
     show(t('cards.paid'))
     paying.value = false
     await load({ silent: true })

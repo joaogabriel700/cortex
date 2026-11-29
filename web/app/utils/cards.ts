@@ -107,11 +107,26 @@ export interface AttemptStorage {
 }
 
 const memory = new Map<string, string>()
+const attemptKey = (invoiceId: string) => `cortex-payment-${invoiceId}`
+
+/**
+ * Call when the attempt is over: paid, or the server refused an id the invoice does not show
+ * (a payment that was deleted). The next payment gets a new id.
+ */
+export function forgetPayment(storage: () => AttemptStorage | null, invoiceId: string): void {
+  const key = attemptKey(invoiceId)
+  memory.delete(key)
+  try {
+    storage()?.removeItem(key)
+  } catch {
+    // Storage blocked: only the memory held it.
+  }
+}
 
 /**
  * The id of the payment of an invoice that is not confirmed yet. It stays the same when the
  * answer gets lost, even after closing the window or reloading, so trying again never pays
- * twice. It is replaced once the invoice shows that payment.
+ * twice. forgetPayment() drops it once its fate is known.
  */
 export function paymentAttempt(
   storage: () => AttemptStorage | null,
@@ -119,7 +134,7 @@ export function paymentAttempt(
   recorded: readonly string[],
   newId: () => string,
 ): string {
-  const key = `cortex-payment-${invoiceId}`
+  const key = attemptKey(invoiceId)
   let stored: string | null = memory.get(key) ?? null
   try {
     stored = storage()?.getItem(key) ?? stored
