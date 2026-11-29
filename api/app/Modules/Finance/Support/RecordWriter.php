@@ -145,7 +145,7 @@ abstract class RecordWriter
     }
 
     /** Always after the stored value, even with a clock behind it ("last edit wins"). */
-    private function nextInstant(object $current): string
+    protected function nextInstant(object $current): string
     {
         $now = Carbon::now('UTC');
         $next = Carbon::parse($current->updated_at)->utc()->addMicrosecond();
@@ -153,7 +153,7 @@ abstract class RecordWriter
         return $this->databaseInstant($now->greaterThan($next) ? $now : $next);
     }
 
-    private function change(string $userId, object $current, array $data, string $updatedAt): void
+    protected function change(string $userId, object $current, array $data, string $updatedAt): void
     {
         $this->write(function () use ($userId, $current, $data, $updatedAt): void {
             DB::table($this->table())->where('user_id', $userId)->where('id', $current->id)

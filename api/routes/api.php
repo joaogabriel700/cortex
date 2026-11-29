@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Finance\AccountController;
+use App\Http\Controllers\Finance\BudgetController;
 use App\Http\Controllers\Finance\CardController;
 use App\Http\Controllers\Finance\CardInvoiceController;
 use App\Http\Controllers\Finance\CardPurchaseController;
@@ -68,4 +69,10 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::post('/card-purchases', [CardPurchaseController::class, 'store'])->name('purchases.store');
     Route::get('/card-purchases/{id}', [CardPurchaseController::class, 'show'])->whereUuid('id')->name('purchases.show');
     Route::delete('/card-purchases/{id}', [CardPurchaseController::class, 'destroy'])->whereUuid('id')->name('purchases.destroy');
+
+    Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
+    Route::post('/budgets/copy', [BudgetController::class, 'copy'])->name('budgets.copy');
+    Route::put('/budgets/{id}', [BudgetController::class, 'upsert'])->whereUuid('id')->name('budgets.upsert');
+    Route::delete('/budgets/{id}', [BudgetController::class, 'destroy'])->whereUuid('id')->name('budgets.destroy');
+    Route::get('/finance/months/{month}', [BudgetController::class, 'month'])->name('finance.month');
 });
