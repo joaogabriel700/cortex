@@ -79,3 +79,8 @@ button.user small { overflow: hidden; text-overflow: ellipsis; }
 .month-name { display: inline-block; min-width: 150px; text-align: center; }
 .month-name::first-letter { text-transform: uppercase; }
 .section-title { margin: var(--s-6) 0 var(--s-3); }
+.entity button.plain { display: flex; flex-direction: column; background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.entity.chosen { background: var(--surface-2); }
+button.row-button { width: 100%; background: none; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+button.row-button .grow { display: flex; flex-direction: column; }
+.month-text::first-letter { text-transform: uppercase; }

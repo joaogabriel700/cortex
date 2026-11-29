@@ -43,5 +43,5 @@ export function useSubmit() {
     return false
   }
 
-  return { busy, failure, errors, message, run, check }
+  return { busy, failure, errors, message, run, check, reset }
 }

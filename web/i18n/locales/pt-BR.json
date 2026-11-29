@@ -149,7 +149,8 @@
     "sameAccount": "O destino precisa ser outra conta.",
     "currency_counter_amount": "Entre moedas diferentes, o valor creditado ainda não pode ser informado aqui. Não é possível criar essa transferência nem mudar o valor ou as contas.",
     "occurrence_already_confirmed": "Este vencimento já foi confirmado. Feche e confira a lista.",
-    "occurrence_skipped": "Este vencimento foi pulado."
+    "occurrence_skipped": "Este vencimento foi pulado.",
+    "lastFour": "Informe exatamente os 4 últimos dígitos."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -157,12 +158,14 @@
     "statement": "Extrato",
     "accounts": "Contas",
     "categories": "Categorias",
-    "recurrences": "Recorrentes"
+    "recurrences": "Recorrentes",
+    "cards": "Cartões"
   },
   "kinds": {
     "income": "Receita",
     "expense": "Despesa",
-    "transfer": "Transferência"
+    "transfer": "Transferência",
+    "card_payment": "Pagamento de fatura"
   },
   "kindsPlural": {
     "income": "Receitas",
@@ -392,6 +395,72 @@
     "emptyTitle": "Nada recorrente ainda",
     "emptyText": "Cadastre aluguel, assinaturas ou salário uma vez só.",
     "noneTitle": "Sem vencimentos neste mês",
-    "noneText": "Escolha outro mês para ver os vencimentos."
+    "noneText": "Escolha outro mês para ver os vencimentos.",
+    "onCard": "Cartão {name}",
+    "undoCardHint": "Vira uma compra na fatura. Para desfazer, exclua a compra na fatura."
+  },
+  "cards": {
+    "subtitle": "Faturas, compras parceladas e pagamentos.",
+    "new": "Novo cartão",
+    "edit": "Editar cartão",
+    "create": "Criar cartão",
+    "created": "Cartão criado",
+    "saved": "Cartão atualizado",
+    "unarchive": "Desarquivar",
+    "lastFour": "Final do cartão",
+    "lastFourHint": "Só os 4 últimos dígitos. Nunca o número completo.",
+    "closingDay": "Dia do fechamento",
+    "dueDay": "Dia do vencimento",
+    "daysHint": "Mudar os dias não altera faturas que já existem.",
+    "limit": "Limite",
+    "paymentAccount": "Conta que costuma pagar",
+    "noAccount": "Nenhuma",
+    "emptyTitle": "Nenhum cartão ainda",
+    "emptyText": "Cadastre o cartão para acompanhar faturas e parcelas.",
+    "openInvoice": "Fatura aberta {amount}, fecha em {days} dia(s)",
+    "days": "Fecha dia {closing}, vence dia {due}",
+    "available": "Limite disponível {amount}",
+    "purchase": "Compra",
+    "newPurchase": "Nova compra no {name}",
+    "purchaseSaved": "Compra lançada",
+    "kinds": {
+      "purchase": "Compra",
+      "refund": "Estorno"
+    },
+    "installments": "Parcelas",
+    "currentInstallment": "Próxima parcela",
+    "currentHint": "Use 1 numa compra nova. Numa antiga, a primeira ainda não paga.",
+    "amountIs": {
+      "label": "O valor informado é",
+      "total": "Valor a lançar",
+      "installment": "Valor de cada parcela"
+    },
+    "remainingHint": "Informe só a soma das parcelas que ainda faltam.",
+    "purchasedOn": "Data da compra",
+    "invoicesOf": "Faturas do {name}",
+    "invoiceOf": "Fatura do {name}",
+    "noInvoiceTitle": "Sem faturas",
+    "noInvoiceText": "A primeira compra cria a fatura.",
+    "status": {
+      "open": "Aberta",
+      "closed": "Fechada",
+      "partial": "Paga em parte",
+      "paid": "Paga",
+      "overdue": "Atrasada"
+    },
+    "dueOn": "Vence em {date}",
+    "dates": "Fecha em {closing} · vence em {due}",
+    "invoiceTotal": "Compras da fatura",
+    "toPay": "Falta pagar",
+    "previous": "Inclui saldo anterior de {amount}.",
+    "pay": "Pagar fatura",
+    "confirmPayment": "Registrar pagamento",
+    "paid": "Pagamento registrado",
+    "recurring": "recorrente",
+    "removePurchase": "Excluir compra",
+    "removePurchaseConfirm": "Toque de novo para excluir a compra",
+    "removeAll": "Excluir todas as parcelas",
+    "removePayment": "Excluir pagamento",
+    "removed": "Excluído"
   }
 }

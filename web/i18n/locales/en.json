@@ -149,7 +149,8 @@
     "sameAccount": "The destination must be another account.",
     "currency_counter_amount": "Between different currencies, the credited amount cannot be entered here yet. You cannot create this transfer or change its amount or accounts.",
     "occurrence_already_confirmed": "This due date is already confirmed. Close and check the list.",
-    "occurrence_skipped": "This due date was skipped."
+    "occurrence_skipped": "This due date was skipped.",
+    "lastFour": "Enter exactly the last 4 digits."
   },
   "finance": {
     "sections": "Finance sections",
@@ -157,12 +158,14 @@
     "statement": "Statement",
     "accounts": "Accounts",
     "categories": "Categories",
-    "recurrences": "Recurring"
+    "recurrences": "Recurring",
+    "cards": "Cards"
   },
   "kinds": {
     "income": "Income",
     "expense": "Expense",
-    "transfer": "Transfer"
+    "transfer": "Transfer",
+    "card_payment": "Card payment"
   },
   "kindsPlural": {
     "income": "Income",
@@ -392,6 +395,72 @@
     "emptyTitle": "Nothing recurring yet",
     "emptyText": "Add rent, subscriptions or salary just once.",
     "noneTitle": "Nothing due this month",
-    "noneText": "Pick another month to see its due dates."
+    "noneText": "Pick another month to see its due dates.",
+    "onCard": "Card {name}",
+    "undoCardHint": "It becomes a purchase on the invoice. To undo, delete the purchase in the invoice."
+  },
+  "cards": {
+    "subtitle": "Invoices, installment purchases and payments.",
+    "new": "New card",
+    "edit": "Edit card",
+    "create": "Create card",
+    "created": "Card created",
+    "saved": "Card updated",
+    "unarchive": "Unarchive",
+    "lastFour": "Card ending",
+    "lastFourHint": "Only the last 4 digits. Never the full number.",
+    "closingDay": "Closing day",
+    "dueDay": "Due day",
+    "daysHint": "Changing the days does not change existing invoices.",
+    "limit": "Limit",
+    "paymentAccount": "Usual payment account",
+    "noAccount": "None",
+    "emptyTitle": "No cards yet",
+    "emptyText": "Add a card to follow invoices and installments.",
+    "openInvoice": "Open invoice {amount}, closes in {days} day(s)",
+    "days": "Closes on day {closing}, due on day {due}",
+    "available": "Available limit {amount}",
+    "purchase": "Purchase",
+    "newPurchase": "New purchase on {name}",
+    "purchaseSaved": "Purchase added",
+    "kinds": {
+      "purchase": "Purchase",
+      "refund": "Refund"
+    },
+    "installments": "Installments",
+    "currentInstallment": "Next installment",
+    "currentHint": "Use 1 for a new purchase. For an old one, the first one not paid yet.",
+    "amountIs": {
+      "label": "The amount is",
+      "total": "Amount to add",
+      "installment": "Each installment"
+    },
+    "remainingHint": "Enter only the sum of the installments still to come.",
+    "purchasedOn": "Purchase date",
+    "invoicesOf": "Invoices of {name}",
+    "invoiceOf": "Invoice of {name}",
+    "noInvoiceTitle": "No invoices",
+    "noInvoiceText": "The first purchase creates the invoice.",
+    "status": {
+      "open": "Open",
+      "closed": "Closed",
+      "partial": "Partly paid",
+      "paid": "Paid",
+      "overdue": "Overdue"
+    },
+    "dueOn": "Due on {date}",
+    "dates": "Closes on {closing} · due on {due}",
+    "invoiceTotal": "Purchases",
+    "toPay": "Left to pay",
+    "previous": "Includes a previous balance of {amount}.",
+    "pay": "Pay invoice",
+    "confirmPayment": "Record payment",
+    "paid": "Payment recorded",
+    "recurring": "recurring",
+    "removePurchase": "Delete purchase",
+    "removePurchaseConfirm": "Press again to delete the purchase",
+    "removeAll": "Delete every installment",
+    "removePayment": "Delete payment",
+    "removed": "Deleted"
   }
 }

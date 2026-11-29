@@ -31,13 +31,14 @@ function save() {
   const valid = check({
     amount_cents: cents === null ? 'money' : cents <= 0 && 'positive',
     occurred_on: !form.date && 'dateRequired',
-    account_id: !form.account && 'accountRequired',
+    account_id: !props.occurrence.card_id && !form.account && 'accountRequired',
   })
   if (!valid || cents === null) return
 
   return run(async () => {
     await api.request('POST', apiPath`/recurrence-occurrences/${props.occurrence.id}/confirm`, {
-      body: { record_id: recordId, amount_cents: cents, occurred_on: form.date, account_id: form.account },
+      // On a card there is no account: it becomes a purchase on the invoice of that date.
+      body: { record_id: recordId, amount_cents: cents, occurred_on: form.date, ...(props.occurrence.card_id ? {} : { account_id: form.account }) },
     })
     show(t('recurrences.confirmed'))
     emit('saved')
@@ -53,9 +54,9 @@ function save() {
       <UiField v-model="form.amount" :label="t('statement.amount')" prefix="R$" inputmode="decimal" :error="message('amount_cents')" />
       <div class="two">
         <UiField v-model="form.date" type="date" :label="t('statement.date')" :error="message('occurred_on')" />
-        <UiSelect v-model="form.account" :label="t(occurrence.kind === 'transfer' ? 'statement.origin' : 'statement.account')" :options="options" :error="message('account_id')" />
+        <UiSelect v-if="!occurrence.card_id" v-model="form.account" :label="t(occurrence.kind === 'transfer' ? 'statement.origin' : 'statement.account')" :options="options" :error="message('account_id')" />
       </div>
-      <p class="muted">{{ t('recurrences.undoHint') }}</p>
+      <p class="muted">{{ t(occurrence.card_id ? 'recurrences.undoCardHint' : 'recurrences.undoHint') }}</p>
       <div class="modal-foot">
         <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>
         <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t('recurrences.confirm') }}</UiButton>

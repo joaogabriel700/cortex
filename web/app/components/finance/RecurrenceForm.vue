@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ record: Recurrence | null; accounts: Account[]; categories: Category[]; today: string }>()
+const props = defineProps<{ record: Recurrence | null; accounts: Account[]; cards: Card[]; categories: Category[]; today: string }>()
 const emit = defineEmits<{ saved: []; close: []; reload: [] }>()
 
 const { t, locale } = useI18n()
@@ -11,7 +11,8 @@ const { busy, failure, message, run, check } = useSubmit()
 const newId = uuidv7()
 const open = ref(true)
 const active = props.accounts.filter((item) => !item.archived_at)
-const first = props.record?.account_id ?? active[0]?.id ?? ''
+// "Paid with" holds an account id, or "card:<id>".
+const first = props.record?.card_id ? `card:${props.record.card_id}` : (props.record?.account_id ?? active[0]?.id ?? '')
 const form = reactive({
   kind: (props.record?.kind ?? 'expense') as TxKind,
   description: props.record?.description ?? '',
@@ -33,6 +34,12 @@ function accountOptions(chosen: string | null | undefined) {
     .filter((item) => !item.archived_at || item.id === chosen)
     .map((item) => ({ value: item.id, label: item.name }))
 }
+const cardOptions = computed(() =>
+  props.cards
+    .filter((item) => !item.archived_at || item.id === props.record?.card_id)
+    .map((item) => ({ value: `card:${item.id}`, label: t('recurrences.onCard', { name: item.name }) })),
+)
+const sources = computed(() => [...accountOptions(props.record?.account_id), ...(form.kind === 'expense' ? cardOptions.value : [])])
 const categoryChoices = computed(() => [
   { value: '', label: t('statement.noCategory') },
   ...(form.kind === 'transfer'
@@ -40,7 +47,10 @@ const categoryChoices = computed(() => [
     : categoryOptions(props.categories, form.kind, (item) => categoryName(item, t), props.record?.category_id ?? '')),
 ])
 
-watch(() => form.kind, () => (form.category = ''))
+watch(() => form.kind, (kind) => {
+  form.category = ''
+  if (kind !== 'expense' && form.account.startsWith('card:')) form.account = active[0]?.id ?? ''
+})
 watch(open, (value) => {
   if (!value) emit('close')
 })
@@ -71,7 +81,8 @@ function save() {
       day: Number(form.day),
       start_date: form.start,
       end_date: form.end,
-      account_id: form.account,
+      account_id: form.account.startsWith('card:') ? '' : form.account,
+      card_id: form.account.startsWith('card:') ? form.account.slice(5) : '',
       counter_account_id: form.counter,
       category_id: form.category,
     })
@@ -106,7 +117,7 @@ function save() {
         <UiField v-model="form.start" type="date" :label="t('recurrences.start')" :hint="t('recurrences.startHint')" :error="message('start_date')" />
         <UiField v-model="form.end" type="date" :label="t('recurrences.end')" :note="t('common.optional')" :error="message('end_date')" />
       </div>
-      <UiSelect v-model="form.account" :label="t(form.kind === 'transfer' ? 'statement.origin' : 'statement.account')" :options="accountOptions(record?.account_id)" :error="message('account_id')" />
+      <UiSelect v-model="form.account" :label="t(form.kind === 'transfer' ? 'statement.origin' : 'statement.account')" :options="sources" :error="message('account_id') ?? message('card_id')" />
       <UiSelect v-if="form.kind === 'transfer'" v-model="form.counter" :label="t('statement.destination')" :options="accountOptions(record?.counter_account_id)" :error="message('counter_account_id')" />
       <UiSelect v-else v-model="form.category" :label="t('statement.category')" :options="categoryChoices" :error="message('category_id')" />
       <div class="modal-foot">

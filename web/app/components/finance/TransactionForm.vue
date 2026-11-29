@@ -15,6 +15,7 @@ const open = ref(true)
 const active = props.accounts.filter((item) => !item.archived_at)
 const first = props.record?.account_id ?? active[0]?.id ?? ''
 const form = reactive({
+  // The statement never opens a card payment here.
   kind: (props.record?.kind ?? 'expense') as TxKind,
   amount: props.record ? centsToInput(props.record.amount_cents, locale.value) : '',
   date: props.record?.occurred_on ?? props.today,
