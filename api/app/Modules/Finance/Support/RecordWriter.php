@@ -83,7 +83,7 @@ abstract class RecordWriter
         $now = $this->databaseInstant(Carbon::now('UTC'));
 
         $this->write(function () use ($userId, $id, $data, $now): void {
-            DB::table($this->table())->insert(['id' => $id, 'user_id' => $userId, 'created_at' => $now, 'updated_at' => $now] + $data);
+            DB::table($this->table())->insert(['id' => $id, 'user_id' => $userId, 'created_at' => $now, 'updated_at' => $now] + $this->columns($data));
             $this->writeChildren($userId, $id, $data, $now);
         });
 
@@ -157,9 +157,15 @@ abstract class RecordWriter
     {
         $this->write(function () use ($userId, $current, $data, $updatedAt): void {
             DB::table($this->table())->where('user_id', $userId)->where('id', $current->id)
-                ->update($data + ['updated_at' => $updatedAt, 'last_device_id' => null]);
+                ->update($this->columns($data) + ['updated_at' => $updatedAt, 'last_device_id' => null]);
             $this->writeChildren($userId, $current->id, $data, $updatedAt);
         });
+    }
+
+    /** The fields as the table stores them. */
+    protected function columns(array $data): array
+    {
+        return $data;
     }
 
     /** Rows that belong to the record, written together with it: $data is what changed. */
