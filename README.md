@@ -171,4 +171,14 @@ echo cortex-real > .cortex-real
 make real-update                     # faz o backup antes de construir e migrar
 ```
 
-**Cuidados:** não rode `docker volume rm`, `docker volume prune -a` ou `docker system prune --volumes`, e não use "Reset to factory defaults" nem "Clean / Purge data" no Docker Desktop: isso apaga volumes. A demo (porta 8080) e a pilha real compartilham o cookie `XSRF-TOKEN` do `localhost`; se um salvamento falhar logo depois de usar as duas, recarregue a página.
+**Se as imagens sumirem** (`make real-start` reclama de `cortex-api:cortex-real` ou `cortex-web:cortex-real`, por exemplo com `No such image`): os dados continuam nos volumes. Com o Docker ligado e acesso à internet:
+
+```bash
+cd ~/cortex-real
+make real-rebuild     # sobe só o banco, faz backup e reconstrói as imagens da versão do checkout
+make real-start
+```
+
+Não use `make real-install` para isso.
+
+**Cuidados:** não rode `docker system prune -a` com a pilha real instalada: com ela parada e os containers já removidos, ou se o comando remover containers parados, as imagens dela são apagadas. Também não rode `docker volume rm`, `docker volume prune -a` ou `docker system prune --volumes`, e não use "Reset to factory defaults" nem "Clean / Purge data" no Docker Desktop: isso apaga volumes. A demo (porta 8080) e a pilha real compartilham o cookie `XSRF-TOKEN` do `localhost`; se um salvamento falhar logo depois de usar as duas, recarregue a página.

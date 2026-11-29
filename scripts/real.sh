@@ -10,6 +10,9 @@ set -euo pipefail
 shopt -s inherit_errexit
 umask 077
 export LC_ALL=C
+# Used only by build() for its temporary tag: a value inherited from the shell would make
+# every command run other images.
+unset CORTEX_REAL_TAG
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 export CORTEX_REAL_PROJECT="${CORTEX_REAL_PROJECT:-cortex-real}"
@@ -61,7 +64,9 @@ prepare_backup_dir() {
     BACKUP_DIR="$resolved"
 }
 
-start_db() { dc up -d --wait --wait-timeout 180 db >/dev/null || die "o banco nao subiu"; }
+# --no-deps: the only dependency is the one-shot secrets job, which needs the API image. Backup
+# and rebuild must keep working when the images are gone; the secrets already exist in volumes.
+start_db() { dc up -d --no-deps --wait --wait-timeout 180 db >/dev/null || die "o banco nao subiu"; }
 
 # Reads the whole archive and decompresses every table: `--list` would accept a truncated file.
 readable_dump() { pg pg_restore --file=/dev/null <"$1"; }
@@ -92,9 +97,16 @@ build() {
         docker image rm "cortex-api:$next" "cortex-web:$next" >/dev/null 2>&1 || true
         return 1
     fi
+    # From here on the images in use change, so a failure must not be reported as "unchanged".
     for image in cortex-api cortex-web; do
-        docker tag "$image:$next" "$image:$CORTEX_REAL_PROJECT" || return 1
-        docker image rm "$image:$next" >/dev/null || return 1
+        docker tag "$image:$next" "$image:$CORTEX_REAL_PROJECT" \
+            || die "falha ao trocar as imagens: parte delas pode ja ser a versao nova. NAO rode \
+make real-start; rode make real-rebuild, que faz backup e reconstroi as duas."
+    done
+    # Leftover temporary tags are harmless: warn, the build itself succeeded.
+    for image in cortex-api cortex-web; do
+        docker image rm "$image:$next" >/dev/null \
+            || echo "aviso: a etiqueta temporaria $image:$next nao foi removida" >&2
     done
 }
 
@@ -147,7 +159,8 @@ instalar rodaria migrations sem backup. Veja o README, \"Reconectar um banco exi
     echo "$CORTEX_REAL_PROJECT" >"$MARKER"
     # api, worker and scheduler share app_files. Started together on an empty volume, they race
     # while Docker copies the image content into it ("file exists"): fill it with one container.
-    dc run --rm --no-deps -T --entrypoint true api </dev/null         || die "nao foi possivel preparar o volume de arquivos. Rode make real-start."
+    dc run --rm --no-deps -T --entrypoint true api </dev/null \
+        || die "nao foi possivel preparar o volume de arquivos. Rode make real-start."
     up || die "a instalacao nao terminou de subir. Veja o erro acima e rode make real-start."
     say "crie seu usuario com: make real-user"
 }
