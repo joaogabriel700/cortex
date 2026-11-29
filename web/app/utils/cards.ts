@@ -99,3 +99,55 @@ export const visibleInvoices = (invoices: readonly Invoice[]) =>
 export const INVOICE_TONE: Record<InvoiceStatus, 'neutral' | 'info' | 'warning' | 'success' | 'danger'> = {
   open: 'info', closed: 'warning', partial: 'warning', paid: 'success', overdue: 'danger',
 }
+
+export interface AttemptStorage {
+  getItem: (key: string) => string | null
+  setItem: (key: string, value: string) => void
+  removeItem: (key: string) => void
+}
+
+const memory = new Map<string, string>()
+const attemptKey = (invoiceId: string) => `cortex-payment-${invoiceId}`
+
+/**
+ * Call when the attempt is over: paid, or the server refused an id the invoice does not show
+ * (a payment that was deleted). The next payment gets a new id.
+ */
+export function forgetPayment(storage: () => AttemptStorage | null, invoiceId: string): void {
+  const key = attemptKey(invoiceId)
+  memory.delete(key)
+  try {
+    storage()?.removeItem(key)
+  } catch {
+    // Storage blocked: only the memory held it.
+  }
+}
+
+/**
+ * The id of the payment of an invoice that is not confirmed yet. It stays the same when the
+ * answer gets lost, even after closing the window or reloading, so trying again never pays
+ * twice. forgetPayment() drops it once its fate is known.
+ */
+export function paymentAttempt(
+  storage: () => AttemptStorage | null,
+  invoiceId: string,
+  recorded: readonly string[],
+  newId: () => string,
+): string {
+  const key = attemptKey(invoiceId)
+  let stored: string | null = memory.get(key) ?? null
+  try {
+    stored = storage()?.getItem(key) ?? stored
+  } catch {
+    // Storage blocked: the memory of the tab still covers closing the window.
+  }
+  const id = stored && !recorded.includes(stored) ? stored : newId()
+  memory.set(key, id)
+  try {
+    storage()?.setItem(key, id)
+  } catch {
+    // Same as above.
+  }
+
+  return id
+}

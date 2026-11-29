@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'goal_source_taken' => 'Essa conta ou investimento já está ligado a outro objetivo em aberto',
+    'currency_mismatch_investment' => 'A conta e o investimento precisam estar na mesma moeda',
+    'balance_check_before_opening' => 'A conferência não pode ser anterior à data inicial do investimento',
     'has_live_children' => 'Há registros ligados: encerre em vez de excluir',
     'currency_mismatch_card_account' => 'A conta de pagamento precisa estar na moeda do cartão',
     'currency_mismatch_card_payment' => 'A conta precisa estar na moeda do cartão',

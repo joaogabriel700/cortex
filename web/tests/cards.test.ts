@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { purchaseBody, visibleInvoices, type Invoice, type PurchaseDraft } from '../app/utils/cards'
+import { forgetPayment, paymentAttempt, purchaseBody, visibleInvoices, type Invoice, type PurchaseDraft } from '../app/utils/cards'
 import { recurrenceBody, type RecurrenceDraft } from '../app/utils/recurrence'
 
 const draft: PurchaseDraft = {
@@ -11,6 +11,28 @@ describe('cards', () => {
   it('sends the sum of the installments still to come', () => {
     expect(purchaseBody(draft)).toMatchObject({ total_cents: 10000, installment_count: 12, first_installment_number: 5, category_id: null })
     expect(purchaseBody({ ...draft, amount_is: 'installment' }).total_cents).toBe(80000)
+  })
+
+  it('reuses the payment id until the invoice shows it', () => {
+    const kept = new Map<string, string>()
+    const storage = () => ({ getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: () => {} })
+    let n = 0
+    const next = () => `id-${++n}`
+    expect(paymentAttempt(storage, 'inv', [], next)).toBe('id-1')
+    expect(paymentAttempt(storage, 'inv', [], next)).toBe('id-1')
+    expect(paymentAttempt(storage, 'inv', ['id-1'], next)).toBe('id-2')
+  })
+
+  it('uses a new payment id after the attempt is over, so a deleted payment is never sent again', () => {
+    const kept = new Map<string, string>()
+    const storage = () => ({ getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) })
+    let n = 0
+    const next = () => `pay-${++n}`
+    expect(paymentAttempt(storage, 'inv-2', [], next)).toBe('pay-1')
+    forgetPayment(storage, 'inv-2')
+    expect(kept.size).toBe(0)
+    // The payment was deleted: the invoice no longer lists it, and its id must not come back.
+    expect(paymentAttempt(storage, 'inv-2', [], next)).toBe('pay-2')
   })
 
   it('hides empty invoices that are not open', () => {

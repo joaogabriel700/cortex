@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ApiError } from '~/utils/api-client'
 import { Trash2 } from '@lucide/vue'
 
 const props = defineProps<{ invoiceId: string; card: Card; accounts: Account[]; today: string }>()
@@ -22,7 +23,11 @@ watch(open, (value) => {
 
 // ---------------------------------------------------------------- pay
 const paying = ref(false)
-let paymentId = uuidv7()
+let paymentId = ''
+const paymentStorage = () => window.sessionStorage
+const attempt = () =>
+  paymentAttempt(paymentStorage, props.invoiceId, data.value!.payments.map((item) => item.id), uuidv7)
+const forget = () => forgetPayment(paymentStorage, props.invoiceId)
 const form = reactive({ amount: '', date: props.today, account: '' })
 const options = computed(() =>
   props.accounts.filter((item) => !item.archived_at && item.currency === props.card.currency).map((item) => ({ value: item.id, label: item.name })),
@@ -30,7 +35,7 @@ const options = computed(() =>
 
 function startPayment() {
   reset()
-  paymentId = uuidv7()
+  paymentId = attempt()
   const preferred = options.value.find((item) => item.value === props.card.default_payment_account_id)
   form.amount = centsToInput(data.value!.remaining_cents, locale.value)
   form.account = preferred?.value ?? options.value[0]?.value ?? ''
@@ -47,13 +52,32 @@ function pay() {
   if (!valid || cents === null) return
 
   return run(async () => {
-    await api.request('POST', '/transactions', {
-      body: {
-        id: paymentId, kind: 'card_payment', occurred_on: form.date, amount_cents: cents, description: '', notes: null,
-        account_id: form.account, counter_account_id: null, counter_amount_cents: null, category_id: null,
-        card_invoice_id: props.invoiceId, investment_product_id: null, recurrence_occurrence_id: null, plan_item_id: null,
-      },
-    })
+    try {
+      await api.request('POST', '/transactions', {
+        body: {
+          id: paymentId, kind: 'card_payment', occurred_on: form.date, amount_cents: cents, description: '', notes: null,
+          account_id: form.account, counter_account_id: null, counter_amount_cents: null, category_id: null,
+          card_invoice_id: props.invoiceId, investment_product_id: null, recurrence_occurrence_id: null, plan_item_id: null,
+        },
+      })
+    } catch (error) {
+      // An earlier attempt may have arrived: the invoice tells.
+      await load({ silent: true })
+      if (!data.value?.payments.some((item) => item.id === paymentId)) {
+        // Refused and not on the invoice: that id was used by a deleted payment.
+        if (status.value === 'ready' && error instanceof ApiError && error.code === 'write_rejected') {
+          forget()
+          paymentId = attempt()
+        }
+        throw error
+      }
+      forget()
+      paying.value = false
+      show(t('cards.alreadyPaid'), { tone: 'info' })
+      emit('changed')
+      return
+    }
+    forget()
     show(t('cards.paid'))
     paying.value = false
     await load({ silent: true })

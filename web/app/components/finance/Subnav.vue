@@ -11,6 +11,9 @@ const sections = [
   { to: '/financas/extrato', key: 'statement' },
   { to: '/financas/recorrentes', key: 'recurrences' },
   { to: '/financas/cartoes', key: 'cards' },
+  { to: '/financas/investimentos', key: 'investments' },
+  { to: '/financas/objetivos', key: 'goals' },
+  { to: '/financas/importar', key: 'imports' },
   { to: '/financas/contas', key: 'accounts' },
   { to: '/financas/categorias', key: 'categories' },
 ]

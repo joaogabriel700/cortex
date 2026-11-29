@@ -8,6 +8,10 @@ use App\Http\Controllers\Finance\CardController;
 use App\Http\Controllers\Finance\CardInvoiceController;
 use App\Http\Controllers\Finance\CardPurchaseController;
 use App\Http\Controllers\Finance\CategoryController;
+use App\Http\Controllers\Finance\GoalController;
+use App\Http\Controllers\Finance\IdentityController;
+use App\Http\Controllers\Finance\ImportController;
+use App\Http\Controllers\Finance\InvestmentController;
 use App\Http\Controllers\Finance\OccurrenceController;
 use App\Http\Controllers\Finance\RecurrenceController;
 use App\Http\Controllers\Finance\TodayController;
@@ -80,4 +84,23 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::get('/today', TodayController::class)->name('today');
     Route::put('/recurrence-occurrences/{id}', [OccurrenceController::class, 'update'])->whereUuid('id')->name('occurrences.update');
     Route::delete('/recurrences/{id}', [RecurrenceController::class, 'destroy'])->whereUuid('id')->name('recurrences.destroy');
+
+    Route::get('/investment-products', [InvestmentController::class, 'index'])->name('investments.index');
+    Route::post('/investment-products', [InvestmentController::class, 'store'])->name('investments.store');
+    Route::get('/investment-products/{id}', [InvestmentController::class, 'show'])->whereUuid('id')->name('investments.show');
+    Route::put('/investment-products/{id}', [InvestmentController::class, 'update'])->whereUuid('id')->name('investments.update');
+    Route::put('/investment-rates/{id}', [IdentityController::class, 'putRate'])->whereUuid('id')->name('rates.put');
+    Route::delete('/investment-rates/{id}', [IdentityController::class, 'deleteRate'])->whereUuid('id')->name('rates.destroy');
+    Route::put('/investment-balance-checks/{id}', [IdentityController::class, 'putCheck'])->whereUuid('id')->name('checks.put');
+    Route::delete('/investment-balance-checks/{id}', [IdentityController::class, 'deleteCheck'])->whereUuid('id')->name('checks.destroy');
+
+    Route::get('/goals', [GoalController::class, 'index'])->name('goals.index');
+    Route::post('/goals', [GoalController::class, 'store'])->name('goals.store');
+    Route::put('/goals/{id}', [GoalController::class, 'update'])->whereUuid('id')->name('goals.update');
+    Route::delete('/goals/{id}', [GoalController::class, 'destroy'])->whereUuid('id')->name('goals.destroy');
+
+    Route::get('/imports', [ImportController::class, 'index'])->name('imports.index');
+    Route::post('/imports/inspect', [ImportController::class, 'inspect'])->name('imports.inspect');
+    Route::post('/imports', [ImportController::class, 'store'])->name('imports.store');
+    Route::delete('/imports/{id}', [ImportController::class, 'destroy'])->whereUuid('id')->name('imports.destroy');
 });

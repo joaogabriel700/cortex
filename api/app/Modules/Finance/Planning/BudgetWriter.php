@@ -2,25 +2,18 @@
 
 namespace App\Modules\Finance\Planning;
 
-use App\Modules\Finance\Support\RecordWriter;
+use App\Modules\Finance\Support\IdentityWriter;
 use App\Modules\Finance\Support\Values;
-use App\Support\Http\Fields;
 use App\Support\Http\ProblemException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Ramsey\Uuid\Uuid;
 
-/**
- * The budget of a category in a month. Its id comes from user, category, month and currency
- * (sync.md §6), so there is one row for them: removing it and setting it again revives it.
- */
-class BudgetWriter extends RecordWriter
+/** The budget of a category in a month: one for each user, category, month and currency. */
+class BudgetWriter extends IdentityWriter
 {
-    private const ID_NAMESPACE = 'bea5d7e4-d920-42eb-a455-3d5ac8f6abca';
-
     public static function id(string $userId, string $categoryId, string $month, string $currency): string
     {
-        return Uuid::uuid5(self::ID_NAMESPACE, "budget|{$userId}|{$categoryId}|{$month}|{$currency}")->toString();
+        return self::uuid5("budget|{$userId}|{$categoryId}|{$month}|{$currency}");
     }
 
     protected function table(): string
@@ -39,54 +32,30 @@ class BudgetWriter extends RecordWriter
         ];
     }
 
-    /** The id was checked against the fields before. */
-    protected function checkId(string $id): void {}
+    protected function identity(): array
+    {
+        return ['category_id', 'month', 'currency'];
+    }
+
+    protected function identityName(string $userId, array $data): string
+    {
+        return "budget|{$userId}|{$data['category_id']}|{$data['month']}|{$data['currency']}";
+    }
+
+    protected function normalize(array $data): array
+    {
+        $data['category_id'] = strtolower($data['category_id']);
+
+        return $data;
+    }
 
     protected function checkReferences(string $userId, string $id, array $data, ?object $current): void
     {
-        if ($current !== null) {
-            foreach (['category_id', 'month', 'currency'] as $field) {
-                if ($data[$field] !== $current->{$field}) {
-                    throw new ProblemException('identity_field_immutable', 422);
-                }
-            }
-        }
+        $this->checkIdentity($data, $current);
 
         if (! DB::table('categories')->where('user_id', $userId)->where('id', $data['category_id'])->whereNull('deleted_at')->exists()) {
             throw new ProblemException('invalid_reference', 422);
         }
-    }
-
-    /**
-     * Creates (If-None-Match "*") or changes (If-Match) the budget.
-     *
-     * @return array{0: object, 1: bool} the row and whether it was created now
-     */
-    public function put(string $userId, string $id, ?string $ifMatch, bool $onlyNew, array $input): array
-    {
-        if (! $onlyNew) {
-            return [$this->update($userId, $id, $ifMatch, $input), false];
-        }
-
-        $data = Fields::check($input, $this->rules(null));
-        $id = strtolower($id);
-
-        if ($id !== self::id($userId, strtolower($data['category_id']), $data['month'], $data['currency'])) {
-            throw new ProblemException('invalid_deterministic_id', 422);
-        }
-
-        $data['category_id'] = strtolower($data['category_id']);
-        $this->lock($userId);
-        $removed = $this->find($userId, $id, withDeleted: true);
-
-        if ($removed !== null && $removed->deleted_at !== null) {
-            $this->checkReferences($userId, $id, $data, null);
-            $this->change($userId, $removed, $data + ['deleted_at' => null], $this->nextInstant($removed));
-
-            return [$this->find($userId, $id), true];
-        }
-
-        return $this->create($userId, ['id' => $id] + $data);
     }
 
     /** Copies what the target month does not have yet; never overwrites. @return array{created: int, skipped: int} */

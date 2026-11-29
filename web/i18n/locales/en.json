@@ -123,7 +123,7 @@
     "conflict": "This record changed after you opened it. Reload to see the current version.",
     "gone": "This record no longer exists. Reload the list.",
     "network": "Cannot reach the server. Check your connection and try again.",
-    "rate": "Too many actions in a row. Wait a moment and try again.",
+    "rate": "Enter the yearly rate, such as 12.25.",
     "busy": "The server is busy. Try again in a moment.",
     "validation": "Check the highlighted fields.",
     "category_depth": "Categories have at most 2 levels.",
@@ -151,7 +151,9 @@
     "occurrence_already_confirmed": "This due date is already confirmed. Close and check the list.",
     "occurrence_skipped": "This due date was skipped.",
     "lastFour": "Enter exactly the last 4 digits.",
-    "has_live_children": "This recurring entry has confirmed or skipped dates. Fill in \"Ends on\" to end it."
+    "has_live_children": "This recurring entry has confirmed or skipped dates. Fill in \"Ends on\" to end it.",
+    "webLink": "Use an address starting with http:// or https://.",
+    "goal_source_taken": "This account or investment is already linked to another open goal."
   },
   "finance": {
     "sections": "Finance sections",
@@ -160,13 +162,18 @@
     "accounts": "Accounts",
     "categories": "Categories",
     "recurrences": "Recurring",
-    "cards": "Cards"
+    "cards": "Cards",
+    "investments": "Investments",
+    "goals": "Goals",
+    "imports": "Import"
   },
   "kinds": {
     "income": "Income",
     "expense": "Expense",
     "transfer": "Transfer",
-    "card_payment": "Card payment"
+    "card_payment": "Card payment",
+    "investment_in": "Contribution",
+    "investment_out": "Redemption"
   },
   "kindsPlural": {
     "income": "Income",
@@ -470,7 +477,10 @@
     "removePurchaseConfirm": "Press again to delete the purchase",
     "removeAll": "Delete every installment",
     "removePayment": "Delete payment",
-    "removed": "Deleted"
+    "removed": "Deleted",
+    "alreadyPaid": "This payment was already recorded",
+    "originalDate": "Original purchase date",
+    "originalDateHint": "Use the day of the purchase, not today: it decides the invoice of every installment."
   },
   "planning": {
     "subtitle": "Planned against actual by category. Card purchases count in the month the invoice is due.",
@@ -502,5 +512,127 @@
     "dueToday": "due today",
     "inDays": "in {days} day(s)",
     "more": "Coming soon here"
+  },
+  "investments": {
+    "subtitle": "Contributions, redemptions and yield. Between balance checks the value is an estimate.",
+    "new": "New investment",
+    "edit": "Edit investment",
+    "saved": "Investment saved",
+    "recorded": "Recorded",
+    "openingBalance": "Opening balance",
+    "openingHint": "What was already invested.",
+    "openingDate": "Since",
+    "goal": "Goal",
+    "goalDate": "Goal deadline",
+    "estimated": "Estimated value",
+    "estimatedTotal": "Estimated total",
+    "yield": "Yield",
+    "yieldShort": "yield {amount}",
+    "goalProgress": "{percent}% of the {amount} goal",
+    "checkedOn": "Checked with the bank on {date}",
+    "neverChecked": "Not checked with the bank yet",
+    "rateNow": "{rate} a year",
+    "noRate": "no rate: no yield estimate",
+    "flows": "Contributions {in} · Redemptions {out}",
+    "outside": "Outside the accounts of the app",
+    "actions": {
+      "investment_in": "Contribute",
+      "investment_out": "Redeem",
+      "check": "Check balance",
+      "rate": "Set rate"
+    },
+    "annualRate": "Yearly rate",
+    "bankBalance": "Balance at the bank",
+    "validFrom": "Valid from",
+    "fromAccount": "From account",
+    "toAccount": "To account",
+    "checkItem": "Balance checked on {date}",
+    "periodYield": "yield in the period {amount}",
+    "rateFrom": "Rate since {date}",
+    "undoHint": "To undo a contribution or redemption, delete it in the statement.",
+    "emptyTitle": "No investments yet",
+    "emptyText": "Add where your money is invested.",
+    "types": {
+      "fixed_income": "Fixed income",
+      "treasury": "Treasury",
+      "fund": "Fund",
+      "stock": "Stocks",
+      "savings_box": "Savings box",
+      "pension": "Pension",
+      "crypto": "Crypto",
+      "other": "Other"
+    }
+  },
+  "goals": {
+    "subtitle": "What you want to save for or buy, linked to your money.",
+    "new": "New goal",
+    "edit": "Edit goal",
+    "saved": "Goal saved",
+    "name": "What it is",
+    "price": "Price",
+    "quantity": "Quantity",
+    "source": "Saved amount comes from",
+    "manual": "The amount I enter",
+    "fromAccount": "Balance of {name}",
+    "fromProduct": "Investment {name}",
+    "linkedHint": "The amount follows the balance. Each account or investment counts for one goal.",
+    "alreadySaved": "Already saved",
+    "priority": "Priority",
+    "priorities": {
+      "1": "High",
+      "2": "Medium",
+      "3": "Low"
+    },
+    "date": "Deadline",
+    "link": "Link",
+    "markBought": "Mark as bought",
+    "reopen": "Reopen",
+    "bought": "Bought",
+    "openLink": "Open the link of {name}",
+    "progress": "{saved} of {target} ({percent}%)",
+    "until": "by {date}",
+    "perMonth": "save {amount} a month",
+    "emptyTitle": "No goals yet",
+    "emptyText": "Add something you want to save for or buy."
+  },
+  "imports": {
+    "subtitle": "Bank statement in OFX or CSV. You review it before saving, and importing again does not duplicate.",
+    "file": "Statement file",
+    "tooLarge": "The file is too large (up to 1.9 MB). Export a shorter period.",
+    "columns": "Columns of the file",
+    "none": "None",
+    "amountColumn": "Amount column",
+    "debitColumn": "Money out column",
+    "creditColumn": "Money in column",
+    "dateFormat": "Date format",
+    "numberFormat": "Number format",
+    "preview": "Preview",
+    "previewTitle": "Preview",
+    "signHint": "Negative amounts become expenses and positive ones income. Check the signs before saving.",
+    "line": "Line {n}",
+    "status": {
+      "new": "New",
+      "duplicate": "Already imported",
+      "possible_match": "Looks already recorded",
+      "error": "Not read"
+    },
+    "errors": {
+      "date": "date not recognized",
+      "amount": "amount not recognized or zero"
+    },
+    "looksLike": "same as \"{name}\" on {date}",
+    "beforeOpening": "before the opening balance: does not change it",
+    "choice": {
+      "match": "Link",
+      "import": "Import",
+      "skip": "Skip"
+    },
+    "choiceFor": "What to do with line {n}",
+    "confirm": "Save: {imported} new, {matched} linked",
+    "done": "Imported: {imported} new, {matched} linked",
+    "history": "Past imports",
+    "counts": "{imported} new, {matched} linked, {duplicate} repeated",
+    "undoAgain": "Press again: deletes the entries it created",
+    "undone": "Import undone"
   }
 }

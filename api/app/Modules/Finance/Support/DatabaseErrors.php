@@ -9,7 +9,8 @@ use Illuminate\Database\QueryException;
 class DatabaseErrors
 {
     private const RAISED = ['currency_immutable' => 409, 'category_depth' => 422, 'currency_counter_amount' => 422,
-        'currency_mismatch_card_account' => 422, 'currency_mismatch_card_payment' => 422];
+        'currency_mismatch_card_account' => 422, 'currency_mismatch_card_payment' => 422,
+        'currency_mismatch_investment' => 422, 'balance_check_before_opening' => 422];
 
     public static function toProblem(QueryException $e): ProblemException|QueryException
     {

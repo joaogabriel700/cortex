@@ -42,6 +42,8 @@ function fullGraph(string $u): array
     $ids['import_batches'] = row('import_batches', $u, ['source_format' => 'csv', 'file_name' => 'a.csv', 'file_sha256' => str_repeat('a', 64)]);
     $ids['import_rows'] = importRow($u, $ids['import_batches'], 1, ['status' => 'imported', 'transaction_id' => $ids['transactions']]);
 
+    $ids['goals'] = row('goals', $u, ['name' => 'Goal', 'unit_price_cents' => 100]);
+
     return $ids;
 }
 

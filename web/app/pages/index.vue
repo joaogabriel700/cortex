@@ -85,7 +85,7 @@ const billName = (bill: Bill) =>
 
       <h2 class="t-h3 section-title">{{ t('today.more') }}</h2>
       <ul class="card entity-list" role="list">
-        <li v-for="key in (['tasks', 'studies', 'career', 'goals'] as const)" :key="key" class="entity">
+        <li v-for="key in (['tasks', 'studies', 'career'] as const)" :key="key" class="entity">
           <span class="grow name">{{ t(`nav.${key}`) }}</span>
           <span class="badge badge-neutral">{{ t('nav.soon') }}</span>
         </li>

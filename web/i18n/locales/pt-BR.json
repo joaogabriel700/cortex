@@ -123,7 +123,7 @@
     "conflict": "Este registro mudou depois que você abriu. Recarregue para ver a versão atual.",
     "gone": "Este registro não existe mais. Recarregue a lista.",
     "network": "Sem conexão com o servidor. Confira a internet e tente de novo.",
-    "rate": "Muitas ações seguidas. Espere um pouco e tente de novo.",
+    "rate": "Informe a taxa ao ano, como 12,25.",
     "busy": "O servidor está ocupado. Tente de novo em instantes.",
     "validation": "Confira os campos marcados.",
     "category_depth": "Categorias têm no máximo 2 níveis.",
@@ -151,7 +151,9 @@
     "occurrence_already_confirmed": "Este vencimento já foi confirmado. Feche e confira a lista.",
     "occurrence_skipped": "Este vencimento foi pulado.",
     "lastFour": "Informe exatamente os 4 últimos dígitos.",
-    "has_live_children": "Este recorrente já tem vencimento confirmado ou pulado. Preencha \"Termina em\" para encerrar."
+    "has_live_children": "Este recorrente já tem vencimento confirmado ou pulado. Preencha \"Termina em\" para encerrar.",
+    "webLink": "Use um endereço que comece com http:// ou https://.",
+    "goal_source_taken": "Essa conta ou investimento já está ligado a outro objetivo em aberto."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -160,13 +162,18 @@
     "accounts": "Contas",
     "categories": "Categorias",
     "recurrences": "Recorrentes",
-    "cards": "Cartões"
+    "cards": "Cartões",
+    "investments": "Investimentos",
+    "goals": "Objetivos",
+    "imports": "Importar"
   },
   "kinds": {
     "income": "Receita",
     "expense": "Despesa",
     "transfer": "Transferência",
-    "card_payment": "Pagamento de fatura"
+    "card_payment": "Pagamento de fatura",
+    "investment_in": "Aporte",
+    "investment_out": "Resgate"
   },
   "kindsPlural": {
     "income": "Receitas",
@@ -470,7 +477,10 @@
     "removePurchaseConfirm": "Toque de novo para excluir a compra",
     "removeAll": "Excluir todas as parcelas",
     "removePayment": "Excluir pagamento",
-    "removed": "Excluído"
+    "removed": "Excluído",
+    "alreadyPaid": "Esse pagamento já tinha sido registrado",
+    "originalDate": "Data original da compra",
+    "originalDateHint": "Use o dia em que a compra foi feita, não hoje: ele define a fatura de cada parcela."
   },
   "planning": {
     "subtitle": "Previsto x realizado por categoria. No cartão, conta no mês em que a fatura vence.",
@@ -502,5 +512,127 @@
     "dueToday": "vence hoje",
     "inDays": "em {days} dia(s)",
     "more": "Em breve no Hoje"
+  },
+  "investments": {
+    "subtitle": "Aportes, resgates e rendimento. Entre as conferências o valor é estimado.",
+    "new": "Novo investimento",
+    "edit": "Editar investimento",
+    "saved": "Investimento salvo",
+    "recorded": "Registrado",
+    "openingBalance": "Saldo inicial",
+    "openingHint": "O que já estava aplicado.",
+    "openingDate": "Desde",
+    "goal": "Meta",
+    "goalDate": "Prazo da meta",
+    "estimated": "Valor estimado",
+    "estimatedTotal": "Total estimado",
+    "yield": "Rendimento",
+    "yieldShort": "rendimento {amount}",
+    "goalProgress": "{percent}% da meta de {amount}",
+    "checkedOn": "Conferido com o banco em {date}",
+    "neverChecked": "Ainda sem conferência com o banco",
+    "rateNow": "{rate} ao ano",
+    "noRate": "sem taxa: não estima rendimento",
+    "flows": "Aportes {in} · Resgates {out}",
+    "outside": "Fora das contas do app",
+    "actions": {
+      "investment_in": "Aportar",
+      "investment_out": "Resgatar",
+      "check": "Conferir saldo",
+      "rate": "Definir taxa"
+    },
+    "annualRate": "Taxa ao ano",
+    "bankBalance": "Saldo no banco",
+    "validFrom": "Vale a partir de",
+    "fromAccount": "Sai da conta",
+    "toAccount": "Entra na conta",
+    "checkItem": "Saldo conferido em {date}",
+    "periodYield": "rendimento no período {amount}",
+    "rateFrom": "Taxa desde {date}",
+    "undoHint": "Para desfazer um aporte ou resgate, exclua o lançamento no extrato.",
+    "emptyTitle": "Nenhum investimento ainda",
+    "emptyText": "Cadastre onde o seu dinheiro está aplicado.",
+    "types": {
+      "fixed_income": "Renda fixa",
+      "treasury": "Tesouro",
+      "fund": "Fundo",
+      "stock": "Ações",
+      "savings_box": "Caixinha",
+      "pension": "Previdência",
+      "crypto": "Cripto",
+      "other": "Outro"
+    }
+  },
+  "goals": {
+    "subtitle": "O que você quer juntar ou comprar, ligado ao seu dinheiro.",
+    "new": "Novo objetivo",
+    "edit": "Editar objetivo",
+    "saved": "Objetivo salvo",
+    "name": "O que é",
+    "price": "Preço",
+    "quantity": "Quantidade",
+    "source": "Já guardado vem de",
+    "manual": "Valor informado por mim",
+    "fromAccount": "Saldo da conta {name}",
+    "fromProduct": "Investimento {name}",
+    "linkedHint": "O valor acompanha o saldo. Cada conta ou investimento vale para um objetivo.",
+    "alreadySaved": "Já guardado",
+    "priority": "Prioridade",
+    "priorities": {
+      "1": "Alta",
+      "2": "Média",
+      "3": "Baixa"
+    },
+    "date": "Prazo",
+    "link": "Link",
+    "markBought": "Marcar como comprado",
+    "reopen": "Voltar para em aberto",
+    "bought": "Comprado",
+    "openLink": "Abrir o link de {name}",
+    "progress": "{saved} de {target} ({percent}%)",
+    "until": "até {date}",
+    "perMonth": "guardar {amount} por mês",
+    "emptyTitle": "Nenhum objetivo ainda",
+    "emptyText": "Cadastre algo que você quer juntar ou comprar."
+  },
+  "imports": {
+    "subtitle": "Extrato do banco em OFX ou CSV. Você confere antes de gravar, e importar de novo não duplica.",
+    "file": "Arquivo do extrato",
+    "tooLarge": "Arquivo grande demais (até 1,9 MB). Exporte um período menor.",
+    "columns": "Colunas do arquivo",
+    "none": "Nenhuma",
+    "amountColumn": "Coluna do valor",
+    "debitColumn": "Coluna de saídas",
+    "creditColumn": "Coluna de entradas",
+    "dateFormat": "Formato da data",
+    "numberFormat": "Formato do número",
+    "preview": "Ver prévia",
+    "previewTitle": "Prévia",
+    "signHint": "Valores negativos entram como despesa e positivos como receita. Confira os sinais antes de gravar.",
+    "line": "Linha {n}",
+    "status": {
+      "new": "Novo",
+      "duplicate": "Já importado",
+      "possible_match": "Parece já lançado",
+      "error": "Não lido"
+    },
+    "errors": {
+      "date": "data não reconhecida",
+      "amount": "valor não reconhecido ou zero"
+    },
+    "looksLike": "igual a \"{name}\" de {date}",
+    "beforeOpening": "anterior ao saldo inicial: não muda o saldo",
+    "choice": {
+      "match": "Vincular",
+      "import": "Importar",
+      "skip": "Ignorar"
+    },
+    "choiceFor": "O que fazer com a linha {n}",
+    "confirm": "Gravar: {imported} novo(s), {matched} vinculado(s)",
+    "done": "Importado: {imported} novo(s), {matched} vinculado(s)",
+    "history": "Importações feitas",
+    "counts": "{imported} novos, {matched} vinculados, {duplicate} repetidos",
+    "undoAgain": "Toque de novo: apaga os lançamentos criados",
+    "undone": "Importação desfeita"
   }
 }

@@ -10,16 +10,18 @@ use App\Support\Http\ProblemException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Income, expense, transfer and card invoice payment (one row). Investments and the links to
- * plan items are not accepted yet. The link to a recurrence is only made by "confirm payment".
+ * Income, expense, transfer, card invoice payment, contribution and redemption (one row). The
+ * links to plan items are not accepted yet. The link to a recurrence is only made by "confirm payment".
  */
 class TransactionWriter extends RecordWriter
 {
     use ConfirmsOccurrence;
 
-    public const KINDS = ['income', 'expense', 'transfer', 'card_payment'];
+    public const KINDS = ['income', 'expense', 'transfer', 'card_payment', 'investment_in', 'investment_out'];
 
-    private const LATER_LINKS = ['investment_product_id', 'plan_item_id'];
+    private const INVESTMENT_KINDS = ['investment_in', 'investment_out'];
+
+    private const LATER_LINKS = ['plan_item_id'];
 
     protected function table(): string
     {
@@ -39,13 +41,14 @@ class TransactionWriter extends RecordWriter
             'counter_amount_cents' => Values::positiveCents(nullable: true),
             'category_id' => Values::nullableUuid(),
             'card_invoice_id' => Values::nullableUuid(),
+            'investment_product_id' => Values::nullableUuid(),
             'recurrence_occurrence_id' => $this->occurrenceRule($current),
         ] + array_fill_keys(self::LATER_LINKS, Values::onlyNull());
     }
 
     protected function normalize(array $data): array
     {
-        foreach (['account_id', 'counter_account_id', 'category_id', 'card_invoice_id'] as $field) {
+        foreach (['account_id', 'counter_account_id', 'category_id', 'card_invoice_id', 'investment_product_id'] as $field) {
             if (is_string($data[$field])) {
                 $data[$field] = strtolower($data[$field]);
             }
@@ -74,6 +77,10 @@ class TransactionWriter extends RecordWriter
             }
         }
 
+        if ($data['investment_product_id'] !== null && ! $this->owns('investment_products', $userId, $data['investment_product_id'])) {
+            throw new ProblemException('invalid_reference', 422);
+        }
+
         if ($data['card_invoice_id'] !== null && ! $this->owns('card_invoices', $userId, $data['card_invoice_id'])) {
             throw new ProblemException('invalid_reference', 422);
         }
@@ -100,8 +107,19 @@ class TransactionWriter extends RecordWriter
         $transfer = $data['kind'] === 'transfer';
         $errors = [];
 
-        if ($data['account_id'] === null) {
+        $investment = in_array($data['kind'], self::INVESTMENT_KINDS, true);
+
+        // A contribution or redemption may have no account: money from outside the app.
+        if ($data['account_id'] === null && ! $investment) {
             $errors[] = ['account_id', 'required'];
+        }
+
+        if ($investment !== ($data['investment_product_id'] !== null)) {
+            $errors[] = ['investment_product_id', $investment ? 'required' : 'prohibited'];
+        }
+
+        if ($investment && $data['category_id'] !== null) {
+            $errors[] = ['category_id', 'prohibited'];
         }
 
         if (($data['kind'] === 'card_payment') !== ($data['card_invoice_id'] !== null)) {

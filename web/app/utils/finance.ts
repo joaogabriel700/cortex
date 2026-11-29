@@ -42,8 +42,8 @@ export interface CategoryFields {
 export type Category = Synced & CategoryFields & { system_key: string | null }
 
 export interface TransactionFields {
-  /** A card payment is made on the invoice, not in the statement form. */
-  kind: TxKind | 'card_payment'
+  /** Card payments are made on the invoice, investments on their screen: not in the statement form. */
+  kind: TxKind | 'card_payment' | 'investment_in' | 'investment_out'
   occurred_on: string
   amount_cents: number
   description: string
@@ -53,8 +53,8 @@ export interface TransactionFields {
   counter_amount_cents: number | null
   category_id: string | null
   card_invoice_id: string | null
+  investment_product_id: string | null
   // Not accepted by the API yet: always null.
-  investment_product_id: null
   /** Set by "confirm payment" only; an edit sends back what is stored. */
   recurrence_occurrence_id: string | null
   plan_item_id: null
@@ -114,7 +114,7 @@ export function transactionBody(draft: TransactionDraft, current?: Transaction):
     counter_amount_cents: keepCounterAmount ? current.counter_amount_cents : null,
     category_id: transfer ? null : draft.category_id || null,
     card_invoice_id: current?.card_invoice_id ?? null,
-    investment_product_id: null,
+    investment_product_id: current?.investment_product_id ?? null,
     recurrence_occurrence_id: current?.recurrence_occurrence_id ?? null,
     plan_item_id: null,
   }

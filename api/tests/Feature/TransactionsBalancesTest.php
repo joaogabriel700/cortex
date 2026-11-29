@@ -165,7 +165,7 @@ it('validates entries', function (Closure $change, string $code, ?string $field)
     'cents as text' => [fn ($b) => ['amount_cents' => '10'] + $b, 'validation_failed', 'amount_cents'],
     'null description' => [fn ($b) => ['description' => null] + $b, 'validation_failed', 'description'],
     'card payment without an invoice' => [fn ($b) => ['kind' => 'card_payment'] + $b, 'validation_failed', 'card_invoice_id'],
-    'investment' => [fn ($b) => ['kind' => 'investment_in'] + $b, 'validation_failed', 'kind'],
+    'investment without a product' => [fn ($b) => ['kind' => 'investment_in'] + $b, 'validation_failed', 'investment_product_id'],
     'plan link' => [fn ($b) => ['plan_item_id' => (string) Str::uuid7()] + $b, 'validation_failed', 'plan_item_id'],
     'no account' => [fn ($b) => ['account_id' => null] + $b, 'validation_failed', 'account_id'],
     'expense with destination' => [fn ($b, $a, $usd) => ['counter_account_id' => $usd] + $b, 'validation_failed', 'counter_account_id'],
@@ -273,16 +273,19 @@ it('requires CSRF and X-Cortex-User to delete', function () {
     expect(stateOf($user, 'transactions')[0]['deleted_at'])->toBeNull();
 });
 
-it('does not touch records of kinds that are not built yet', function () {
+it('does not touch records linked to what is not built yet', function () {
     [$user, $browser] = owner($this);
     $account = newAccount($browser, $user);
     $id = (string) Str::uuid7();
     app(TenantContext::class)->run($user->id, function () use ($user, $account, $id) {
-        $product = (string) Str::uuid7();
-        DB::table('investment_products')->insert(['id' => $product, 'user_id' => $user->id, 'name' => 'CDB', 'type' => 'fixed_income']);
+        [$plan, $item] = [(string) Str::uuid7(), (string) Str::uuid7()];
+        DB::table('monthly_plans')->insert(['id' => $plan, 'user_id' => $user->id, 'month' => '2026-03-01', 'currency' => 'BRL']);
+        DB::table('monthly_plan_items')->insert([
+            'id' => $item, 'user_id' => $user->id, 'plan_id' => $plan, 'kind' => 'expense', 'description' => 'Item', 'amount_cents' => 300,
+        ]);
         DB::table('transactions')->insert([
-            'id' => $id, 'user_id' => $user->id, 'kind' => 'investment_in', 'amount_cents' => 300,
-            'occurred_on' => '2026-03-01', 'account_id' => $account, 'investment_product_id' => $product,
+            'id' => $id, 'user_id' => $user->id, 'kind' => 'expense', 'amount_cents' => 300, 'description' => '',
+            'occurred_on' => '2026-03-01', 'account_id' => $account, 'plan_item_id' => $item,
         ]);
     });
     $read = $browser->get("/api/v1/transactions/{$id}")->assertOk();

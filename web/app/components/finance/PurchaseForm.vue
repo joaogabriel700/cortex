@@ -28,6 +28,12 @@ const categoryChoices = computed(() => [
   ...categoryOptions(props.categories, 'expense', (item) => categoryName(item, t), ''),
 ])
 const parts = computed(() => Number(form.installments) || 1)
+// A plan already running: the date decides the invoice of every installment, so today is not offered.
+const old = computed(() => parts.value > 1 && Number(form.current) > 1)
+watch(old, (value) => {
+  if (value && form.date === props.today) form.date = ''
+  else if (!value && !form.date) form.date = props.today
+})
 
 watch(open, (value) => {
   if (!value) emit('close')
@@ -78,7 +84,7 @@ function save() {
       <UiSegmented v-if="parts > 1" v-model="form.amountIs" class="start" :label="t('cards.amountIs.label')" :options="amountKinds" />
       <UiField v-model="form.amount" :label="t('statement.amount')" :hint="parts > 1 && form.amountIs === 'total' && Number(form.current) > 1 ? t('cards.remainingHint') : undefined" prefix="R$" inputmode="decimal" :placeholder="centsToInput(0, locale)" :error="message('total_cents')" />
       <div class="two">
-        <UiField v-model="form.date" type="date" :label="t('cards.purchasedOn')" :error="message('purchased_on')" />
+        <UiField v-model="form.date" type="date" :label="t(old ? 'cards.originalDate' : 'cards.purchasedOn')" :hint="old ? t('cards.originalDateHint') : undefined" :error="message('purchased_on')" />
         <UiSelect v-model="form.category" :label="t('statement.category')" :options="categoryChoices" :error="message('category_id')" />
       </div>
       <div class="modal-foot">
