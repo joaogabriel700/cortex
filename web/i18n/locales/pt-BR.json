@@ -764,7 +764,8 @@
     "longer": "duração +15",
     "startTime": "Horário",
     "duration": "Duração (min)",
-    "noDateHint": "Sem data, vai para a Caixa de entrada do quadro."
+    "noDateHint": "Sem data, vai para a Caixa de entrada do quadro.",
+    "movedToInbox": "Foi para a Caixa de entrada, sem data nem horário"
   },
   "studies": {
     "subtitle": "Cursos e conceitos, com revisão espaçada.",

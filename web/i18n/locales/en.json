@@ -764,7 +764,8 @@
     "longer": "duration +15",
     "startTime": "Time",
     "duration": "Duration (min)",
-    "noDateHint": "Without a date it goes to the inbox of the board."
+    "noDateHint": "Without a date it goes to the inbox of the board.",
+    "movedToInbox": "Moved to the inbox, without date or time"
   },
   "studies": {
     "subtitle": "Courses and concepts, with spaced review.",

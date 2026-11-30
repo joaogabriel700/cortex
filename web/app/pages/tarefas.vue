@@ -110,13 +110,24 @@ const { show } = useToast()
 
 async function move(task: Task, column: Column) {
   if (column === 'done') return actions.mark(task, today.value, true).then(loadView)
-  if (!task.completed_on) return actions.change(task, moveChanges(task, column, today.value))
+  const erases = column === 'inbox' && !!task.due_on
+  if (!task.completed_on) return reschedule(task, moveChanges(task, column, today.value), erases, 'tasks.movedToInbox')
   // Leaving "done": reopen first, then change the record the server has now.
+  let moved: Task | null = null
   await actions.write(task.id, async () => {
     await api.request('PUT', apiPath`/tasks/${task.id}/done`, { body: { date: today.value, done: false } })
     const fresh = (await api.request<{ data: Task[] }>('GET', '/tasks', { fresh: true })).data.find((item) => item.id === task.id)
-    if (fresh) await api.request('PUT', apiPath`/tasks/${task.id}`, { body: { ...taskBody(fresh), ...moveChanges(fresh, column, today.value) }, version: fresh.sync_version })
+    if (fresh) moved = (await api.request<{ data: Task }>('PUT', apiPath`/tasks/${task.id}`, { body: { ...taskBody(fresh), ...moveChanges(fresh, column, today.value) }, version: fresh.sync_version })).data
   })
+  if (moved && erases) offerUndo(task, moved, 'tasks.movedToInbox')
+}
+
+/** Puts back the date, time and column the record had before. */
+function offerUndo(before: Task, after: Task, message: string) {
+  const back: Partial<TaskFields> = {
+    due_on: before.due_on, start_time: before.start_time, duration_minutes: before.duration_minutes, board_stage: before.board_stage,
+  }
+  show(t(message), { action: { label: t('common.undo'), run: () => void reschedule(after, back, false) } })
 }
 
 async function addCard(title: string, column: Column) {
@@ -129,15 +140,12 @@ async function addCard(title: string, column: Column) {
 }
 
 /** Every move on the calendar can be undone from its notice. */
-async function reschedule(task: Task, changes: Partial<TaskFields>, undo: boolean) {
+async function reschedule(task: Task, changes: Partial<TaskFields>, undo: boolean, message = 'tasks.scheduled') {
   let after: Task | null = null
   await actions.write(task.id, async () => {
     after = (await api.request<{ data: Task }>('PUT', apiPath`/tasks/${task.id}`, { body: { ...taskBody(task), ...changes }, version: task.sync_version })).data
   })
-  if (!after || !undo) return
-  const back: Partial<TaskFields> = { due_on: task.due_on, start_time: task.start_time, duration_minutes: task.duration_minutes }
-  const current: Task = after
-  show(t('tasks.scheduled'), { action: { label: t('common.undo'), run: () => void reschedule(current, back, false) } })
+  if (after && undo) offerUndo(task, after, message)
 }
 
 const at = (value: string) => new Date(`${value}T12:00:00Z`)

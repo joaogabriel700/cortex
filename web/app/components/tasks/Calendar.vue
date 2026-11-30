@@ -81,10 +81,8 @@ const editable = (entry: Entry) => entry.kind === 'task' && !entry.done && onlin
 
 /** Moves and resizes: the same change whether by pointer, keyboard or the buttons. */
 function reschedule(task: Task, day: string, start: number, minutes: number) {
-  const duration = Math.min(1440, Math.max(SNAP, minutes))
-  const time = toTime(snap(start))
-  if (day === task.due_on && time === task.start_time && duration === (task.duration_minutes ?? DEFAULT_MINUTES)) return
-  emit('change', task, { due_on: day, start_time: time, duration_minutes: duration }, true)
+  const changes = movedTime(task, day, start, minutes)
+  if (changes) emit('change', task, changes, true)
 }
 
 // Pointer: mouse and pen drag the event or its bottom edge. Touch keeps scrolling and uses the buttons.

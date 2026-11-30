@@ -95,3 +95,18 @@ export interface CalendarData {
   routines: (Task & { done_dates: string[] })[]
   interviews: { id: string; company: string; role: string | null; interview_on: string; interview_time: string | null }[]
 }
+
+/**
+ * The change of a move or resize. What the gesture did not touch stays exactly as stored: only a
+ * new time goes to the quarter hour, and only a new duration has the minimum of one quarter.
+ */
+export function movedTime(
+  task: Pick<Task, 'due_on' | 'start_time' | 'duration_minutes'>, day: string, start: number, minutes: number,
+): { due_on: string; start_time: string; duration_minutes: number | null } | null {
+  const stored = task.duration_minutes ?? DEFAULT_MINUTES
+  const time = task.start_time && start === toMinutes(task.start_time) ? task.start_time : toTime(snap(start))
+  const duration = minutes === stored ? task.duration_minutes : Math.min(1440, Math.max(SNAP, minutes))
+  if (day === task.due_on && time === task.start_time && duration === task.duration_minutes) return null
+
+  return { due_on: day, start_time: time, duration_minutes: duration }
+}
