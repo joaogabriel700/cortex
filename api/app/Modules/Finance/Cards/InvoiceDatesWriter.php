@@ -48,9 +48,15 @@ class InvoiceDatesWriter extends RecordWriter
             throw Fields::failure([['due_date', 'out_of_range']]);
         }
 
-        // Invoices close in the order of their months.
+        // Invoices close in the order of their months. An empty one that was never adjusted is
+        // hidden and only repeats old card days: it does not count.
         $neighbour = fn (string $operator, string $order) => DB::table('card_invoices')->where('user_id', $userId)
             ->where('card_id', $current->card_id)->whereNull('deleted_at')
+            ->where(fn ($query) => $query->whereColumn('updated_at', '<>', 'created_at')
+                ->orWhereExists(fn ($sub) => $sub->from('card_installments as i')->whereColumn('i.invoice_id', 'card_invoices.id')
+                    ->where('i.user_id', $userId)->whereNull('i.deleted_at'))
+                ->orWhereExists(fn ($sub) => $sub->from('transactions as t')->whereColumn('t.card_invoice_id', 'card_invoices.id')
+                    ->where('t.user_id', $userId)->whereNull('t.deleted_at')))
             ->where('reference_month', $operator, $current->reference_month)->orderBy('reference_month', $order)->value('closing_date');
         $before = $neighbour('<', 'desc');
         $after = $neighbour('>', 'asc');

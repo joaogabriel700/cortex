@@ -186,3 +186,6 @@ export function paymentAttempt(
 
   return id
 }
+
+/** How much a payment goes beyond what the invoice still asks; 0 when it does not. */
+export const overpayment = (cents: number, remainingCents: number) => Math.max(0, cents - Math.max(0, remainingCents))

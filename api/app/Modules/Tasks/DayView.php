@@ -105,7 +105,9 @@ class DayView
 
         foreach ($tasks as $task) {
             if ($task->deleted_at !== null) {
-                $task->deleted_on = CarbonImmutable::parse($task->deleted_at)->setTimezone($zone)->toDateString();
+                // Deleted before the history was kept: it only shows where it was done.
+                $task->deleted_on = $task->keep_history
+                    ? CarbonImmutable::parse($task->deleted_at)->setTimezone($zone)->toDateString() : '0000-01-01';
             }
         }
         $since = CarbonImmutable::parse(min($today, $date), 'UTC')->subDays(Routine::LOOKBACK_DAYS + 7)->toDateString();

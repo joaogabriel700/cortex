@@ -502,7 +502,9 @@
     "removed": "Deleted",
     "alreadyPaid": "This payment was already recorded",
     "originalDate": "Original purchase date",
-    "originalDateHint": "Use the day of the purchase, not today: it decides the invoice of every installment."
+    "originalDateHint": "Use the day of the purchase, not today: it decides the invoice of every installment.",
+    "overpayWarning": "This payment is {excess} more than what is left on this invoice ({due}). The difference stays as credit on the card. Check the amount before going on.",
+    "payAnyway": "Pay anyway"
   },
   "planning": {
     "subtitle": "Planned against actual by category. Card purchases count in the month the invoice is due.",

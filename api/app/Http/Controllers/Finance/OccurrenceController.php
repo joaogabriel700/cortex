@@ -61,7 +61,9 @@ class OccurrenceController extends Controller
 
     public function confirm(Request $request, string $id): JsonResponse
     {
-        [$data, $created] = $this->occurrences->confirm($request->user()->id, $id, $request->json()->all());
+        [$data, $created] = $this->occurrences->confirm(
+            $request->user()->id, $id, $request->json()->all(), $request->query('confirm_paid') === '1',
+        );
 
         return response()->json(['data' => $data], $created ? 201 : 200);
     }

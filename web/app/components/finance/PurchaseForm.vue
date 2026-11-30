@@ -79,21 +79,19 @@ function save() {
       installments: parts.value,
       current: parts.value > 1 ? Number(form.current) : 1,
     }
-    if (!stored) {
-      await api.request('POST', '/card-purchases', { body: { id: newId, ...purchaseBody(draft) } })
-    } else {
-      try {
-        await api.request('PUT', apiPath`/card-purchases/${stored.id}`, {
-          body: purchaseEdit(draft, stored),
-          version: stored.sync_version,
-          query: confirmed ? { confirm_paid: 1 } : {},
-        })
-      } catch (error) {
-        const months = paidInvoiceMonths(error)
-        if (!months) throw error
-        paid.value = months
-        return
+    const query = confirmed ? { confirm_paid: 1 } : {}
+    try {
+      if (!stored) {
+        await api.request('POST', '/card-purchases', { body: { id: newId, ...purchaseBody(draft) }, query })
+      } else {
+        await api.request('PUT', apiPath`/card-purchases/${stored.id}`, { body: purchaseEdit(draft, stored), version: stored.sync_version, query })
       }
+    } catch (error) {
+      // A paid invoice would change: the person sees which and saves again to confirm.
+      const months = paidInvoiceMonths(error)
+      if (!months) throw error
+      paid.value = months
+      return
     }
     show(t(stored ? 'cards.purchaseUpdated' : 'cards.purchaseSaved'))
     emit('saved')

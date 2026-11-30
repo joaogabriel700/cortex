@@ -75,8 +75,9 @@ class Occurrences
      *
      * @return array{0: array<string, mixed>, 1: bool} the answer and whether it was created now
      */
-    public function confirm(string $userId, string $occurrenceId, array $input): array
+    public function confirm(string $userId, string $occurrenceId, array $input, bool $confirmPaid = false): array
     {
+        $this->purchases->confirmPaid = $confirmPaid;
         $rules = [
             'record_id' => fn (mixed $v): ?string => is_string($v) && Str::isUuid($v) ? null : 'uuid',
             'occurred_on' => Values::date(),
