@@ -709,7 +709,62 @@
     "history": "Rotina nas últimas 5 semanas",
     "historyLabel": "{done} de {total} rotinas cumpridas em 5 semanas",
     "historyHint": "Quanto mais forte a cor, mais do dia foi cumprido. Rotinas de X vezes por semana não entram.",
-    "routines": "Minhas rotinas"
+    "routines": "Minhas rotinas",
+    "viewsLabel": "Visões de Tarefas",
+    "tabs": {
+      "list": "Lista do dia",
+      "board": "Quadro",
+      "calendar": "Calendário"
+    },
+    "columns": {
+      "inbox": "Caixa de entrada",
+      "todo": "A fazer",
+      "doing": "Fazendo",
+      "done": "Feito"
+    },
+    "hideDone": "Ocultar concluídas",
+    "overLimit": "Acima do limite: termine uma antes de começar outra.",
+    "moveName": "Mover {title} para outra coluna",
+    "movedTo": "{title} foi para {column}",
+    "addCard": "Adicionar cartão…",
+    "addCardTo": "Adicionar cartão em {column}",
+    "boardHint": "Arraste os cartões, ou foque um cartão e use as setas para a esquerda e a direita.",
+    "views": {
+      "day": "Dia",
+      "week": "Semana",
+      "month": "Mês",
+      "threeDays": "3 dias"
+    },
+    "scale": "Escala do calendário",
+    "calendarToday": "Hoje",
+    "previousPeriod": "Período anterior",
+    "nextPeriod": "Próximo período",
+    "layers": "Camadas",
+    "layer": {
+      "task": "Tarefas",
+      "routine": "Rotina",
+      "interview": "Entrevistas"
+    },
+    "allDay": "dia todo",
+    "doneWord": "concluída",
+    "openDay": "Abrir {date}, {count} item(ns)",
+    "more": "+{count} mais",
+    "toSchedule": "Para agendar",
+    "nothingToSchedule": "Nada esperando horário.",
+    "schedule": "Agendar",
+    "scheduleName": "Agendar {title} no próximo horário livre de hoje",
+    "scheduled": "Agenda atualizada",
+    "routineHint": "Rotina: para mudar o horário, edite a rotina (vale para todos os dias).",
+    "complete": "Concluir",
+    "reopen": "Reabrir",
+    "adjust": "Ajustes rápidos",
+    "dayBefore": "← dia",
+    "dayAfter": "dia →",
+    "shorter": "duração −15",
+    "longer": "duração +15",
+    "startTime": "Horário",
+    "duration": "Duração (min)",
+    "noDateHint": "Sem data, vai para a Caixa de entrada do quadro."
   },
   "studies": {
     "subtitle": "Cursos e conceitos, com revisão espaçada.",

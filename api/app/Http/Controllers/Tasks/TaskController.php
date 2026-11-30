@@ -8,6 +8,7 @@ use App\Modules\Finance\Support\Values;
 use App\Modules\Tasks\DayView;
 use App\Modules\Tasks\TaskWriter;
 use App\Support\Http\Fields;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,23 @@ class TaskController extends RecordController
             ->orderByDesc('created_at')->orderBy('id')->get();
 
         return response()->json(['data' => $rows->map($this->writer->toArray(...))->all()]);
+    }
+
+    public function calendar(Request $request): JsonResponse
+    {
+        $userId = $request->user()->id;
+        [$from, $to] = [$request->query('from'), $request->query('to')];
+
+        if (Values::date()($from) !== null || Values::date()($to) !== null) {
+            throw Fields::failure([['from', 'date']]);
+        }
+
+        // A month grid has six weeks.
+        if ($to < $from || $to > CarbonImmutable::parse($from, 'UTC')->addDays(45)->toDateString()) {
+            throw Fields::failure([['to', 'out_of_range']]);
+        }
+
+        return response()->json(['data' => $this->days->calendar($userId, $from, $to, OccurrenceGenerator::today($userId))]);
     }
 
     public function routines(Request $request): JsonResponse

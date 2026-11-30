@@ -1,5 +1,11 @@
 <script setup lang="ts">
-const props = defineProps<{ record: Task | null; date: string; today: string }>()
+const props = defineProps<{
+  record: Task | null
+  date: string
+  today: string
+  /** Where the new task was asked for: a slot of the calendar. */
+  start?: { time: string | null; minutes: number | null } | null
+}>()
 const emit = defineEmits<{ saved: []; close: [] }>()
 
 const { t, locale } = useI18n()
@@ -15,7 +21,9 @@ const form = reactive({
   kind: (current?.kind ?? 'once') as 'once' | 'routine',
   title: current?.title ?? '',
   area: current?.area ?? '',
-  due: current?.due_on ?? props.date,
+  due: current ? (current.due_on ?? '') : props.date,
+  time: current?.start_time ?? props.start?.time ?? '',
+  minutes: String(current?.duration_minutes ?? props.start?.minutes ?? ''),
   frequency: (current?.frequency ?? 'daily') as string,
   days: maskDays(current?.weekdays ?? null),
   times: String(current?.times_per_week ?? 3),
@@ -37,7 +45,8 @@ function save() {
   const once = form.kind === 'once'
   const valid = check({
     title: !form.title.trim() && 'nameRequired',
-    due_on: once && !form.due && 'dateRequired',
+    due_on: once && !!form.time && !form.due && 'dateRequired',
+    duration_minutes: !!form.time && !!form.minutes.trim() && !(/^\d{1,4}$/.test(form.minutes.trim()) && Number(form.minutes) >= 5 && Number(form.minutes) <= 1440) && 'out_of_range',
     start_on: !once && !form.start && 'dateRequired',
     weekdays: !once && form.frequency === 'days' && !form.days.length && 'required',
     times_per_week: !once && form.frequency === 'weekly_count' && !/^[1-7]$/.test(form.times.trim()) && 'out_of_range',
@@ -51,8 +60,11 @@ function save() {
       title: form.title.trim(),
       area: form.area.trim() || null,
       kind: form.kind,
+      start_time: form.time.slice(0, 5) || null,
+      duration_minutes: form.time && form.minutes.trim() ? Number(form.minutes) : null,
+      board_stage: once && form.due ? (current?.board_stage ?? null) : null,
       ...(once
-        ? { due_on: form.due, completed_on: current?.completed_on ?? null, discarded_at: current?.discarded_at ?? null }
+        ? { due_on: form.due || null, completed_on: current?.completed_on ?? null, discarded_at: current?.discarded_at ?? null }
         : {
             frequency: form.frequency as RoutineFrequency,
             weekdays: form.frequency === 'days' ? weekdayMask(form.days) : null,
@@ -91,7 +103,7 @@ function remove() {
       <UiField v-model="form.title" :label="t('tasks.title')" maxlength="200" :error="message('title')" />
       <UiField v-model="form.area" :label="t('tasks.area')" :note="t('common.optional')" maxlength="40" list="task-areas" />
       <datalist id="task-areas"><option v-for="area in areas" :key="area" :value="area" /></datalist>
-      <UiField v-if="form.kind === 'once'" v-model="form.due" type="date" :label="t('statement.date')" :error="message('due_on')" />
+      <UiField v-if="form.kind === 'once'" v-model="form.due" type="date" :label="t('statement.date')" :hint="t('tasks.noDateHint')" :error="message('due_on')" />
       <template v-else>
         <UiSelect v-model="form.frequency" :label="t('recurrences.repeats')" :options="frequencies" />
         <div v-if="form.frequency === 'days'" class="field">
@@ -107,6 +119,10 @@ function remove() {
           <UiField v-model="form.end" type="date" :label="t('recurrences.end')" :note="t('common.optional')" :error="message('ended_on')" />
         </div>
       </template>
+      <div class="two">
+        <UiField v-model="form.time" type="time" :label="t('tasks.startTime')" :note="t('common.optional')" :error="message('start_time')" />
+        <UiField v-model="form.minutes" :label="t('tasks.duration')" :note="t('common.optional')" inputmode="numeric" maxlength="4" :disabled="!form.time" :error="message('duration_minutes')" />
+      </div>
       <div class="modal-foot">
         <UiButton v-if="record" variant="danger" class="left" :disabled="busy || !online" @press="remove">{{ t(removing ? 'recurrences.deleteAgain' : 'common.delete') }}</UiButton>
         <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>

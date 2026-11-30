@@ -17,6 +17,9 @@ export interface TaskFields {
   times_per_week: number | null
   start_on: string | null
   ended_on: string | null
+  board_stage: 'doing' | null
+  start_time: string | null
+  duration_minutes: number | null
 }
 
 export type Task = Synced & TaskFields
@@ -34,14 +37,14 @@ export interface Day {
 }
 
 export function taskBody(task: TaskFields): TaskFields {
-  const { title, area, kind, due_on, completed_on, discarded_at, frequency, weekdays, times_per_week, start_on, ended_on } = task
+  const { title, area, kind, due_on, completed_on, discarded_at, frequency, weekdays, times_per_week, start_on, ended_on, board_stage, start_time, duration_minutes } = task
 
-  return { title, area, kind, due_on, completed_on, discarded_at, frequency, weekdays, times_per_week, start_on, ended_on }
+  return { title, area, kind, due_on, completed_on, discarded_at, frequency, weekdays, times_per_week, start_on, ended_on, board_stage, start_time, duration_minutes }
 }
 
 export const emptyTask: TaskFields = {
   title: '', area: null, kind: 'once', due_on: null, completed_on: null, discarded_at: null, frequency: null,
-  weekdays: null, times_per_week: null, start_on: null, ended_on: null,
+  weekdays: null, times_per_week: null, start_on: null, ended_on: null, board_stage: null, start_time: null, duration_minutes: null,
 }
 
 /** Bit 0 is Monday, as in the API. */

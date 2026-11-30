@@ -13,9 +13,30 @@ use Illuminate\Support\Str;
 
 class TaskWriter extends RecordWriter
 {
+    /** Optional in the request, so an app saved before the board keeps working. */
+    private const OPTIONAL = ['board_stage', 'start_time', 'duration_minutes'];
+
     protected function table(): string
     {
         return 'tasks';
+    }
+
+    public function create(string $userId, array $input): array
+    {
+        return parent::create($userId, $input + array_fill_keys(self::OPTIONAL, null));
+    }
+
+    public function update(string $userId, string $id, ?string $ifMatch, array $input): object
+    {
+        $current = $this->find($userId, $id);
+
+        // What was not sent stays as it is; leaving the date also leaves the time.
+        foreach (self::OPTIONAL as $field) {
+            $input += [$field => $current?->{$field} === null ? null
+                : ($field === 'duration_minutes' ? (int) $current->{$field} : $current->{$field})];
+        }
+
+        return parent::update($userId, $id, $ifMatch, $input);
     }
 
     protected function rules(?object $current): array
@@ -35,6 +56,10 @@ class TaskWriter extends RecordWriter
             'times_per_week' => $optional(Values::integer(1, 7)),
             'start_on' => $date,
             'ended_on' => $date,
+            'board_stage' => $optional(Values::oneOf(['doing'])),
+            'start_time' => fn (mixed $v): ?string => $v === null || (is_string($v)
+                && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $v) === 1) ? null : 'invalid',
+            'duration_minutes' => $optional(Values::integer(5, 1440)),
         ];
     }
 
@@ -54,8 +79,9 @@ class TaskWriter extends RecordWriter
         }
 
         $once = $data['kind'] === 'once';
-        $required = $once ? ['due_on'] : ['frequency', 'start_on'];
-        $forbidden = $once ? ['frequency', 'weekdays', 'times_per_week', 'start_on', 'ended_on'] : ['due_on', 'completed_on', 'discarded_at'];
+        // A one time task may have no date: it waits in the inbox of the board.
+        $required = $once ? [] : ['frequency', 'start_on'];
+        $forbidden = $once ? ['frequency', 'weekdays', 'times_per_week', 'start_on', 'ended_on'] : ['due_on', 'completed_on', 'discarded_at', 'board_stage'];
 
         if (! $once) {
             foreach (['weekdays' => 'days', 'times_per_week' => 'weekly_count'] as $field => $frequency) {
@@ -71,6 +97,14 @@ class TaskWriter extends RecordWriter
             ...array_map(fn (string $f) => [$f, 'required'], array_values(array_filter($required, fn (string $f) => $data[$f] === null))),
             ...array_map(fn (string $f) => [$f, 'prohibited'], array_values(array_filter($forbidden, fn (string $f) => $data[$f] !== null))),
         ];
+
+        if ($once && $data['start_time'] !== null && $data['due_on'] === null) {
+            $errors[] = ['due_on', 'required'];
+        }
+
+        if ($data['duration_minutes'] !== null && $data['start_time'] === null) {
+            $errors[] = ['start_time', 'required'];
+        }
 
         if ($errors === [] && $data['ended_on'] !== null && $data['ended_on'] < $data['start_on']) {
             $errors[] = ['ended_on', 'out_of_range'];
@@ -148,6 +182,9 @@ class TaskWriter extends RecordWriter
             'times_per_week' => $int($row->times_per_week),
             'start_on' => $row->start_on,
             'ended_on' => $row->ended_on,
+            'board_stage' => $row->board_stage,
+            'start_time' => $row->start_time,
+            'duration_minutes' => $int($row->duration_minutes),
         ];
     }
 }
