@@ -74,11 +74,14 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::post('/cards', [CardController::class, 'store'])->name('cards.store');
     Route::get('/cards/{id}', [CardController::class, 'show'])->whereUuid('id')->name('cards.show');
     Route::put('/cards/{id}', [CardController::class, 'update'])->whereUuid('id')->name('cards.update');
+    Route::delete('/cards/{id}', [CardController::class, 'destroy'])->whereUuid('id')->name('cards.destroy');
     Route::get('/cards/{id}/invoices', [CardController::class, 'invoices'])->whereUuid('id')->name('cards.invoices');
     Route::get('/card-invoices/{id}', [CardInvoiceController::class, 'show'])->whereUuid('id')->name('invoices.show');
+    Route::put('/card-invoices/{id}', [CardInvoiceController::class, 'update'])->whereUuid('id')->name('invoices.update');
 
     Route::post('/card-purchases', [CardPurchaseController::class, 'store'])->name('purchases.store');
     Route::get('/card-purchases/{id}', [CardPurchaseController::class, 'show'])->whereUuid('id')->name('purchases.show');
+    Route::put('/card-purchases/{id}', [CardPurchaseController::class, 'update'])->whereUuid('id')->name('purchases.update');
     Route::delete('/card-purchases/{id}', [CardPurchaseController::class, 'destroy'])->whereUuid('id')->name('purchases.destroy');
 
     Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
