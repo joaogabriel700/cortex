@@ -11,6 +11,7 @@ use App\Support\Http\ProblemException;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class CardController extends RecordController
 {
@@ -46,6 +47,14 @@ class CardController extends RecordController
     public function show(Request $request, string $id): JsonResponse
     {
         return $this->record($this->card($request, $id));
+    }
+
+    /** Only a card that was never used: otherwise 409, and the person archives it. */
+    public function destroy(Request $request, string $id): Response
+    {
+        $this->writer->delete($request->user()->id, $id, $request->headers->get('If-Match'));
+
+        return response()->noContent();
     }
 
     /** The invoices of the card, newest first. */

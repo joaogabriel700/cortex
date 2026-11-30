@@ -7,6 +7,8 @@ return [
     'has_live_children' => 'Há registros ligados: encerre em vez de excluir',
     'currency_mismatch_card_account' => 'A conta de pagamento precisa estar na moeda do cartão',
     'currency_mismatch_card_payment' => 'A conta precisa estar na moeda do cartão',
+    'paid_invoice_change' => 'Isso altera uma fatura já paga: confirme para continuar',
+    'card_has_history' => 'O cartão tem histórico: arquive em vez de excluir',
     'occurrence_already_confirmed' => 'Este lançamento recorrente já foi confirmado',
     'occurrence_skipped' => 'Este lançamento recorrente foi pulado',
     'currency_counter_amount' => 'Informe o valor recebido só quando as moedas forem diferentes',

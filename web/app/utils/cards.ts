@@ -1,3 +1,4 @@
+import { ApiError } from './api-client'
 import type { Synced, Transaction } from './finance'
 
 export interface CardFields {
@@ -15,6 +16,7 @@ export interface CardFields {
 export type InvoiceStatus = 'open' | 'closed' | 'partial' | 'paid' | 'overdue'
 
 export interface Invoice {
+  sync_version: number
   id: string
   card_id: string
   reference_month: string
@@ -75,7 +77,18 @@ export interface PurchaseDraft {
 }
 
 /** The API receives the sum of the tracked installments and splits it. */
-export function purchaseBody(draft: PurchaseDraft) {
+export function purchaseBody(draft: PurchaseDraft): {
+  card_id: string
+  category_id: string | null
+  kind: 'purchase' | 'refund'
+  description: string
+  purchased_on: string
+  total_cents: number
+  installment_count: number
+  first_installment_number: number
+  recurrence_occurrence_id: string | null
+  plan_item_id: string | null
+} {
   const tracked = draft.installments - draft.current + 1
 
   return {
@@ -91,6 +104,28 @@ export function purchaseBody(draft: PurchaseDraft) {
     plan_item_id: null,
   }
 }
+
+export type Purchase = Synced & ReturnType<typeof purchaseBody>
+
+/** An edit sends the whole purchase: the links to a recurrence or a plan item stay as they are. */
+export function purchaseEdit(draft: PurchaseDraft, stored: Purchase) {
+  return {
+    ...purchaseBody(draft),
+    recurrence_occurrence_id: stored.recurrence_occurrence_id,
+    plan_item_id: stored.plan_item_id,
+  }
+}
+
+/** Reference months of the paid invoices a refused change would touch; null for any other error. */
+export function paidInvoiceMonths(error: unknown): string[] | null {
+  if (!(error instanceof ApiError) || error.code !== 'paid_invoice_change') return null
+  const list = Array.isArray(error.problem.invoices) ? (error.problem.invoices as { reference_month: string }[]) : []
+
+  return list.map((item) => item.reference_month)
+}
+
+export const monthName = (reference: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${reference}T12:00:00Z`))
 
 /** Invoices worth showing: an empty one (its purchase was removed) only while it is open. */
 export const visibleInvoices = (invoices: readonly Invoice[]) =>

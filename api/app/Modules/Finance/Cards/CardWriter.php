@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Credit cards. Only the last 4 digits may be stored (decision 55): the full number is refused
- * here, before it can reach the database or a log. Cards are archived, not deleted.
+ * here, before it can reach the database or a log. A card with history is only archived; one that
+ * was never used (no purchase, payment or recurrence) can be deleted.
  */
 class CardWriter extends RecordWriter
 {
@@ -49,6 +50,27 @@ class CardWriter extends RecordWriter
 
         if ($account !== null && ! DB::table('accounts')->where('user_id', $userId)->where('id', $account)->whereNull('deleted_at')->exists()) {
             throw new ProblemException('invalid_reference', 422);
+        }
+    }
+
+    protected function guardDelete(object $current): void
+    {
+        $live = fn (string $table) => DB::table($table)->where('user_id', $current->user_id)->whereNull('deleted_at');
+
+        if ($live('card_purchases')->where('card_id', $current->id)->exists()
+            || $live('recurrences')->where('card_id', $current->id)->exists()
+            || $live('transactions')->whereIn('card_invoice_id', DB::table('card_invoices')->select('id')
+                ->where('user_id', $current->user_id)->where('card_id', $current->id))->exists()) {
+            throw new ProblemException('card_has_history', 409);
+        }
+    }
+
+    protected function writeChildren(string $userId, string $id, array $data, string $at): void
+    {
+        // The empty invoices left by removed purchases go with the card.
+        if (isset($data['deleted_at'])) {
+            DB::table('card_invoices')->where('user_id', $userId)->where('card_id', $id)->whereNull('deleted_at')
+                ->update(['deleted_at' => $at, 'updated_at' => $at, 'last_device_id' => null]);
         }
     }
 

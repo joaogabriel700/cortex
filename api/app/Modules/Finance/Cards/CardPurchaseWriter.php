@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance\Cards;
 
+use App\Modules\Finance\Recurrences\OccurrenceGenerator;
 use App\Modules\Finance\Support\ConfirmsOccurrence;
 use App\Modules\Finance\Support\RecordWriter;
 use App\Modules\Finance\Support\Values;
@@ -13,8 +14,9 @@ use Ramsey\Uuid\Uuid;
 
 /**
  * A purchase or refund and its installments, written together. The server splits the total
- * (the leftover cents go to the first tracked one) and creates the invoices. A purchase is not
- * edited: it is deleted and made again.
+ * (the leftover cents go to the first tracked one) and creates the invoices. Editing keeps each
+ * installment on its invoice while the card and the date stay the same. Changing or removing the
+ * amount of a paid invoice (or one with a payment) needs the person's confirmation.
  */
 class CardPurchaseWriter extends RecordWriter
 {
@@ -22,6 +24,12 @@ class CardPurchaseWriter extends RecordWriter
 
     /** Namespace of the deterministic ids (sync.md §6). */
     private const ID_NAMESPACE = 'bea5d7e4-d920-42eb-a455-3d5ac8f6abca';
+
+    /** The person saw the warning about paid invoices and wants the change anyway. */
+    public bool $confirmPaid = false;
+
+    /** The purchase before the edit being written; null for a new one. */
+    private ?object $stored = null;
 
     public static function invoiceId(string $cardId, string $referenceMonth): string
     {
@@ -69,7 +77,8 @@ class CardPurchaseWriter extends RecordWriter
             'installment_count' => Values::integer(1, 120),
             'first_installment_number' => Values::integer(1, 120),
             'recurrence_occurrence_id' => $this->occurrenceRule($current),
-            'plan_item_id' => Values::onlyNull(),
+            // Kept as it is: this API never makes or removes the link.
+            'plan_item_id' => fn (mixed $v): ?string => $v === $current?->plan_item_id ? null : 'prohibited',
         ];
     }
 
@@ -104,6 +113,155 @@ class CardPurchaseWriter extends RecordWriter
             || ($data['category_id'] !== null && ! $own('categories', $data['category_id'])->where('kind', 'expense')->exists())) {
             throw new ProblemException('invalid_reference', 422);
         }
+
+        $this->stored = $current;
+
+        if ($current === null) {
+            return;
+        }
+
+        // A linked purchase confirms a recurrence or a plan item: it cannot become a refund.
+        if ($data['kind'] !== 'purchase' && ($current->recurrence_occurrence_id !== null || $current->plan_item_id !== null)) {
+            throw Fields::failure([['kind', 'prohibited']]);
+        }
+
+        // The amounts keep their meaning only in the same currency.
+        $currency = fn (string $card) => DB::table('credit_cards')->where('user_id', $userId)->where('id', $card)->value('currency');
+
+        if ($data['card_id'] !== $current->card_id && $currency($data['card_id']) !== $currency($current->card_id)) {
+            throw Fields::failure([['card_id', 'currency']]);
+        }
+
+        $after = [];
+
+        foreach ($this->placement($userId, $current->id, $data, $current) as ['month' => $month, 'cents' => $cents]) {
+            $after["{$data['card_id']}|{$month}"] = $data['kind'] === 'refund' ? -$cents : $cents;
+        }
+
+        $this->guardPaidInvoices($userId, $this->amounts($userId, $current), $after);
+    }
+
+    protected function guardDelete(object $current): void
+    {
+        $this->guardPaidInvoices($current->user_id, $this->amounts($current->user_id, $current), []);
+    }
+
+    /** @return array<string, int> what the purchase puts on each invoice today, by "card|month" */
+    private function amounts(string $userId, object $purchase): array
+    {
+        $amounts = [];
+
+        foreach ($this->current($userId, $purchase->id) as $item) {
+            $amounts["{$purchase->card_id}|{$item->reference_month}"] = (int) ($purchase->kind === 'refund' ? -$item->amount_cents : $item->amount_cents);
+        }
+
+        return $amounts;
+    }
+
+    /** The live installments with the month of their invoices. */
+    private function current(string $userId, string $purchaseId): array
+    {
+        return DB::table('card_installments as i')
+            ->join('card_invoices as v', fn ($join) => $join->on('v.id', 'i.invoice_id')->on('v.user_id', 'i.user_id'))
+            ->where('i.user_id', $userId)->where('i.purchase_id', $purchaseId)->whereNull('i.deleted_at')
+            ->orderBy('i.number')->get(['i.number', 'i.amount_cents', 'v.reference_month'])->all();
+    }
+
+    /**
+     * Refuses, until confirmed, a change in what a paid invoice (or one with a payment) adds up to.
+     *
+     * @param  array<string, int>  $before
+     * @param  array<string, int>  $after
+     */
+    private function guardPaidInvoices(string $userId, array $before, array $after): void
+    {
+        if ($this->confirmPaid) {
+            return;
+        }
+
+        $changed = array_filter(
+            array_keys($before + $after),
+            fn (string $key) => ($before[$key] ?? 0) !== ($after[$key] ?? 0),
+        );
+
+        if ($changed === []) {
+            return;
+        }
+
+        $rows = DB::select('WITH '.Invoices::SETTLED."
+            SELECT card_id, reference_month::text AS reference_month FROM settled
+             WHERE paid_cents > 0 OR (status = 'paid' AND items_cents <> 0)
+             ORDER BY reference_month",
+            Invoices::bindings($userId, OccurrenceGenerator::today($userId)));
+        $affected = [];
+
+        foreach ($rows as $row) {
+            $key = "{$row->card_id}|{$row->reference_month}";
+
+            if (in_array($key, $changed, true)) {
+                $affected[] = [
+                    'card_id' => $row->card_id, 'reference_month' => $row->reference_month,
+                    'before_cents' => $before[$key] ?? 0, 'after_cents' => $after[$key] ?? 0,
+                ];
+            }
+        }
+
+        if ($affected !== []) {
+            throw new ProblemException('paid_invoice_change', 409, ['invoices' => $affected]);
+        }
+    }
+
+    /**
+     * Invoice month and amount of each tracked installment.
+     *
+     * @return list<array{number: int, month: string, cents: int}>
+     */
+    private function placement(string $userId, string $id, array $data, ?object $stored): array
+    {
+        $kept = [];
+        $base = null;
+
+        // Same card and date: every installment stays where it is, even if dates changed since.
+        if ($stored !== null && $stored->card_id === $data['card_id'] && $stored->purchased_on === $data['purchased_on']) {
+            foreach ($this->current($userId, $id) as $item) {
+                $kept[(int) $item->number] = $item->reference_month;
+                $base ??= CarbonImmutable::parse($item->reference_month, 'UTC')->subMonthsNoOverflow($item->number - 1);
+            }
+        }
+
+        $base ??= CarbonImmutable::parse($this->firstMonth($userId, $data['card_id'], $data['purchased_on']), 'UTC');
+        $amounts = self::split($data['total_cents'], $data['installment_count'] - $data['first_installment_number'] + 1);
+
+        return array_map(function (int $index, int $cents) use ($data, $base, $kept): array {
+            $number = $data['first_installment_number'] + $index;
+
+            return ['number' => $number, 'cents' => $cents,
+                'month' => $kept[$number] ?? $base->addMonthsNoOverflow($number - 1)->toDateString()];
+        }, array_keys($amounts), $amounts);
+    }
+
+    /**
+     * The invoice of a purchase made on a date: the days of the card say which, and the closing
+     * date stored on that invoice or on the one before (the person may have adjusted it) wins.
+     */
+    private function firstMonth(string $userId, string $cardId, string $date): string
+    {
+        $card = DB::table('credit_cards')->where('user_id', $userId)->where('id', $cardId)->first();
+        $month = CarbonImmutable::parse(DB::selectOne('select public.card_reference_month(?, ?, ?::date)::text as month', [
+            $card->closing_day, $card->due_day, $date,
+        ])->month, 'UTC');
+        $closing = fn (CarbonImmutable $of) => DB::table('card_invoices')->where('user_id', $userId)->where('card_id', $cardId)
+            ->where('reference_month', $of->toDateString())->whereNull('deleted_at')->value('closing_date');
+
+        $own = $closing($month);
+
+        if ($own !== null && $date >= $own) {
+            return $month->addMonthNoOverflow()->toDateString();
+        }
+
+        $previous = $closing($month->subMonthNoOverflow());
+
+        return ($previous !== null && $date < $previous ? $month->subMonthNoOverflow() : $month)->toDateString();
     }
 
     protected function writeChildren(string $userId, string $id, array $data, string $at): void
@@ -116,26 +274,37 @@ class CardPurchaseWriter extends RecordWriter
         }
 
         $card = DB::table('credit_cards')->where('user_id', $userId)->where('id', $data['card_id'])->first();
-        $first = DB::selectOne('select public.card_reference_month(?, ?, ?::date)::text as month', [
-            $card->closing_day, $card->due_day, $data['purchased_on'],
-        ])->month;
-        $amounts = self::split($data['total_cents'], $data['installment_count'] - $data['first_installment_number'] + 1);
+        // Placed before anything moves: on an edit the purchase row is already the new one.
+        $wanted = $this->placement($userId, $id, $data, $this->stored);
+        // Deleted rows too: a number that comes back reuses its row (one per purchase and number).
+        $rows = DB::table('card_installments')->where('user_id', $userId)->where('purchase_id', $id)->get()->keyBy('number');
 
-        foreach ($amounts as $index => $cents) {
-            $number = $data['first_installment_number'] + $index;
-            $month = CarbonImmutable::parse($first, 'UTC')->addMonthsNoOverflow($number - 1)->toDateString();
+        foreach ($wanted as ['number' => $number, 'month' => $month, 'cents' => $cents]) {
             $invoice = self::invoiceId($card->id, $month);
             // "Create if missing": an existing invoice keeps its dates, even if the card changed.
             DB::table('card_invoices')->insertOrIgnore([
                 'id' => $invoice, 'user_id' => $userId, 'card_id' => $card->id, 'reference_month' => $month,
                 'created_at' => $at, 'updated_at' => $at,
             ] + self::invoiceDates($month, (int) $card->closing_day, (int) $card->due_day));
-            DB::table('card_installments')->insert([
-                'id' => self::installmentId($id, $number), 'user_id' => $userId, 'purchase_id' => $id,
-                'invoice_id' => $invoice, 'number' => $number, 'amount_cents' => $cents,
-                'created_at' => $at, 'updated_at' => $at,
-            ]);
+            $row = $rows->pull($number);
+
+            if ($row === null) {
+                DB::table('card_installments')->insert([
+                    'id' => self::installmentId($id, $number), 'user_id' => $userId, 'purchase_id' => $id,
+                    'invoice_id' => $invoice, 'number' => $number, 'amount_cents' => $cents,
+                    'created_at' => $at, 'updated_at' => $at,
+                ]);
+            } elseif ($row->deleted_at !== null || $row->invoice_id !== $invoice || (int) $row->amount_cents !== $cents) {
+                DB::table('card_installments')->where('user_id', $userId)->where('id', $row->id)->update([
+                    'invoice_id' => $invoice, 'amount_cents' => $cents, 'deleted_at' => null,
+                    'updated_at' => $at, 'last_device_id' => null,
+                ]);
+            }
         }
+
+        // The installments the purchase no longer has.
+        DB::table('card_installments')->where('user_id', $userId)->whereIn('id', $rows->pluck('id')->all())->whereNull('deleted_at')
+            ->update(['deleted_at' => $at, 'updated_at' => $at, 'last_device_id' => null]);
     }
 
     public function toArray(object $row): array
