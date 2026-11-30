@@ -30,6 +30,9 @@ const attempt = () =>
   paymentAttempt(paymentStorage, props.invoiceId, data.value!.payments.map((item) => item.id), uuidv7)
 const forget = () => forgetPayment(paymentStorage, props.invoiceId)
 const form = reactive({ amount: '', date: props.today, account: '' })
+// Paying more than the invoice asks waits for a second press; any change asks again.
+const excess = ref(0)
+watch(form, () => (excess.value = 0))
 const options = computed(() =>
   props.accounts.filter((item) => !item.archived_at && item.currency === props.card.currency).map((item) => ({ value: item.id, label: item.name })),
 )
@@ -40,6 +43,7 @@ function startPayment() {
   const preferred = options.value.find((item) => item.value === props.card.default_payment_account_id)
   form.amount = centsToInput(data.value!.remaining_cents, locale.value)
   form.account = preferred?.value ?? options.value[0]?.value ?? ''
+  excess.value = 0
   paying.value = true
 }
 
@@ -51,6 +55,11 @@ function pay() {
     account_id: !form.account && 'accountRequired',
   })
   if (!valid || cents === null) return
+  const over = overpayment(cents, data.value!.remaining_cents)
+  if (over > 0 && excess.value !== over) {
+    excess.value = over
+    return
+  }
 
   return run(async () => {
     try {
@@ -208,9 +217,10 @@ function saveDates() {
           <UiField v-model="form.date" type="date" :label="t('statement.date')" :error="message('occurred_on')" />
           <UiSelect v-model="form.account" :label="t('statement.account')" :options="options" :error="message('account_id')" />
         </div>
+        <p v-if="excess" class="neg" role="alert">{{ t('cards.overpayWarning', { excess: money(excess), due: money(Math.max(0, data.remaining_cents)) }) }}</p>
         <div class="modal-foot">
           <UiButton variant="ghost" :disabled="busy" @press="paying = false">{{ t('common.cancel') }}</UiButton>
-          <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t('cards.confirmPayment') }}</UiButton>
+          <UiButton type="submit" :variant="excess ? 'danger' : 'primary'" :loading="busy" :disabled="!online">{{ t(excess ? 'cards.payAnyway' : 'cards.confirmPayment') }}</UiButton>
         </div>
       </form>
       <UiButton v-else-if="!dating && data.remaining_cents > 0" variant="primary" :disabled="!online" @press="startPayment">{{ t('cards.pay') }}</UiButton>

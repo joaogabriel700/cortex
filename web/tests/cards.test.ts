@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '../app/utils/api-client'
-import { forgetPayment, paidInvoiceMonths, paymentAttempt, purchaseBody, purchaseEdit, visibleInvoices, type Purchase, type Invoice, type PurchaseDraft } from '../app/utils/cards'
+import { overpayment, forgetPayment, paidInvoiceMonths, paymentAttempt, purchaseBody, purchaseEdit, visibleInvoices, type Purchase, type Invoice, type PurchaseDraft } from '../app/utils/cards'
 import { recurrenceBody, type RecurrenceDraft } from '../app/utils/recurrence'
 
 const draft: PurchaseDraft = {
@@ -45,6 +45,10 @@ describe('cards', () => {
     expect(kept.size).toBe(0)
     // The payment was deleted: the invoice no longer lists it, and its id must not come back.
     expect(paymentAttempt(storage, 'inv-2', [], next)).toBe('pay-2')
+  })
+
+  it('knows when a payment goes beyond the invoice', () => {
+    expect([overpayment(500, 500), overpayment(501, 500), overpayment(100, 0), overpayment(100, -50)]).toEqual([0, 1, 100, 100])
   })
 
   it('hides empty invoices that are not open', () => {

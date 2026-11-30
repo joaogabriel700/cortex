@@ -502,7 +502,9 @@
     "removed": "Excluído",
     "alreadyPaid": "Esse pagamento já tinha sido registrado",
     "originalDate": "Data original da compra",
-    "originalDateHint": "Use o dia em que a compra foi feita, não hoje: ele define a fatura de cada parcela."
+    "originalDateHint": "Use o dia em que a compra foi feita, não hoje: ele define a fatura de cada parcela.",
+    "overpayWarning": "Este pagamento passa {excess} do que falta nesta fatura ({due}). A diferença fica como crédito no cartão. Confira o valor antes de continuar.",
+    "payAnyway": "Pagar mesmo assim"
   },
   "planning": {
     "subtitle": "Previsto x realizado por categoria. No cartão, conta no mês em que a fatura vence.",
