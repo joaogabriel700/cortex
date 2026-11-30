@@ -909,6 +909,7 @@
     "discardMaybeSent": "Pode já ter chegado. Toque de novo para parar de enviar",
     "leaveTitle": "Sair com alterações não enviadas?",
     "leave": "Sair e apagar",
-    "leaveText": "Há {count} alteração(ões) esperando envio. Sair apaga-as deste aparelho."
+    "leaveText": "Há {count} alteração(ões) esperando envio. Sair apaga-as deste aparelho.",
+    "serverFailed": "O servidor falhou ao receber este item (erro {status}). Continua guardado e será enviado de novo."
   }
 }

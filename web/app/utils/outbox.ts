@@ -22,12 +22,19 @@ export interface Op {
   state: 'pending' | 'rejected'
   /** It may have reached the server. */
   attempted: boolean
+  /** Why it was refused, or the last server failure of one still waiting. */
   error?: { status: number; code: string }
+  /** Times the server failed on this operation. */
+  failures?: number
   /** The record as the server has it, after a conflict. */
   current?: Record<string, unknown>
 }
 
-export type NewOp = Omit<Op, 'key' | 'state' | 'attempted' | 'error' | 'current'>
+export type NewOp = Omit<Op, 'key' | 'state' | 'attempted' | 'error' | 'failures' | 'current'>
+
+/** The server, or the way to it, may be down: the first failures stop the whole queue. */
+const UNREACHABLE = [502, 503, 504]
+const PATIENCE = 2
 
 /** The record already has an operation that cannot be changed: it must be sent or solved first. */
 export class OutboxBusy extends Error {
@@ -149,6 +156,15 @@ export function createOutbox(
         await transport.send(op)
       } catch (error) {
         failure = error
+        if (error instanceof ApiError && error.status >= 500) {
+          // It stays waiting, visible, and goes again later with the same id and version.
+          const failures = (op.failures ?? 0) + 1
+          await lock(() => save({ ...op, failures, error: { status: error.status, code: error.code } }))
+          // One that keeps failing only holds what comes after it for the same record.
+          if (UNREACHABLE.includes(error.status) && failures <= PATIENCE) break
+          blocked.add(op.recordId)
+          continue
+        }
         // Order matters: nothing later goes before this one.
         if (isTransient(error)) break
 
@@ -190,7 +206,7 @@ export function createOutbox(
       const op = await store.get<Op>(key)
       if (!op) return
       const version = typeof op.current?.sync_version === 'number' ? op.current.sync_version : op.version
-      await save({ ...op, version, state: 'pending', attempted: false, error: undefined, current: undefined })
+      await save({ ...op, version, state: 'pending', attempted: false, error: undefined, failures: undefined, current: undefined })
     })
   }
 

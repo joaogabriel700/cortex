@@ -909,6 +909,7 @@
     "discardMaybeSent": "It may have arrived. Press again to stop sending",
     "leaveTitle": "Sign out with unsent changes?",
     "leave": "Sign out and erase",
-    "leaveText": "{count} change(s) are waiting. Signing out erases them from this device."
+    "leaveText": "{count} change(s) are waiting. Signing out erases them from this device.",
+    "serverFailed": "The server failed on this item (error {status}). It is still kept and will be sent again."
   }
 }
