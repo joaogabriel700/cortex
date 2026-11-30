@@ -117,6 +117,9 @@ class CardPurchaseWriter extends RecordWriter
         $this->stored = $current;
 
         if ($current === null) {
+            // A new purchase or refund changes what a paid invoice adds up to as well.
+            $this->guardPaidInvoices($userId, [], $this->amountsOf($userId, $id, $data, null));
+
             return;
         }
 
@@ -132,13 +135,19 @@ class CardPurchaseWriter extends RecordWriter
             throw Fields::failure([['card_id', 'currency']]);
         }
 
-        $after = [];
+        $this->guardPaidInvoices($userId, $this->amounts($userId, $current), $this->amountsOf($userId, $current->id, $data, $current));
+    }
 
-        foreach ($this->placement($userId, $current->id, $data, $current) as ['month' => $month, 'cents' => $cents]) {
-            $after["{$data['card_id']}|{$month}"] = $data['kind'] === 'refund' ? -$cents : $cents;
+    /** @return array<string, int> what the purchase would put on each invoice, by "card|month" */
+    private function amountsOf(string $userId, string $id, array $data, ?object $stored): array
+    {
+        $amounts = [];
+
+        foreach ($this->placement($userId, $id, $data, $stored) as ['month' => $month, 'cents' => $cents]) {
+            $amounts["{$data['card_id']}|{$month}"] = $data['kind'] === 'refund' ? -$cents : $cents;
         }
 
-        $this->guardPaidInvoices($userId, $this->amounts($userId, $current), $after);
+        return $amounts;
     }
 
     protected function guardDelete(object $current): void

@@ -22,6 +22,13 @@ class CardPurchaseController extends RecordController
         return $this->record($row);
     }
 
+    public function store(Request $request): JsonResponse
+    {
+        $this->confirmation($request);
+
+        return parent::store($request);
+    }
+
     public function update(Request $request, string $id): JsonResponse
     {
         $this->confirmation($request);

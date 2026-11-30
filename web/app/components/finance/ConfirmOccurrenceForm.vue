@@ -22,6 +22,10 @@ const options = computed(() =>
     .map((item) => ({ value: item.id, label: item.name })),
 )
 
+// Paid invoices a card confirmation would change: confirming again accepts.
+const paid = ref<string[]>([])
+watch(form, () => (paid.value = []))
+
 watch(open, (value) => {
   if (!value) emit('close')
 })
@@ -35,11 +39,21 @@ function save() {
   })
   if (!valid || cents === null) return
 
+  const query = paid.value.length ? { confirm_paid: 1 } : {}
+
   return run(async () => {
-    await api.request('POST', apiPath`/recurrence-occurrences/${props.occurrence.id}/confirm`, {
+    try {
+      await api.request('POST', apiPath`/recurrence-occurrences/${props.occurrence.id}/confirm`, {
+        query,
       // On a card there is no account: it becomes a purchase on the invoice of that date.
-      body: { record_id: recordId, amount_cents: cents, occurred_on: form.date, ...(props.occurrence.card_id ? {} : { account_id: form.account }) },
-    })
+        body: { record_id: recordId, amount_cents: cents, occurred_on: form.date, ...(props.occurrence.card_id ? {} : { account_id: form.account }) },
+      })
+    } catch (error) {
+      const months = paidInvoiceMonths(error)
+      if (!months) throw error
+      paid.value = months
+      return
+    }
     show(t('recurrences.confirmed'))
     emit('saved')
   })
@@ -57,9 +71,10 @@ function save() {
         <UiSelect v-if="!occurrence.card_id" v-model="form.account" :label="t(occurrence.kind === 'transfer' ? 'statement.origin' : 'statement.account')" :options="options" :error="message('account_id')" />
       </div>
       <p class="muted">{{ t(occurrence.card_id ? 'recurrences.undoCardHint' : 'recurrences.undoHint') }}</p>
+      <p v-if="paid.length" class="neg" role="alert">{{ t('cards.paidWarning', { months: paid.map((item) => monthName(item, locale)).join(', ') }) }}</p>
       <div class="modal-foot">
         <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>
-        <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t('recurrences.confirm') }}</UiButton>
+        <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t(paid.length ? 'cards.saveAnyway' : 'recurrences.confirm') }}</UiButton>
       </div>
     </form>
   </UiModal>
