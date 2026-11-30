@@ -1,6 +1,8 @@
 <?php
 
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 // owner(), as_(), taskBody() and routineBody() come from the other tests.
 
@@ -87,4 +89,21 @@ it('lists a discarded task and brings it back, only for its owner', function () 
     $browser->put("/api/v1/tasks/{$body['id']}", $fields, as_($user, ['If-Match' => $etag]))->assertOk();
     expect($browser->get('/api/v1/tasks/day')->json('data.tasks.0.id'))->toBe($body['id'])
         ->and($browser->get('/api/v1/tasks/day')->json('data.discarded'))->toBe([]);
+});
+
+it('does not bring a routine deleted before the history was kept back as missed days', function () {
+    [$user, $browser] = owner($this);
+    $body = routineBody(['start_on' => '2026-03-14']);
+    $browser->post('/api/v1/tasks', $body, as_($user))->assertCreated();
+    $browser->put("/api/v1/tasks/{$body['id']}/done", ['date' => '2026-03-16', 'done' => true], as_($user))->assertNoContent();
+    // Deleted the old way: only deleted_at, as the rows from before the column.
+    app(TenantContext::class)->run($user->id, fn () => DB::table('tasks')
+        ->where('id', $body['id'])->update(['deleted_at' => '2026-03-17 12:00:00+00']));
+
+    $history = collect($browser->get('/api/v1/tasks/day')->json('data.history'))->keyBy('date')
+        ->only(['2026-03-15', '2026-03-16', '2026-03-17'])->map(fn ($d) => [$d['done'], $d['total']])->values()->all();
+
+    expect($history)->toBe([[0, 0], [1, 1], [0, 0]])
+        ->and($browser->get('/api/v1/tasks/day?date=2026-03-15')->json('data.routines'))->toBe([])
+        ->and($browser->get('/api/v1/tasks/calendar?from=2026-03-14&to=2026-03-20')->json('data.routines.0.days'))->toBe(['2026-03-16']);
 });

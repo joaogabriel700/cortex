@@ -21,6 +21,12 @@ class TaskWriter extends RecordWriter
         return 'tasks';
     }
 
+    protected function columns(array $data): array
+    {
+        // A deletion made from now on keeps the past of a routine as it was on screen.
+        return isset($data['deleted_at']) ? $data + ['keep_history' => true] : $data;
+    }
+
     public function create(string $userId, array $input): array
     {
         return parent::create($userId, $input + array_fill_keys(self::OPTIONAL, null));
