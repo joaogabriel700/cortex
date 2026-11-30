@@ -36,7 +36,29 @@ class TaskWriter extends RecordWriter
                 : ($field === 'duration_minutes' ? (int) $current->{$field} : $current->{$field})];
         }
 
-        return parent::update($userId, $id, $ifMatch, $input);
+        $before = $this->find($userId, $id);
+        $row = parent::update($userId, $id, $ifMatch, $input);
+
+        return $before?->kind === 'routine' ? $this->keepEarlierRule($userId, $before, $row) : $row;
+    }
+
+    /** When the rule changes, the one that was valid up to yesterday is kept for those days. */
+    private function keepEarlierRule(string $userId, object $before, object $row): object
+    {
+        $rule = fn (object $task) => array_map(fn (string $field) => (string) $task->{$field}, Routine::RULE);
+        $yesterday = CarbonImmutable::parse(OccurrenceGenerator::today($userId), 'UTC')->subDay()->toDateString();
+        $history = json_decode($before->rule_history);
+        $kept = $history === [] ? '' : end($history)->until;
+
+        // Nothing to keep: same rule, no past yet, or yesterday already has its rule.
+        if ($rule($before) === $rule($row) || $before->start_on > $yesterday || $kept >= $yesterday) {
+            return $row;
+        }
+
+        $history[] = ['until' => $yesterday] + array_intersect_key((array) $before, array_flip(Routine::RULE));
+        $this->change($userId, $row, ['rule_history' => json_encode($history)], $this->nextInstant($row));
+
+        return $this->find($userId, $row->id);
     }
 
     protected function rules(?object $current): array

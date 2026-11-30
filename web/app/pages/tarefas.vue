@@ -110,13 +110,24 @@ const { show } = useToast()
 
 async function move(task: Task, column: Column) {
   if (column === 'done') return actions.mark(task, today.value, true).then(loadView)
-  if (!task.completed_on) return actions.change(task, moveChanges(task, column, today.value))
+  const erases = column === 'inbox' && !!task.due_on
+  if (!task.completed_on) return reschedule(task, moveChanges(task, column, today.value), erases, 'tasks.movedToInbox')
   // Leaving "done": reopen first, then change the record the server has now.
+  let moved: Task | null = null
   await actions.write(task.id, async () => {
     await api.request('PUT', apiPath`/tasks/${task.id}/done`, { body: { date: today.value, done: false } })
     const fresh = (await api.request<{ data: Task[] }>('GET', '/tasks', { fresh: true })).data.find((item) => item.id === task.id)
-    if (fresh) await api.request('PUT', apiPath`/tasks/${task.id}`, { body: { ...taskBody(fresh), ...moveChanges(fresh, column, today.value) }, version: fresh.sync_version })
+    if (fresh) moved = (await api.request<{ data: Task }>('PUT', apiPath`/tasks/${task.id}`, { body: { ...taskBody(fresh), ...moveChanges(fresh, column, today.value) }, version: fresh.sync_version })).data
   })
+  if (moved && erases) offerUndo(task, moved, 'tasks.movedToInbox')
+}
+
+/** Puts back the date, time and column the record had before. */
+function offerUndo(before: Task, after: Task, message: string) {
+  const back: Partial<TaskFields> = {
+    due_on: before.due_on, start_time: before.start_time, duration_minutes: before.duration_minutes, board_stage: before.board_stage,
+  }
+  show(t(message), { action: { label: t('common.undo'), run: () => void reschedule(after, back, false) } })
 }
 
 async function addCard(title: string, column: Column) {
@@ -129,15 +140,12 @@ async function addCard(title: string, column: Column) {
 }
 
 /** Every move on the calendar can be undone from its notice. */
-async function reschedule(task: Task, changes: Partial<TaskFields>, undo: boolean) {
+async function reschedule(task: Task, changes: Partial<TaskFields>, undo: boolean, message = 'tasks.scheduled') {
   let after: Task | null = null
   await actions.write(task.id, async () => {
     after = (await api.request<{ data: Task }>('PUT', apiPath`/tasks/${task.id}`, { body: { ...taskBody(task), ...changes }, version: task.sync_version })).data
   })
-  if (!after || !undo) return
-  const back: Partial<TaskFields> = { due_on: task.due_on, start_time: task.start_time, duration_minutes: task.duration_minutes }
-  const current: Task = after
-  show(t('tasks.scheduled'), { action: { label: t('common.undo'), run: () => void reschedule(current, back, false) } })
+  if (after && undo) offerUndo(task, after, message)
 }
 
 const at = (value: string) => new Date(`${value}T12:00:00Z`)
@@ -191,7 +199,7 @@ const level = (item: { done: number; total: number }) => (item.total ? 0.12 + (0
         </NuxtLink>
         <TasksItems :routines="shown(day.routines)" :tasks="shown(day.tasks)" :date="date" :today="day.today" :busy="busy"
           @mark="(task, done) => actions.mark(task, date, done)" @reschedule="(task, to) => actions.change(task, { due_on: to })"
-          @discard="(task) => actions.change(task, { discarded_at: new Date().toISOString() })" @edit="(task) => open(task)" />
+          @discard="actions.discard" @edit="(task) => open(task)" />
         <p v-if="!shown(day.routines).length && !shown(day.tasks).length" class="muted">{{ t('tasks.emptyDay') }}</p>
         <form class="add-row" @submit.prevent="add">
           <Plus :size="16" aria-hidden="true" />
@@ -199,6 +207,19 @@ const level = (item: { done: number; total: number }) => (item.total ? 0.12 + (0
           <UiButton v-if="quick.trim()" type="submit" size="sm" :disabled="!online">{{ t('tasks.add') }}</UiButton>
         </form>
       </div>
+
+      <details v-if="day.discarded?.length" class="discarded">
+        <summary>{{ t('tasks.discardedList', { count: day.discarded.length }) }}</summary>
+        <ul class="card entity-list" role="list">
+          <li v-for="item in day.discarded" :key="item.id" class="entity archived">
+            <div class="grow">
+              <div class="name">{{ item.title }}</div>
+              <div class="meta">{{ [item.area, item.due_on ? formatDate(item.due_on, locale) : ''].filter(Boolean).join(' · ') }}</div>
+            </div>
+            <UiButton variant="ghost" size="sm" :disabled="!online || busy === item.id" :label="t('tasks.restoreName', { title: item.title })" @press="actions.restore(item)">{{ t('tasks.restore') }}</UiButton>
+          </li>
+        </ul>
+      </details>
 
       <template v-if="data.routines.length">
         <h2 class="t-h3 section-title">{{ t('tasks.history') }}</h2>

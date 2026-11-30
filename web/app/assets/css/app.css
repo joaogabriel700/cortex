@@ -193,3 +193,5 @@ button.mo-item { cursor: pointer; }
 .mo-item.interview { background: color-mix(in srgb, var(--mod-carreira) 22%, var(--surface-1)); }
 .mo-dot { width: 6px; height: 6px; margin: 0 auto; border-radius: 50%; background: var(--mod-tarefas); }
 @media (max-width: 760px) { .mo-day { min-height: 48px; align-items: center; } .tg-row { grid-template-columns: 40px repeat(var(--days), minmax(0, 1fr)); } }
+.discarded { margin-top: var(--s-3); }
+.discarded summary { cursor: pointer; color: var(--text-2); }

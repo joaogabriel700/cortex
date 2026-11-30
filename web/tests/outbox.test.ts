@@ -96,6 +96,46 @@ describe('offline queue', () => {
     expect(await outbox.list('ana')).toHaveLength(1)
   })
 
+  it('does not let one failing item hold the others, and keeps it to send once', async () => {
+    const outbox = createOutbox(memoryStore())
+    const remote = server()
+    let broken = true
+    const transport: Transport = {
+      ...remote.transport,
+      send: async (item) => {
+        if (broken && item.recordId === 'r1') throw new ApiError(500, 'internal_error')
+        return remote.transport.send(item)
+      },
+    }
+    await outbox.add(op('tx_create', 'r1'))
+    await outbox.add(op('tx_create', 'r2'))
+    expect(await outbox.flush('ana', transport)).toEqual({ sent: 1 })
+    const [stuck] = await outbox.list('ana')
+    expect([stuck!.recordId, stuck!.state, stuck!.error!.status, remote.records.has('r2')]).toEqual(['r1', 'pending', 500, true])
+    broken = false
+    await outbox.flush('ana', transport)
+    expect([[...remote.records.keys()].sort(), await outbox.list('ana')]).toEqual([['r1', 'r2'], []])
+  })
+
+  it('waits while the server is unreachable, but not forever for the same item', async () => {
+    const outbox = createOutbox(memoryStore())
+    const sent: string[] = []
+    const transport: Transport = {
+      read: async () => null,
+      send: async (item) => {
+        if (item.recordId === 'r1') throw new ApiError(503, 'temporarily_unavailable')
+        sent.push(item.recordId)
+      },
+    }
+    await outbox.add(op('tx_create', 'r1'))
+    await outbox.add(op('tx_create', 'r2'))
+    await outbox.flush('ana', transport)
+    await outbox.flush('ana', transport)
+    expect(sent).toEqual([])
+    await outbox.flush('ana', transport)
+    expect([sent, (await outbox.list('ana')).map((item) => item.recordId)]).toEqual([['r2'], ['r1']])
+  })
+
   it('keeps only the last mark of a day, and each account to itself', async () => {
     const outbox = createOutbox(memoryStore())
     const mark = (date: string, done: boolean) => op('task_done', 't1', { body: { date, done } })

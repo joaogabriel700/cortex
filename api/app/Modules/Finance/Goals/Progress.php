@@ -38,7 +38,7 @@ class Progress
         $until = $goal->target_date ?? $today;
 
         foreach ($tasks->where('kind', 'routine') as $routine) {
-            [$done, $total] = $this->habit($routine, max($since, $routine->start_on), $until, $today);
+            [$done, $total] = $this->habit($routine, max($since, Routine::startOf($routine)), $until, $today);
             $kept += $done;
             $expected += $total;
         }

@@ -782,7 +782,14 @@
     "longer": "duration +15",
     "startTime": "Time",
     "duration": "Duration (min)",
-    "noDateHint": "Without a date it goes to the inbox of the board."
+    "noDateHint": "Without a date it goes to the inbox of the board.",
+    "movedToInbox": "Moved to the inbox, without date or time",
+    "deletedBadge": "Deleted",
+    "deletedRoutine": "Deleted routine: this day is kept as history only.",
+    "discarded": "Task discarded",
+    "discardedList": "Discarded ({count})",
+    "restore": "Restore",
+    "restoreName": "Restore {title}"
   },
   "studies": {
     "subtitle": "Courses and concepts, with spaced review.",
@@ -926,6 +933,7 @@
     "discardMaybeSent": "It may have arrived. Press again to stop sending",
     "leaveTitle": "Sign out with unsent changes?",
     "leave": "Sign out and erase",
-    "leaveText": "{count} change(s) are waiting. Signing out erases them from this device."
+    "leaveText": "{count} change(s) are waiting. Signing out erases them from this device.",
+    "serverFailed": "The server failed on this item (error {status}). It is still kept and will be sent again."
   }
 }

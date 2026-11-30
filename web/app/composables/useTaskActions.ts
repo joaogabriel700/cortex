@@ -30,5 +30,19 @@ export function useTaskActions(reload: () => Promise<unknown>) {
   const change = (task: Task, changes: Partial<TaskFields>) =>
     write(task.id, () => api.request('PUT', apiPath`/tasks/${task.id}`, { body: { ...taskBody(task), ...changes }, version: task.sync_version }))
 
-  return { busy, mark, change, write }
+  /** Discarding can be undone from its notice; later, the list of discarded ones brings it back. */
+  async function discard(task: Task) {
+    let after: Task | null = null
+    await write(task.id, async () => {
+      after = (await api.request<{ data: Task }>('PUT', apiPath`/tasks/${task.id}`, {
+        body: { ...taskBody(task), discarded_at: new Date().toISOString() }, version: task.sync_version,
+      })).data
+    })
+    const current = after as Task | null
+    if (current) show(t('tasks.discarded'), { tone: 'info', action: { label: t('common.undo'), run: () => void restore(current) } })
+  }
+
+  const restore = (task: Task) => change(task, { discarded_at: null })
+
+  return { busy, mark, change, discard, restore, write }
 }

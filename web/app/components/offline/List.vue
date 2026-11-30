@@ -35,6 +35,7 @@ const rejected = computed(() => props.ops.filter((op) => op.state === 'rejected'
             <span class="badge" :class="op.state === 'rejected' ? 'badge-danger' : 'badge-warning'">{{ t(op.state === 'rejected' ? 'offline.rejected' : 'offline.waiting') }}</span>
           </div>
           <div class="meta">{{ [op.label.date ? formatDate(op.label.date, locale) : '', amount(op)].filter(Boolean).join(' · ') }}</div>
+          <p v-if="op.state === 'pending' && op.error" class="neg">{{ t('offline.serverFailed', { status: op.error.status }) }}</p>
           <p v-if="op.state === 'rejected'" class="neg">{{ reason(op) }} <template v-if="conflict(op)">{{ theirs(op) }}</template></p>
           <div class="row-wrap">
             <UiButton v-if="op.state === 'rejected' && !(op.kind === 'tx_create' && conflict(op)) && !(conflict(op) && !op.current)" variant="secondary" size="sm" @press="queue.retry(op.key)">
