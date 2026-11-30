@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ApiError } from '~/utils/api-client'
-import { Trash2 } from '@lucide/vue'
+import { CalendarDays, Pencil, Trash2 } from '@lucide/vue'
 
-const props = defineProps<{ invoiceId: string; card: Card; accounts: Account[]; today: string }>()
+const props = defineProps<{ invoiceId: string; card: Card; cards: Card[]; categories: Category[]; accounts: Account[]; today: string }>()
 const emit = defineEmits<{ changed: []; close: [] }>()
 
 const { t, locale } = useI18n()
@@ -88,6 +88,25 @@ function pay() {
 
 // ---------------------------------------------------------------- delete a purchase or a payment
 const removing = ref<string | null>(null)
+// A removal that touches paid invoices waits for one more answer.
+const paidRemoval = shallowRef<{ path: string; version: number; months: string[] } | null>(null)
+
+async function erase(path: string, version: number, confirmed = false) {
+  try {
+    await api.request('DELETE', path, { version, query: confirmed ? { confirm_paid: 1 } : {} })
+    show(t('cards.removed'), { tone: 'info' })
+  } catch (error) {
+    const months = paidInvoiceMonths(error)
+    if (months) {
+      paidRemoval.value = { path, version, months }
+      return
+    }
+    show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
+  }
+  paidRemoval.value = null
+  await load({ silent: true })
+  emit('changed')
+}
 
 /** The second press confirms: the whole purchase goes, in every invoice. */
 async function remove(path: string, version: number, key: string) {
@@ -96,14 +115,60 @@ async function remove(path: string, version: number, key: string) {
     return
   }
   removing.value = null
+  await erase(path, version)
+}
+
+// ---------------------------------------------------------------- edit a purchase
+const editing = shallowRef<Purchase | null>(null)
+
+async function edit(purchaseId: string) {
   try {
-    await api.request('DELETE', path, { version })
-    show(t('cards.removed'), { tone: 'info' })
+    editing.value = (await api.request<{ data: Purchase }>('GET', apiPath`/card-purchases/${purchaseId}`, { fresh: true })).data
   } catch (error) {
     show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
   }
+}
+
+async function edited() {
+  editing.value = null
   await load({ silent: true })
   emit('changed')
+}
+
+// ---------------------------------------------------------------- dates of this invoice
+const dating = ref(false)
+const dates = reactive({ closing: '', due: '' })
+
+function startDates() {
+  reset()
+  dates.closing = data.value!.closing_date
+  dates.due = data.value!.due_date
+  dating.value = true
+}
+
+function saveDates() {
+  const valid = check({
+    closing_date: !dates.closing && 'dateRequired',
+    due_date: !dates.due ? 'dateRequired' : dates.due < dates.closing && 'out_of_range',
+  })
+  if (!valid) return
+
+  return run(async () => {
+    try {
+      await api.request('PUT', apiPath`/card-invoices/${props.invoiceId}`, {
+        body: { closing_date: dates.closing, due_date: dates.due },
+        version: data.value!.sync_version,
+      })
+    } catch (error) {
+      // Changed elsewhere: show what is there now, so the next try starts from it.
+      if (error instanceof ApiError && error.status === 412) await load({ silent: true })
+      throw error
+    }
+    show(t('cards.datesSaved'))
+    dating.value = false
+    await load({ silent: true })
+    emit('changed')
+  })
 }
 </script>
 
@@ -122,6 +187,20 @@ async function remove(path: string, version: number, key: string) {
       </div>
       <p v-if="data.previous_balance_cents !== 0" class="muted">{{ t('cards.previous', { amount: money(data.previous_balance_cents) }) }}</p>
 
+      <form v-if="dating" class="form" novalidate @submit.prevent="saveDates">
+        <FinanceFormFailure :failure="failure" />
+        <p class="muted">{{ t('cards.datesHint') }}</p>
+        <div class="two">
+          <UiField v-model="dates.closing" type="date" :label="t('cards.closingDate')" :error="message('closing_date')" />
+          <UiField v-model="dates.due" type="date" :label="t('cards.dueDate')" :error="message('due_date')" />
+        </div>
+        <div class="modal-foot">
+          <UiButton variant="ghost" :disabled="busy" @press="dating = false">{{ t('common.cancel') }}</UiButton>
+          <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t('common.save') }}</UiButton>
+        </div>
+      </form>
+      <UiButton v-else-if="!paying" variant="ghost" size="sm" :disabled="!online" @press="startDates"><CalendarDays aria-hidden="true" />{{ t('cards.adjustDates') }}</UiButton>
+
       <form v-if="paying" class="form" novalidate @submit.prevent="pay">
         <FinanceFormFailure :failure="failure" />
         <UiField v-model="form.amount" :label="t('statement.amount')" prefix="R$" inputmode="decimal" :error="message('amount_cents')" />
@@ -134,7 +213,7 @@ async function remove(path: string, version: number, key: string) {
           <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t('cards.confirmPayment') }}</UiButton>
         </div>
       </form>
-      <UiButton v-else-if="data.remaining_cents > 0" variant="primary" :disabled="!online" @press="startPayment">{{ t('cards.pay') }}</UiButton>
+      <UiButton v-else-if="!dating && data.remaining_cents > 0" variant="primary" :disabled="!online" @press="startPayment">{{ t('cards.pay') }}</UiButton>
 
       <ul class="entity-list" role="list">
         <li v-for="item in data.items" :key="`${item.purchase_id}-${item.number}`" class="entity">
@@ -148,6 +227,9 @@ async function remove(path: string, version: number, key: string) {
           </div>
           <div class="val num">{{ item.kind === 'refund' ? '− ' : '' }}{{ money(item.amount_cents) }}</div>
           <div class="acts">
+            <UiButton variant="ghost" size="sm" icon-only :disabled="!online" :label="t('cards.editPurchase')" @press="edit(item.purchase_id)">
+              <Pencil aria-hidden="true" />
+            </UiButton>
             <UiButton variant="ghost" size="sm" :icon-only="removing !== item.purchase_id" :disabled="!online" :label="t(removing === item.purchase_id ? 'cards.removePurchaseConfirm' : 'cards.removePurchase')" @press="remove(apiPath`/card-purchases/${item.purchase_id}`, item.purchase_sync_version, item.purchase_id)">
               <Trash2 aria-hidden="true" /><span v-if="removing === item.purchase_id">{{ t(item.installment_count > 1 ? 'cards.removeAll' : 'common.delete') }}</span>
             </UiButton>
@@ -168,4 +250,8 @@ async function remove(path: string, version: number, key: string) {
       </ul>
     </template>
   </UiModal>
+  <FinancePurchaseForm v-if="editing" :key="`${editing.id}-${editing.sync_version}`" :record="editing" :card="card" :cards="cards" :categories="categories" :today="today" @saved="edited" @close="editing = null" />
+  <UiConfirm v-if="paidRemoval" :title="t('cards.paidRemoveTitle')" :confirm="t('cards.removeAnyway')" danger @confirm="erase(paidRemoval.path, paidRemoval.version, true)" @cancel="paidRemoval = null">
+    {{ t('cards.paidRemoveText', { months: paidRemoval.months.map((item) => monthName(item, locale)).join(', ') }) }}
+  </UiConfirm>
 </template>

@@ -120,6 +120,8 @@
     }
   },
   "errors": {
+    "card_has_history": "Este cartão tem compras, pagamentos ou recorrentes. Arquive em vez de excluir: o histórico continua.",
+    "paid_invoice_change": "Isso altera uma fatura já paga. Confirme para continuar.",
     "conflictTitle": "Mudou em outro aparelho",
     "conflict": "Este registro mudou depois que você abriu. Recarregue para ver a versão atual.",
     "gone": "Este registro não existe mais. Recarregue a lista.",
@@ -420,6 +422,22 @@
     "paidMonthWarning": "Este mês já foi pago. Com a mudança pode aparecer outro vencimento neste mês; se for o caso, pule-o."
   },
   "cards": {
+    "card": "Cartão",
+    "editPurchase": "Editar compra",
+    "purchaseUpdated": "Compra atualizada",
+    "paidWarning": "Isso muda o valor de fatura já paga ou com pagamento ({months}). Os pagamentos continuam; a diferença passa para o saldo das faturas.",
+    "saveAnyway": "Salvar mesmo assim",
+    "paidRemoveTitle": "Excluir compra de fatura paga?",
+    "paidRemoveText": "Isso muda o valor de fatura já paga ou com pagamento ({months}). A compra sai de todas as faturas; os pagamentos continuam e viram crédito.",
+    "removeAnyway": "Excluir mesmo assim",
+    "adjustDates": "Ajustar datas",
+    "datesHint": "Vale só para esta fatura. As parcelas já lançadas não mudam de fatura.",
+    "closingDate": "Fechamento",
+    "dueDate": "Vencimento",
+    "datesSaved": "Datas da fatura atualizadas",
+    "delete": "Excluir cartão",
+    "deleteConfirm": "Toque de novo para excluir",
+    "deleted": "Cartão excluído",
     "subtitle": "Faturas, compras parceladas e pagamentos.",
     "new": "Novo cartão",
     "edit": "Editar cartão",

@@ -44,7 +44,8 @@ watch(chosen, () => {
 })
 // The first card opens by itself; "Hoje" links to one with ?cartao=.
 watch(cards, (list) => {
-  if (!chosen.value && list.length) chosen.value = list.find((item) => item.id === route.query.cartao)?.id ?? list[0]!.id
+  // Also after the chosen card was deleted.
+  if (!list.some((item) => item.id === chosen.value)) chosen.value = list.find((item) => item.id === route.query.cartao)?.id ?? list[0]?.id ?? null
 })
 
 const editor = useEditor<CardSummary>()
@@ -72,8 +73,7 @@ async function reopen() {
 }
 
 const money = (cents: number, currency = 'BRL') => formatMoney(cents, locale.value, currency)
-const month = (reference: string) =>
-  new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${reference}T12:00:00Z`))
+const month = (reference: string) => monthName(reference, locale.value)
 </script>
 
 <template>
@@ -133,6 +133,6 @@ const month = (reference: string) =>
 
     <FinanceCardForm v-if="editing && data" :key="editing.key" :record="editing.record" :accounts="data.accounts" @saved="saved" @close="editor.close()" @reload="reopen" />
     <FinancePurchaseForm v-if="buying && data" :key="buying.id" :card="buying" :categories="data.categories" :today="today" @saved="saved" @close="buying = null" />
-    <FinanceInvoiceModal v-if="viewing && chosenCard && data" :key="viewing" :invoice-id="viewing" :card="chosenCard" :accounts="data.accounts" :today="today" @changed="refresh" @close="viewing = null" />
+    <FinanceInvoiceModal v-if="viewing && chosenCard && data" :key="viewing" :invoice-id="viewing" :card="chosenCard" :cards="cards" :categories="data.categories" :accounts="data.accounts" :today="today" @changed="refresh" @close="viewing = null" />
   </div>
 </template>

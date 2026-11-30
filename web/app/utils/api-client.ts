@@ -22,6 +22,8 @@ export class ApiError extends Error {
     readonly requestId?: string,
     /** Seconds, from Retry-After. */
     readonly retryAfter?: number,
+    /** The whole problem document, for the members only some codes have. */
+    readonly problem: Record<string, unknown> = {},
   ) {
     super(code)
   }
@@ -96,6 +98,7 @@ export async function toApiError(response: Response): Promise<ApiError> {
     Array.isArray(body.errors) ? (body.errors as FieldError[]) : [],
     text(body.request_id),
     Number.isFinite(retryAfter) ? retryAfter : undefined,
+    body,
   )
 }
 

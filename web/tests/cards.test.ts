@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { forgetPayment, paymentAttempt, purchaseBody, visibleInvoices, type Invoice, type PurchaseDraft } from '../app/utils/cards'
+import { ApiError } from '../app/utils/api-client'
+import { forgetPayment, paidInvoiceMonths, paymentAttempt, purchaseBody, purchaseEdit, visibleInvoices, type Purchase, type Invoice, type PurchaseDraft } from '../app/utils/cards'
 import { recurrenceBody, type RecurrenceDraft } from '../app/utils/recurrence'
 
 const draft: PurchaseDraft = {
@@ -11,6 +12,17 @@ describe('cards', () => {
   it('sends the sum of the installments still to come', () => {
     expect(purchaseBody(draft)).toMatchObject({ total_cents: 10000, installment_count: 12, first_installment_number: 5, category_id: null })
     expect(purchaseBody({ ...draft, amount_is: 'installment' }).total_cents).toBe(80000)
+  })
+
+  it('keeps the links of the purchase being edited', () => {
+    const stored = { recurrence_occurrence_id: 'o', plan_item_id: null } as Purchase
+    expect(purchaseEdit(draft, stored)).toMatchObject({ recurrence_occurrence_id: 'o', plan_item_id: null, total_cents: 10000 })
+  })
+
+  it('reads which paid invoices a refused change would touch', () => {
+    const refused = new ApiError(409, 'paid_invoice_change', undefined, [], undefined, undefined, { invoices: [{ reference_month: '2026-03-01' }] })
+    expect(paidInvoiceMonths(refused)).toEqual(['2026-03-01'])
+    expect(paidInvoiceMonths(new ApiError(409, 'write_rejected'))).toBeNull()
   })
 
   it('reuses the payment id until the invoice shows it', () => {

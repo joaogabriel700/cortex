@@ -120,6 +120,8 @@
     }
   },
   "errors": {
+    "card_has_history": "This card has purchases, payments or recurring entries. Archive it instead: the history stays.",
+    "paid_invoice_change": "This changes a paid invoice. Confirm to continue.",
     "conflictTitle": "Changed on another device",
     "conflict": "This record changed after you opened it. Reload to see the current version.",
     "gone": "This record no longer exists. Reload the list.",
@@ -420,6 +422,22 @@
     "paidMonthWarning": "This month is already paid. The change may add another due date this month; skip it if so."
   },
   "cards": {
+    "card": "Card",
+    "editPurchase": "Edit purchase",
+    "purchaseUpdated": "Purchase updated",
+    "paidWarning": "This changes the amount of an invoice that is paid or has a payment ({months}). Payments stay; the difference moves to the invoice balances.",
+    "saveAnyway": "Save anyway",
+    "paidRemoveTitle": "Delete a purchase of a paid invoice?",
+    "paidRemoveText": "This changes the amount of an invoice that is paid or has a payment ({months}). The purchase leaves every invoice; payments stay and become credit.",
+    "removeAnyway": "Delete anyway",
+    "adjustDates": "Adjust dates",
+    "datesHint": "Only for this invoice. Installments already on it do not move.",
+    "closingDate": "Closing date",
+    "dueDate": "Due date",
+    "datesSaved": "Invoice dates updated",
+    "delete": "Delete card",
+    "deleteConfirm": "Press again to delete",
+    "deleted": "Card deleted",
     "subtitle": "Invoices, installment purchases and payments.",
     "new": "New card",
     "edit": "Edit card",
