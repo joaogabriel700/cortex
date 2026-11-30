@@ -70,3 +70,21 @@ it('keeps the past of a routine when it is edited or deleted', function () {
         ->and($browser->get('/api/v1/tasks/day?date=2026-03-17')->json('data.routines.0.deleted_at'))->not->toBeNull()
         ->and($browser->get('/api/v1/tasks/calendar?from=2026-03-18&to=2026-03-29')->json('data.routines'))->toBe([]);
 });
+
+it('lists a discarded task and brings it back, only for its owner', function () {
+    [$user, $browser] = owner($this);
+    $body = taskBody();
+    $etag = $browser->post('/api/v1/tasks', $body, as_($user))->assertCreated()->headers->get('ETag');
+    $fields = collect($body)->except('id')->all();
+    $etag = $browser->put("/api/v1/tasks/{$body['id']}", ['discarded_at' => '2026-03-18T15:00:00Z'] + $fields, as_($user, ['If-Match' => $etag]))
+        ->assertOk()->headers->get('ETag');
+
+    expect($browser->get('/api/v1/tasks/day')->json('data.tasks'))->toBe([])
+        ->and($browser->get('/api/v1/tasks/day')->json('data.discarded.0.id'))->toBe($body['id']);
+    [, $other] = owner($this);
+    expect($other->get('/api/v1/tasks/day')->json('data.discarded'))->toBe([]);
+
+    $browser->put("/api/v1/tasks/{$body['id']}", $fields, as_($user, ['If-Match' => $etag]))->assertOk();
+    expect($browser->get('/api/v1/tasks/day')->json('data.tasks.0.id'))->toBe($body['id'])
+        ->and($browser->get('/api/v1/tasks/day')->json('data.discarded'))->toBe([]);
+});

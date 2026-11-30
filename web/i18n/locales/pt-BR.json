@@ -767,7 +767,11 @@
     "noDateHint": "Sem data, vai para a Caixa de entrada do quadro.",
     "movedToInbox": "Foi para a Caixa de entrada, sem data nem horário",
     "deletedBadge": "Excluída",
-    "deletedRoutine": "Rotina excluída: este dia fica só como histórico."
+    "deletedRoutine": "Rotina excluída: este dia fica só como histórico.",
+    "discarded": "Tarefa descartada",
+    "discardedList": "Descartadas ({count})",
+    "restore": "Recuperar",
+    "restoreName": "Recuperar {title}"
   },
   "studies": {
     "subtitle": "Cursos e conceitos, com revisão espaçada.",

@@ -199,7 +199,7 @@ const level = (item: { done: number; total: number }) => (item.total ? 0.12 + (0
         </NuxtLink>
         <TasksItems :routines="shown(day.routines)" :tasks="shown(day.tasks)" :date="date" :today="day.today" :busy="busy"
           @mark="(task, done) => actions.mark(task, date, done)" @reschedule="(task, to) => actions.change(task, { due_on: to })"
-          @discard="(task) => actions.change(task, { discarded_at: new Date().toISOString() })" @edit="(task) => open(task)" />
+          @discard="actions.discard" @edit="(task) => open(task)" />
         <p v-if="!shown(day.routines).length && !shown(day.tasks).length" class="muted">{{ t('tasks.emptyDay') }}</p>
         <form class="add-row" @submit.prevent="add">
           <Plus :size="16" aria-hidden="true" />
@@ -207,6 +207,19 @@ const level = (item: { done: number; total: number }) => (item.total ? 0.12 + (0
           <UiButton v-if="quick.trim()" type="submit" size="sm" :disabled="!online">{{ t('tasks.add') }}</UiButton>
         </form>
       </div>
+
+      <details v-if="day.discarded?.length" class="discarded">
+        <summary>{{ t('tasks.discardedList', { count: day.discarded.length }) }}</summary>
+        <ul class="card entity-list" role="list">
+          <li v-for="item in day.discarded" :key="item.id" class="entity archived">
+            <div class="grow">
+              <div class="name">{{ item.title }}</div>
+              <div class="meta">{{ [item.area, item.due_on ? formatDate(item.due_on, locale) : ''].filter(Boolean).join(' · ') }}</div>
+            </div>
+            <UiButton variant="ghost" size="sm" :disabled="!online || busy === item.id" :label="t('tasks.restoreName', { title: item.title })" @press="actions.restore(item)">{{ t('tasks.restore') }}</UiButton>
+          </li>
+        </ul>
+      </details>
 
       <template v-if="data.routines.length">
         <h2 class="t-h3 section-title">{{ t('tasks.history') }}</h2>

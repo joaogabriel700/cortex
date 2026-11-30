@@ -65,7 +65,7 @@ const billName = (bill: Bill) =>
         <div class="card">
           <TasksItems compact :routines="dayTasks.routines" :tasks="dayTasks.tasks" :date="data.today" :today="data.today" :busy="busy"
             @mark="(task, done) => actions.mark(task, data!.today, done)" @reschedule="(task, to) => actions.change(task, { due_on: to })"
-            @discard="(task) => actions.change(task, { discarded_at: new Date().toISOString() })" />
+            @discard="actions.discard" />
           <p v-if="!dayTasks.routines.length && !dayTasks.tasks.length" class="muted">{{ t('tasks.emptyDay') }}</p>
           <NuxtLink to="/tarefas">{{ t('today.seeTasks') }}</NuxtLink>
         </div>

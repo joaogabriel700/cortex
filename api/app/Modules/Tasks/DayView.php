@@ -12,6 +12,8 @@ class DayView
 {
     private const HISTORY_DAYS = 35;
 
+    private const DISCARDED_SHOWN = 50;
+
     public function __construct(private readonly TaskWriter $writer) {}
 
     public function of(string $userId, string $date, string $today): array
@@ -27,6 +29,9 @@ class DayView
             'today' => $today,
             'routines' => $this->routinesOf($routines, $done, $date, $today),
             'tasks' => $this->onceOf($once, $date, $today),
+            // The latest discarded ones, to bring one back.
+            'discarded' => $tasks->where('kind', 'once')->whereNotNull('discarded_at')->sortByDesc('discarded_at')
+                ->take(self::DISCARDED_SHOWN)->map($this->writer->toArray(...))->values()->all(),
             // Interviews show up with the tasks of their day.
             'interviews' => Interviews::between($userId, $date, $date),
             'week' => array_map(function (int $i) use ($monday, $once, $routines, $done, $today) {
