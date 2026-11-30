@@ -37,15 +37,16 @@ const frequency = (item: RoutineTask) =>
 <template>
   <ul class="entity-list" role="list">
     <li v-for="item in shownRoutines" :key="item.id" class="entity task" :class="item.done && 'done'">
-      <button type="button" role="checkbox" class="check habit" :aria-checked="item.done" :aria-label="item.title" :disabled="future || busy === item.id" @click="emit('mark', item, !item.done)"><Check aria-hidden="true" /></button>
+      <button type="button" role="checkbox" class="check habit" :aria-checked="item.done" :aria-label="item.title" :disabled="future || !!item.deleted_at || busy === item.id" @click="emit('mark', item, !item.done)"><Check aria-hidden="true" /></button>
       <div class="grow">
         <div class="name title">{{ item.title }}</div>
         <div class="meta">
+          <span v-if="item.deleted_at" class="badge badge-neutral">{{ t('tasks.deletedBadge') }}</span>
           {{ frequency(item) }}<template v-if="item.area"> · {{ item.area }}</template>
           <span v-if="item.streak" class="streak"><Flame :size="13" aria-hidden="true" />{{ t(item.frequency === 'weekly_count' ? 'tasks.streakWeeks' : 'tasks.streak', { count: item.streak }, item.streak) }}</span>
         </div>
       </div>
-      <div v-if="!compact" class="acts"><UiButton variant="ghost" size="sm" icon-only :label="t('common.editName', { name: item.title })" @press="emit('edit', item)"><Pencil aria-hidden="true" /></UiButton></div>
+      <div v-if="!compact && !item.deleted_at" class="acts"><UiButton variant="ghost" size="sm" icon-only :label="t('common.editName', { name: item.title })" @press="emit('edit', item)"><Pencil aria-hidden="true" /></UiButton></div>
     </li>
     <li v-for="item in shownTasks" :key="item.id" class="entity task" :class="item.done && 'done'">
       <button type="button" role="checkbox" class="check" :aria-checked="item.done" :aria-label="item.title" :disabled="future || item.moved || busy === item.id" @click="emit('mark', item, !item.done)"><Check aria-hidden="true" /></button>

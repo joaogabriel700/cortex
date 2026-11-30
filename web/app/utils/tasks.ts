@@ -24,7 +24,8 @@ export interface TaskFields {
 
 export type Task = Synced & TaskFields
 export type OnceTask = Task & { done: boolean; late: boolean; moved: boolean }
-export type RoutineTask = Task & { done: boolean; week_done: number; streak: number }
+/** `deleted_at` set: a past day of a routine that was deleted, only to look at. */
+export type RoutineTask = Task & { done: boolean; week_done: number; streak: number; deleted_at?: string | null }
 
 export interface Day {
   date: string

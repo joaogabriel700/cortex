@@ -42,7 +42,8 @@ const entries = computed(() => {
   }
   for (const routine of data.routines) {
     for (const day of days.value) {
-      if (routineOn(routine, day)) push({ key: `${routine.id}|${day}`, kind: 'routine', date: day, title: routine.title, time: routine.start_time, minutes: routine.duration_minutes ?? DEFAULT_MINUTES, done: routine.done_dates.includes(day), task: routine })
+      // An answer saved before has no `days`: the current rule is used.
+      if (routine.days ? routine.days.includes(day) : routineOn(routine, day)) push({ key: `${routine.id}|${day}`, kind: 'routine', date: day, title: routine.title, time: routine.start_time, minutes: routine.duration_minutes ?? DEFAULT_MINUTES, done: routine.done_dates.includes(day), task: routine })
     }
   }
   for (const item of data.interviews) {
@@ -257,7 +258,8 @@ function openDay(day: string) {
 
     <UiModal v-if="selected" :key="selected.key" :open="true" :title="selected.title" @update:open="openKey = ''">
       <p class="muted">{{ [format(selected.date, { weekday: 'long', day: 'numeric', month: 'long' }), selected.time, t(`tasks.layer.${selected.kind}`), selected.task?.area].filter(Boolean).join(' · ') }}</p>
-      <template v-if="selected.task">
+      <p v-if="selected.task && 'deleted_at' in selected.task && selected.task.deleted_at" class="muted">{{ t('tasks.deletedRoutine') }}</p>
+      <template v-else-if="selected.task">
         <p v-if="selected.kind === 'routine'" class="muted">{{ t('tasks.routineHint') }}</p>
         <div class="row-wrap">
           <UiButton size="sm" variant="primary" :disabled="selected.date > today || busy === selected.task.id" @press="emit('mark', selected.task, selected.date, !selected.done)">{{ t(selected.done ? 'tasks.reopen' : 'tasks.complete') }}</UiButton>

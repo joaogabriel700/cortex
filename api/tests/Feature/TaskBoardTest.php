@@ -41,3 +41,32 @@ it('shows the calendar only to its owner', function () {
     $data = $other->get('/api/v1/tasks/calendar?from=2026-03-16&to=2026-03-22')->assertOk()->json('data');
     expect([$data['tasks'], $data['routines'], $data['unscheduled']])->toBe([[], [], []]);
 });
+
+it('keeps the past of a routine when it is edited or deleted', function () {
+    [$user, $browser] = owner($this);
+    $body = routineBody(['start_on' => '2026-03-16']);
+    $etag = $browser->post('/api/v1/tasks', $body, as_($user))->assertCreated()->headers->get('ETag');
+    foreach (['2026-03-16', '2026-03-17'] as $date) {
+        $browser->put("/api/v1/tasks/{$body['id']}/done", ['date' => $date, 'done' => true], as_($user))->assertNoContent();
+    }
+    $past = fn () => collect($browser->get('/api/v1/tasks/day')->json('data.history'))->keyBy('date')
+        ->only(['2026-03-15', '2026-03-16', '2026-03-17'])->map(fn ($d) => [$d['done'], $d['total']])->values()->all();
+    $before = [[0, 0], [1, 1], [1, 1]];
+    expect($past())->toBe($before);
+
+    // From every day to Mondays only, today being a Wednesday.
+    $fields = collect($body)->except('id')->all();
+    $etag = $browser->put("/api/v1/tasks/{$body['id']}", ['frequency' => 'days', 'weekdays' => 1] + $fields, as_($user, ['If-Match' => $etag]))
+        ->assertOk()->headers->get('ETag');
+    expect($past())->toBe($before)
+        ->and($browser->get('/api/v1/tasks/day')->json('data.routines'))->toBe([])
+        ->and($browser->get('/api/v1/tasks/day?date=2026-03-17')->json('data.routines.0.done'))->toBeTrue()
+        ->and($browser->get('/api/v1/tasks/calendar?from=2026-03-16&to=2026-03-29')->json('data.routines.0.days'))
+        ->toBe(['2026-03-16', '2026-03-17', '2026-03-23']);
+
+    $browser->delete("/api/v1/tasks/{$body['id']}", as_($user, ['If-Match' => $etag]))->assertNoContent();
+    expect($past())->toBe($before)
+        ->and($browser->get('/api/v1/tasks/routines')->json('data'))->toBe([])
+        ->and($browser->get('/api/v1/tasks/day?date=2026-03-17')->json('data.routines.0.deleted_at'))->not->toBeNull()
+        ->and($browser->get('/api/v1/tasks/calendar?from=2026-03-18&to=2026-03-29')->json('data.routines'))->toBe([]);
+});

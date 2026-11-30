@@ -10,18 +10,54 @@ class Routine
     /** How far back the streak looks. */
     public const LOOKBACK_DAYS = 400;
 
+    /** What makes a routine fall on a day. A change of these keeps the earlier values. */
+    public const RULE = ['frequency', 'weekdays', 'times_per_week', 'start_on', 'ended_on'];
+
+    /** @return list<object> earlier rules, each valid up to its "until" day, oldest first */
+    public static function earlier(object $task): array
+    {
+        $history = $task->rule_history ?? [];
+
+        // Decoded once per row: a streak asks for hundreds of days.
+        return $task->rule_history = is_string($history) ? json_decode($history) : $history;
+    }
+
+    /** The rule that was valid on a day. */
+    public static function ruleOn(object $task, string $date): object
+    {
+        foreach (self::earlier($task) as $rule) {
+            if ($date <= $rule->until) {
+                return $rule;
+            }
+        }
+
+        return $task;
+    }
+
+    public static function startOf(object $task): string
+    {
+        return min($task->start_on, ...[$task->start_on, ...array_column(self::earlier($task), 'start_on')]);
+    }
+
     public static function appliesOn(object $task, string $date): bool
     {
-        if ($date < $task->start_on || ($task->ended_on !== null && $date > $task->ended_on)) {
+        // A deleted routine keeps its days before the deletion.
+        if (isset($task->deleted_on) && $date >= $task->deleted_on) {
+            return false;
+        }
+
+        $rule = self::ruleOn($task, $date);
+
+        if ($date < $rule->start_on || ($rule->ended_on !== null && $date > $rule->ended_on)) {
             return false;
         }
 
         $weekday = CarbonImmutable::parse($date, 'UTC')->dayOfWeekIso; // 1 = Monday
 
-        return match ($task->frequency) {
+        return match ($rule->frequency) {
             'weekdays' => $weekday <= 5,
             // Bit 0 is Monday.
-            'days' => ((int) $task->weekdays & (1 << ($weekday - 1))) !== 0,
+            'days' => ((int) $rule->weekdays & (1 << ($weekday - 1))) !== 0,
             default => true,
         };
     }
@@ -69,7 +105,7 @@ class Routine
         for ($back = 0; $back <= self::LOOKBACK_DAYS; $back++) {
             $date = $day->subDays($back)->toDateString();
 
-            if ($date < $task->start_on) {
+            if ($date < self::startOf($task)) {
                 break;
             }
 

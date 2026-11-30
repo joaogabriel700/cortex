@@ -765,7 +765,9 @@
     "startTime": "Time",
     "duration": "Duration (min)",
     "noDateHint": "Without a date it goes to the inbox of the board.",
-    "movedToInbox": "Moved to the inbox, without date or time"
+    "movedToInbox": "Moved to the inbox, without date or time",
+    "deletedBadge": "Deleted",
+    "deletedRoutine": "Deleted routine: this day is kept as history only."
   },
   "studies": {
     "subtitle": "Courses and concepts, with spaced review.",

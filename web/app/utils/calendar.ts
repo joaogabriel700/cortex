@@ -92,7 +92,8 @@ export interface CalendarData {
   today: string
   tasks: Task[]
   unscheduled: Task[]
-  routines: (Task & { done_dates: string[] })[]
+  /** `days`: where each routine shows, by the rule valid on each day. */
+  routines: (Task & { done_dates: string[]; days?: string[]; deleted_at?: string | null })[]
   interviews: { id: string; company: string; role: string | null; interview_on: string; interview_time: string | null }[]
 }
 

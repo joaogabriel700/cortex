@@ -765,7 +765,9 @@
     "startTime": "Horário",
     "duration": "Duração (min)",
     "noDateHint": "Sem data, vai para a Caixa de entrada do quadro.",
-    "movedToInbox": "Foi para a Caixa de entrada, sem data nem horário"
+    "movedToInbox": "Foi para a Caixa de entrada, sem data nem horário",
+    "deletedBadge": "Excluída",
+    "deletedRoutine": "Rotina excluída: este dia fica só como histórico."
   },
   "studies": {
     "subtitle": "Cursos e conceitos, com revisão espaçada.",
