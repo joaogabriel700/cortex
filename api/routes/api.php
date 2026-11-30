@@ -110,6 +110,7 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::post('/imports', [ImportController::class, 'store'])->name('imports.store');
     Route::delete('/imports/{id}', [ImportController::class, 'destroy'])->whereUuid('id')->name('imports.destroy');
 
+    Route::get('/tasks/calendar', [TaskController::class, 'calendar'])->name('tasks.calendar');
     Route::get('/tasks/day', [TaskController::class, 'day'])->name('tasks.day');
     Route::get('/tasks/routines', [TaskController::class, 'routines'])->name('tasks.routines');
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');

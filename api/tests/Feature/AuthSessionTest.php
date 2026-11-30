@@ -316,7 +316,7 @@ it('exposes only the routes built so far', function () {
         'GET api/v1/courses', 'POST api/v1/courses', 'PUT api/v1/courses/{id}', 'DELETE api/v1/courses/{id}',
         'GET api/v1/concepts', 'POST api/v1/concepts', 'PUT api/v1/concepts/{id}', 'DELETE api/v1/concepts/{id}',
         'POST api/v1/concepts/{id}/review',
-        'GET api/v1/tasks', 'GET api/v1/tasks/day', 'GET api/v1/tasks/routines', 'POST api/v1/tasks', 'PUT api/v1/tasks/{id}',
+        'GET api/v1/tasks', 'GET api/v1/tasks/calendar', 'GET api/v1/tasks/day', 'GET api/v1/tasks/routines', 'POST api/v1/tasks', 'PUT api/v1/tasks/{id}',
         'PUT api/v1/tasks/{id}/done', 'DELETE api/v1/tasks/{id}',
         'GET api/v1/imports', 'POST api/v1/imports', 'POST api/v1/imports/inspect', 'DELETE api/v1/imports/{id}',
         'GET api/v1/goals', 'POST api/v1/goals', 'PUT api/v1/goals/{id}', 'DELETE api/v1/goals/{id}',

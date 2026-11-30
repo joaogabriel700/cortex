@@ -45,6 +45,32 @@ class DayView
         ];
     }
 
+    /**
+     * What the calendar shows between two days: one time tasks of those days, the ones without a
+     * time still to schedule, routines with the days they were done, and interviews.
+     */
+    public function calendar(string $userId, string $from, string $to, string $today): array
+    {
+        [$tasks, $done] = $this->load($userId, $today, $from);
+        $once = $tasks->where('kind', 'once')->whereNull('discarded_at');
+
+        return [
+            'today' => $today,
+            'tasks' => $once->filter(fn (object $t) => $t->due_on !== null && $t->due_on >= $from && $t->due_on <= $to)
+                ->map($this->writer->toArray(...))->values()->all(),
+            'unscheduled' => $once->filter(fn (object $t) => $t->completed_on === null
+                && ($t->due_on === null || ($t->due_on <= $today && $t->start_time === null)))
+                ->map($this->writer->toArray(...))->values()->all(),
+            'routines' => $tasks->where('kind', 'routine')->map(function (object $r) use ($done, $from, $to) {
+                $days = array_filter(array_keys($done[$r->id] ?? []), fn (string $day) => $day >= $from && $day <= $to);
+                sort($days);
+
+                return $this->writer->toArray($r) + ['done_dates' => $days];
+            })->values()->all(),
+            'interviews' => Interviews::between($userId, $from, $to),
+        ];
+    }
+
     /** Every routine, ended ones too, to manage them. */
     public function routines(string $userId, string $today): array
     {
@@ -72,10 +98,10 @@ class DayView
     {
         return $once->filter(fn (object $t) => $t->due_on === $date || $t->completed_on === $date
             // Pending ones move to today until done, rescheduled or discarded.
-            || ($date === $today && $t->due_on < $today && $t->completed_on === null))
+            || ($date === $today && $t->due_on !== null && $t->due_on < $today && $t->completed_on === null))
             ->map(fn (object $t) => $this->writer->toArray($t) + [
                 'done' => $t->completed_on !== null,
-                'late' => $t->due_on < min($date, $today) && $t->completed_on === null,
+                'late' => $t->due_on !== null && $t->due_on < min($date, $today) && $t->completed_on === null,
                 // Seen on a past day: it was not done then and moved on.
                 'moved' => $date < $today && $t->completed_on !== $date,
             ])->sortBy([['done', 'asc'], ['due_on', 'asc']])->values()->all();
