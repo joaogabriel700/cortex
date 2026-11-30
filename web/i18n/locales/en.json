@@ -709,7 +709,62 @@
     "history": "Routines in the last 5 weeks",
     "historyLabel": "{done} of {total} routines done in 5 weeks",
     "historyHint": "The stronger the color, the more of the day was done. \"X times a week\" routines are not counted.",
-    "routines": "My routines"
+    "routines": "My routines",
+    "viewsLabel": "Task views",
+    "tabs": {
+      "list": "Day list",
+      "board": "Board",
+      "calendar": "Calendar"
+    },
+    "columns": {
+      "inbox": "Inbox",
+      "todo": "To do",
+      "doing": "Doing",
+      "done": "Done"
+    },
+    "hideDone": "Hide done",
+    "overLimit": "Over the limit: finish one before starting another.",
+    "moveName": "Move {title} to another column",
+    "movedTo": "{title} moved to {column}",
+    "addCard": "Add a card…",
+    "addCardTo": "Add a card to {column}",
+    "boardHint": "Drag the cards, or focus one and use the left and right arrows.",
+    "views": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "threeDays": "3 days"
+    },
+    "scale": "Calendar scale",
+    "calendarToday": "Today",
+    "previousPeriod": "Previous period",
+    "nextPeriod": "Next period",
+    "layers": "Layers",
+    "layer": {
+      "task": "Tasks",
+      "routine": "Routine",
+      "interview": "Interviews"
+    },
+    "allDay": "all day",
+    "doneWord": "done",
+    "openDay": "Open {date}, {count} item(s)",
+    "more": "+{count} more",
+    "toSchedule": "To schedule",
+    "nothingToSchedule": "Nothing is waiting for a time.",
+    "schedule": "Schedule",
+    "scheduleName": "Schedule {title} in the next free time today",
+    "scheduled": "Calendar updated",
+    "routineHint": "Routine: to change the time, edit the routine (it applies to every day).",
+    "complete": "Complete",
+    "reopen": "Reopen",
+    "adjust": "Quick changes",
+    "dayBefore": "← day",
+    "dayAfter": "day →",
+    "shorter": "duration −15",
+    "longer": "duration +15",
+    "startTime": "Time",
+    "duration": "Duration (min)",
+    "noDateHint": "Without a date it goes to the inbox of the board."
   },
   "studies": {
     "subtitle": "Courses and concepts, with spaced review.",
