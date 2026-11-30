@@ -100,6 +100,12 @@ export function createOutbox(
 
   const save = (op: Op) => store.set(op.key, op)
 
+  /** Records the outcome of a send, unless the person discarded the item while it was leaving. */
+  const keep = (op: Op) =>
+    lock(async () => {
+      if (await store.get<Op>(op.key)) await save(op)
+    })
+
   /** `attempted` says the first send already happened and may have arrived. */
   function add(input: NewOp, attempted = false) {
     return lock(async () => {
@@ -159,7 +165,7 @@ export function createOutbox(
         if (error instanceof ApiError && error.status >= 500) {
           // It stays waiting, visible, and goes again later with the same id and version.
           const failures = (op.failures ?? 0) + 1
-          await lock(() => save({ ...op, failures, error: { status: error.status, code: error.code } }))
+          await keep({ ...op, failures, error: { status: error.status, code: error.code } })
           // One that keeps failing only holds what comes after it for the same record.
           if (UNREACHABLE.includes(error.status) && failures <= PATIENCE) break
           blocked.add(op.recordId)
@@ -189,7 +195,7 @@ export function createOutbox(
 
       const api = failure as ApiError
       blocked.add(op.recordId)
-      await lock(() => save({ ...op, state: 'rejected', error: { status: api.status, code: api.code }, current: current ?? undefined }))
+      await keep({ ...op, state: 'rejected', error: { status: api.status, code: api.code }, current: current ?? undefined })
     }
 
     return { sent }

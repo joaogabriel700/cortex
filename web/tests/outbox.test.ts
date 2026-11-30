@@ -136,6 +136,20 @@ describe('offline queue', () => {
     expect([sent, (await outbox.list('ana')).map((item) => item.recordId)]).toEqual([['r2'], ['r1']])
   })
 
+  it.each([500, 422])('does not bring back an item discarded while it was being sent (%i)', async (status) => {
+    const outbox = createOutbox(memoryStore())
+    const transport: Transport = {
+      read: async () => null,
+      send: async (item) => {
+        await outbox.discard(item.key)
+        throw new ApiError(status, 'x')
+      },
+    }
+    await outbox.add(op('tx_create'))
+    await outbox.flush('ana', transport)
+    expect(await outbox.list('ana')).toEqual([])
+  })
+
   it('keeps only the last mark of a day, and each account to itself', async () => {
     const outbox = createOutbox(memoryStore())
     const mark = (date: string, done: boolean) => op('task_done', 't1', { body: { date, done } })
