@@ -26,7 +26,22 @@ class MonthView
              AND o.due_on >= (CAST(:month2 AS date) - interval '3 months')
              AND o.due_on < (CAST(:month3 AS date) + interval '1 month')
              AND CASE WHEN r.card_id IS NULL THEN date_trunc('month', o.due_on::timestamp)::date
-                      ELSE card_reference_month(c.closing_day, c.due_day, o.due_on) END = CAST(:month4 AS date)
+                      -- the same rule as a purchase: an adjusted closing date wins over the days of the card
+                      ELSE (SELECT CASE
+                              WHEN EXISTS (SELECT 1 FROM card_invoices v
+                                            WHERE v.user_id = o.user_id AND v.card_id = c.id AND v.deleted_at IS NULL
+                                              AND v.updated_at <> v.created_at AND v.reference_month = m.base
+                                              AND o.due_on >= v.closing_date)
+                                THEN CAST(m.base + interval '1 month' AS date)
+                              WHEN EXISTS (SELECT 1 FROM card_invoices v
+                                            WHERE v.user_id = o.user_id AND v.card_id = c.id AND v.deleted_at IS NULL
+                                              AND v.updated_at <> v.created_at
+                                              AND v.reference_month = CAST(m.base - interval '1 month' AS date)
+                                              AND o.due_on < v.closing_date)
+                                THEN CAST(m.base - interval '1 month' AS date)
+                              ELSE m.base END
+                              FROM (SELECT card_reference_month(c.closing_day, c.due_day, o.due_on) AS base) m)
+                      END = CAST(:month4 AS date)
              AND NOT EXISTS (SELECT 1 FROM card_purchases p
                               WHERE p.user_id = o.user_id AND p.recurrence_occurrence_id = o.id AND p.deleted_at IS NULL)
            GROUP BY r.category_id, r.kind

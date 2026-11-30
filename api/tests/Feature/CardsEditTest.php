@@ -175,3 +175,27 @@ it('asks before a new purchase or refund changes an invoice with a payment', fun
     $browser->post($url, $record, as_($user))->assertStatus(409)->assertJsonPath('code', 'paid_invoice_change');
     $browser->post("{$url}?confirm_paid=1", $record, as_($user))->assertCreated();
 });
+
+it('follows the days the card has now, unless a closing date was adjusted, also in the month view', function () {
+    [$user, $browser] = owner($this);
+    $card = cardBody();
+    $etag = $browser->post('/api/v1/cards', $card, as_($user))->assertCreated()->headers->get('ETag');
+    // A removed purchase leaves an empty, hidden invoice of March that closes on day 20.
+    $gone = purchaseBody($card['id'], ['installment_count' => 1]);
+    $tag = $browser->post('/api/v1/card-purchases', $gone, as_($user))->assertCreated()->headers->get('ETag');
+    $browser->delete("/api/v1/card-purchases/{$gone['id']}", as_($user, ['If-Match' => $tag]))->assertNoContent();
+
+    $browser->put("/api/v1/cards/{$card['id']}", ['closing_day' => 5] + collect($card)->except('id')->all(), as_($user, ['If-Match' => $etag]))->assertOk();
+    $new = $browser->post('/api/v1/card-purchases', purchaseBody($card['id'], ['installment_count' => 1]), as_($user))->assertCreated();
+    $invoice = collect(invoicesOf($browser, $card['id']))->firstWhere('id', $new->json('data.installments.0.invoice_id'));
+    expect($invoice['reference_month'])->toBe('2026-04-01');
+
+    // April is adjusted to close on March 12: a recurrence due on March 10 still falls in it, one due
+    // on the 12th goes to May, in the month view too.
+    $browser->put("/api/v1/card-invoices/{$invoice['id']}", ['closing_date' => '2026-03-12', 'due_date' => '2026-04-28'], as_($user, ['If-Match' => '"'.$invoice['sync_version'].'"']))->assertOk();
+    foreach ([[10, 111], [12, 222]] as [$day, $cents]) {
+        $browser->post('/api/v1/recurrences', recurrenceBody('', ['account_id' => null, 'card_id' => $card['id'], 'amount_cents' => $cents, 'day_of_month' => $day, 'start_date' => '2026-03-01', 'end_date' => '2026-03-31']), as_($user))->assertCreated();
+    }
+    $planned = fn (string $month) => $browser->get("/api/v1/finance/months/{$month}")->assertOk()->json('data.totals.expense_planned_cents');
+    expect([$planned('2026-04') - 100000, $planned('2026-05')])->toBe([111, 222]);
+});

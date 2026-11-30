@@ -250,8 +250,9 @@ class CardPurchaseWriter extends RecordWriter
     }
 
     /**
-     * The invoice of a purchase made on a date: the days of the card say which, and the closing
-     * date stored on that invoice or on the one before (the person may have adjusted it) wins.
+     * The invoice of a purchase made on a date: the days of the card say which, and a closing
+     * date the person adjusted, on that invoice or on the one before, wins. A date stored when the
+     * invoice was created only repeats the days the card had then, so it does not count.
      */
     private function firstMonth(string $userId, string $cardId, string $date): string
     {
@@ -259,8 +260,10 @@ class CardPurchaseWriter extends RecordWriter
         $month = CarbonImmutable::parse(DB::selectOne('select public.card_reference_month(?, ?, ?::date)::text as month', [
             $card->closing_day, $card->due_day, $date,
         ])->month, 'UTC');
+        // After its creation an invoice is only written when its dates are adjusted (InvoiceDatesWriter).
         $closing = fn (CarbonImmutable $of) => DB::table('card_invoices')->where('user_id', $userId)->where('card_id', $cardId)
-            ->where('reference_month', $of->toDateString())->whereNull('deleted_at')->value('closing_date');
+            ->where('reference_month', $of->toDateString())->whereNull('deleted_at')->whereColumn('updated_at', '<>', 'created_at')
+            ->value('closing_date');
 
         $own = $closing($month);
 
