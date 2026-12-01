@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Career\AchievementController;
@@ -145,4 +148,8 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::put('/ideas/{id}', [IdeaController::class, 'update'])->whereUuid('id')->name('ideas.update');
     Route::delete('/ideas/{id}', [IdeaController::class, 'destroy'])->whereUuid('id')->name('ideas.destroy');
     Route::post('/ideas/{id}/convert', [IdeaController::class, 'convert'])->whereUuid('id')->name('ideas.convert');
+    Route::post('/account/password', [PasswordController::class, 'update'])->name('account.password');
+    Route::get('/backup/export', [BackupController::class, 'export'])->middleware('throttle:6,1')->name('backup.export');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notification-preferences', [NotificationController::class, 'update'])->name('notifications.preferences');
 });

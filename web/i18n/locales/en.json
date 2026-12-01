@@ -75,7 +75,18 @@
     "open": "Open the profile of {name}",
     "name": "Name",
     "emailHint": "The email cannot be changed here.",
-    "saved": "Profile updated"
+    "saved": "Profile updated",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "repeatPassword": "Repeat the new password",
+    "passwordHint": "12 to 72 characters. Your other devices will be signed out.",
+    "passwordChanged": "Password changed. Your other devices were signed out.",
+    "exportTitle": "Export my data",
+    "exportText": "The full file (JSON) has all your records, deleted ones included, without password or e-mail. The spreadsheet (CSV) has account entries only; card purchases are in the JSON. Keep it somewhere safe. Importing the file back is not available yet.",
+    "exportJson": "Download everything (JSON)",
+    "exportCsv": "Download entries (CSV)",
+    "exportPending": "{count} change(s) are waiting to be sent from this device. They are not in the file."
   },
   "auth": {
     "title": "Sign in",
@@ -159,7 +170,13 @@
     "goal_source_taken": "This account or investment is already linked to another open goal.",
     "cardIncomplete": "Each flashcard needs a question and an answer.",
     "payload_too_large": "The text is too large to save. Nothing was erased: shorten it and save again.",
-    "outbox_busy": "This entry already has a change being sent or refused. Solve it in \"Waiting to be sent\" before changing it again."
+    "outbox_busy": "This entry already has a change being sent or refused. Solve it in \"Waiting to be sent\" before changing it again.",
+    "current_password_invalid": "The current password does not match.",
+    "password_policy": "Use 12 to 72 characters.",
+    "same_password": "The new password must differ from the current one.",
+    "password_mismatch": "The passwords do not match.",
+    "demo_account_locked": "The demo account does not allow this.",
+    "too_many_requests": "Too many attempts in a short time. Wait a little and try again."
   },
   "finance": {
     "sections": "Finance sections",
@@ -937,5 +954,24 @@
     "leave": "Sign out and erase",
     "leaveText": "{count} change(s) are waiting. Signing out erases them from this device.",
     "serverFailed": "The server failed on this item (error {status}). It is still kept and will be sent again."
+  },
+  "notices": {
+    "title": "Notifications",
+    "open": "Notifications ({count} new)",
+    "empty": "Nothing pending now.",
+    "unavailable": "Could not load the notifications. Check your connection.",
+    "late": "late",
+    "many": "You have {count} new alerts.",
+    "preferences": "What to notify",
+    "browser": "Browser alerts on this device",
+    "browserHint": "They work only while Cortex is open, even in another tab. While on, your session stays active with the app open. Alerts show the item name, without amounts.",
+    "blocked": "The browser did not allow alerts. Check the site permission.",
+    "types": {
+      "bills": "Bills and card invoices due",
+      "tasks": "Tasks for today",
+      "habits": "Habits for today",
+      "reviews": "Study reviews",
+      "interviews": "Interviews"
+    }
   }
 }

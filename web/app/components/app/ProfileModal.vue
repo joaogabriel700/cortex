@@ -36,5 +36,13 @@ function save() {
         <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t('common.save') }}</UiButton>
       </div>
     </form>
+    <details class="profile-section">
+      <summary>{{ t('profile.changePassword') }}</summary>
+      <AppPasswordForm @done="open = false" />
+    </details>
+    <details class="profile-section">
+      <summary>{{ t('profile.exportTitle') }}</summary>
+      <AppExportData />
+    </details>
   </UiModal>
 </template>

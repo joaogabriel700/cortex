@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'current_password_invalid' => 'The current password does not match',
+    'demo_account_locked' => 'The demo account does not allow this',
     'goal_source_taken' => 'This account or investment is already linked to another open goal',
     'currency_mismatch_investment' => 'The account and the investment must use the same currency',
     'balance_check_before_opening' => 'The balance check cannot be before the start date of the investment',
