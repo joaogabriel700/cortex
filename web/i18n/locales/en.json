@@ -178,7 +178,12 @@
     "password_mismatch": "The passwords do not match.",
     "demo_account_locked": "The demo account does not allow this.",
     "too_many_requests": "Too many attempts in a short time. Wait a little and try again.",
-    "nothing_to_anticipate": "There are no installments after the open invoice to anticipate."
+    "nothing_to_anticipate": "There are no installments after the open invoice to anticipate.",
+    "link_plan_item_twice": "This item is already fulfilled.",
+    "record_already_linked": "This record is already tied to another item or recurring entry.",
+    "link_plan_kind": "The type of the record does not match the item.",
+    "link_plan_currency": "The currency does not match the plan.",
+    "link_plan_product": "The contribution is for another investment."
   },
   "finance": {
     "sections": "Finance sections",
@@ -1027,6 +1032,14 @@
     "itemTitle": "Planned item",
     "editItem": "Edit {name}",
     "fulfilled": "done",
-    "saved": "Item saved."
+    "saved": "Item saved.",
+    "linkItem": "Link {name} to a record",
+    "unlinkItem": "Unlink {name}",
+    "link": "Link",
+    "linkHint": "The chosen record takes the place of the planned amount, without counting twice. Only unlinked records of this month show. Link it only when it pays the whole item.",
+    "noCandidates": "No record of this month can be linked.",
+    "onCard": "on card",
+    "linked": "Item linked.",
+    "unlinked": "Link removed."
   }
 }

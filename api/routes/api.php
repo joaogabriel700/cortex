@@ -159,4 +159,7 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::post('/monthly-plan-items', [PlanController::class, 'store'])->name('plan-items.store');
     Route::put('/monthly-plan-items/{id}', [PlanController::class, 'update'])->whereUuid('id')->name('plan-items.update');
     Route::delete('/monthly-plan-items/{id}', [PlanController::class, 'destroy'])->whereUuid('id')->name('plan-items.destroy');
+    Route::get('/monthly-plan-items/{id}/candidates', [PlanController::class, 'candidates'])->whereUuid('id')->name('plan-items.candidates');
+    Route::put('/monthly-plan-items/{id}/fulfilment', [PlanController::class, 'link'])->whereUuid('id')->name('plan-items.link');
+    Route::delete('/monthly-plan-items/{id}/fulfilment', [PlanController::class, 'unlink'])->whereUuid('id')->name('plan-items.unlink');
 });

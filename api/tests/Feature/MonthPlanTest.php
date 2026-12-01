@@ -91,3 +91,60 @@ it('counts an unpaid earlier invoice in the leftover and keeps plans private', f
     $browser->post('/api/v1/monthly-plan-items', plannedBody($plan, 'investment_in', 5, ['investment_product_id' => $foreignProduct]), as_($user))->assertUnprocessable();
     $browser->post('/api/v1/monthly-plan-items', plannedBody($plan, 'expense', 0), as_($user))->assertUnprocessable();
 });
+
+it('lets a real record take the place of the planned item, without counting twice', function () {
+    [$user, $browser] = owner($this);
+    [$other, $theirs] = owner($this);
+    $account = newAccount($browser, $user, ['opening_balance_cents' => 100000, 'opening_date' => '2026-01-01']);
+    $card = newCard($browser, $user);
+    $plan = planOf($browser, $user, '2026-03');
+    $bill = plannedBody($plan, 'expense', 30000);
+    $second = plannedBody($plan, 'expense', 5000);
+    $browser->post('/api/v1/monthly-plan-items', $bill, as_($user))->assertCreated();
+    $browser->post('/api/v1/monthly-plan-items', $second, as_($user))->assertCreated();
+    $summary = fn () => $browser->get('/api/v1/monthly-plans/2026-03')->json('data.summary');
+    $paid = txBody($account, ['amount_cents' => 28000, 'description' => 'Conta paga']);
+    $browser->post('/api/v1/transactions', $paid, as_($user))->assertCreated();
+    expect($summary()['expense_planned_cents'])->toBe(35000);
+
+    $url = "/api/v1/monthly-plan-items/{$bill['id']}/fulfilment";
+    $found = $browser->get("/api/v1/monthly-plan-items/{$bill['id']}/candidates")->assertOk()->json('data');
+    expect($found)->toHaveCount(1);
+    $body = array_intersect_key($found[0], array_flip(['record_type', 'record_id', 'record_sync_version']));
+    $theirs->put($url, $body, as_($other))->assertNotFound();
+    $browser->put($url, ['record_sync_version' => 1] + $body, as_($user))->assertStatus(412);
+    $browser->put($url, $body, as_($user))->assertOk();
+    $browser->put($url, $body, as_($user))->assertOk();
+
+    // The 280,00 really paid replace the 300,00 planned.
+    expect($summary()['expense_planned_cents'])->toBe(33000)->and($summary()['planned_leftover_cents'])->toBe(100000 - 33000);
+    $browser->put("/api/v1/monthly-plan-items/{$second['id']}/fulfilment", $body, as_($user))->assertStatus(412);
+    $record = fn () => $browser->get("/api/v1/transactions/{$paid['id']}")->json('data');
+    $browser->put("/api/v1/monthly-plan-items/{$second['id']}/fulfilment", ['record_sync_version' => $record()['sync_version']] + $body, as_($user))
+        ->assertStatus(409)->assertJsonPath('code', 'record_already_linked');
+
+    // The record can still be edited; the link goes back as stored and cannot be changed by hand.
+    $edit = ['amount_cents' => 29000, 'plan_item_id' => $bill['id']] + $paid;
+    unset($edit['id']);
+    $browser->put("/api/v1/transactions/{$paid['id']}", ['plan_item_id' => null] + $edit, as_($user, ['If-Match' => "\"{$record()['sync_version']}\""]))->assertUnprocessable();
+    $browser->put("/api/v1/transactions/{$paid['id']}", $edit, as_($user, ['If-Match' => "\"{$record()['sync_version']}\""]))->assertOk();
+    expect($summary()['expense_planned_cents'])->toBe(34000);
+
+    $browser->delete($url, as_($user))->assertNoContent();
+    expect($summary()['expense_planned_cents'])->toBe(35000);
+
+    // A card purchase: its installments are what counts.
+    $purchase = purchaseBody($card, ['total_cents' => 30000, 'installment_count' => 1]);
+    $browser->post('/api/v1/card-purchases', $purchase, as_($user))->assertCreated();
+    expect($summary()['expense_planned_cents'])->toBe(65000);
+    $found = collect($browser->get("/api/v1/monthly-plan-items/{$bill['id']}/candidates")->json('data'))->firstWhere('record_type', 'card_purchase');
+    $browser->put($url, array_intersect_key($found, $body), as_($user))->assertOk();
+    expect($summary()['expense_planned_cents'])->toBe(35000);
+
+    // Deleting the record gives the item back.
+    $version = $browser->get("/api/v1/card-purchases/{$purchase['id']}")->json('data.sync_version');
+    $browser->delete("/api/v1/card-purchases/{$purchase['id']}", as_($user, ['If-Match' => "\"{$version}\""]))->assertNoContent();
+    $browser->delete("/api/v1/transactions/{$paid['id']}", as_($user, ['If-Match' => "\"{$record()['sync_version']}\""]))->assertNoContent();
+    expect($summary()['expense_planned_cents'])->toBe(35000)
+        ->and(collect($browser->get('/api/v1/monthly-plans/2026-03')->json('data.items'))->pluck('fulfilled')->all())->toBe([false, false]);
+});

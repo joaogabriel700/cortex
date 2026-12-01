@@ -54,10 +54,10 @@ export interface TransactionFields {
   category_id: string | null
   card_invoice_id: string | null
   investment_product_id: string | null
-  // Not accepted by the API yet: always null.
   /** Set by "confirm payment" only; an edit sends back what is stored. */
   recurrence_occurrence_id: string | null
-  plan_item_id: null
+  /** Made by "link" on the month plan; an edit sends back what is stored. */
+  plan_item_id: string | null
 }
 export type Transaction = Synced & TransactionFields
 
@@ -116,7 +116,7 @@ export function transactionBody(draft: TransactionDraft, current?: Transaction):
     card_invoice_id: current?.card_invoice_id ?? null,
     investment_product_id: current?.investment_product_id ?? null,
     recurrence_occurrence_id: current?.recurrence_occurrence_id ?? null,
-    plan_item_id: null,
+    plan_item_id: current?.plan_item_id ?? null,
   }
 }
 

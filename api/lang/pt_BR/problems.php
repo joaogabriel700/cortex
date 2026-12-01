@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'link_plan_item_twice' => 'Este item já foi cumprido',
+    'record_already_linked' => 'Este lançamento já está ligado a outro item ou recorrente',
+    'link_plan_kind' => 'O tipo do lançamento não combina com o item',
+    'link_plan_currency' => 'A moeda não combina com o plano',
+    'link_plan_product' => 'O aporte é de outro investimento',
     'nothing_to_anticipate' => 'Não há parcelas futuras para antecipar',
     'current_password_invalid' => 'A senha atual não confere',
     'demo_account_locked' => 'A conta de demonstração não permite essa ação',
