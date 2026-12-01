@@ -75,7 +75,13 @@
     "open": "Open the profile of {name}",
     "name": "Name",
     "emailHint": "The email cannot be changed here.",
-    "saved": "Profile updated"
+    "saved": "Profile updated",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "repeatPassword": "Repeat the new password",
+    "passwordHint": "12 to 72 characters. Your other devices will be signed out.",
+    "passwordChanged": "Password changed. Your other devices were signed out."
   },
   "auth": {
     "title": "Sign in",
@@ -159,7 +165,12 @@
     "goal_source_taken": "This account or investment is already linked to another open goal.",
     "cardIncomplete": "Each flashcard needs a question and an answer.",
     "payload_too_large": "The text is too large to save. Nothing was erased: shorten it and save again.",
-    "outbox_busy": "This entry already has a change being sent or refused. Solve it in \"Waiting to be sent\" before changing it again."
+    "outbox_busy": "This entry already has a change being sent or refused. Solve it in \"Waiting to be sent\" before changing it again.",
+    "current_password_invalid": "The current password does not match.",
+    "password_policy": "Use 12 to 72 characters.",
+    "same_password": "The new password must differ from the current one.",
+    "password_mismatch": "The passwords do not match.",
+    "demo_account_locked": "The demo account does not allow this."
   },
   "finance": {
     "sections": "Finance sections",

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'password_policy' => 'Use 12 a 72 caracteres',
+    'same_password' => 'A nova senha precisa ser diferente da atual',
+    'password_mismatch' => 'As senhas não são iguais',
     'same_account' => 'Escolha uma conta diferente da origem.',
     'required' => 'Campo obrigatório.',
     'prohibited' => 'Campo não permitido.',

@@ -11,11 +11,12 @@ export interface Failure {
   fields: Record<string, string>
 }
 
-const FIELD_CODES = new Set(['required', 'blank', 'max', 'date', 'out_of_range', 'same_account', 'currency', 'prohibited'])
+const FIELD_CODES = new Set(['required', 'blank', 'max', 'date', 'out_of_range', 'same_account', 'currency', 'prohibited', 'password_policy', 'same_password', 'password_mismatch'])
 
 // Problem codes that belong to one field of the form.
 const CODE_FIELD: Record<string, string> = {
   category_depth: 'parent_id',
+  current_password_invalid: 'current_password',
   currency_immutable: 'currency',
   currency_counter_amount: 'counter_account_id',
 }
@@ -29,6 +30,7 @@ export function describeFailure(error: unknown): Failure {
   if (error.status === 404) return failure('gone', 'gone')
   if (error.status === 0 && error.code === 'network_error') return failure('offline', 'network')
   if (error.status === 429) return failure('rate', 'rate')
+  if (error.code === 'demo_account_locked') return failure('refused', error.code)
   // The web server answers a too large body without a problem document: the status tells.
   if (error.status === 413) return failure('refused', 'payload_too_large')
   if (error.status === 503) return failure('busy', 'busy')

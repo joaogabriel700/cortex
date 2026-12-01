@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'current_password_invalid' => 'A senha atual não confere',
+    'demo_account_locked' => 'A conta de demonstração não permite essa ação',
     'goal_source_taken' => 'Essa conta ou investimento já está ligado a outro objetivo em aberto',
     'currency_mismatch_investment' => 'A conta e o investimento precisam estar na mesma moeda',
     'balance_check_before_opening' => 'A conferência não pode ser anterior à data inicial do investimento',

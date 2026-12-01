@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Career\AchievementController;
@@ -145,4 +146,5 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::put('/ideas/{id}', [IdeaController::class, 'update'])->whereUuid('id')->name('ideas.update');
     Route::delete('/ideas/{id}', [IdeaController::class, 'destroy'])->whereUuid('id')->name('ideas.destroy');
     Route::post('/ideas/{id}/convert', [IdeaController::class, 'convert'])->whereUuid('id')->name('ideas.convert');
+    Route::post('/account/password', [PasswordController::class, 'update'])->name('account.password');
 });

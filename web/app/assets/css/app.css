@@ -195,3 +195,5 @@ button.mo-item { cursor: pointer; }
 @media (max-width: 760px) { .mo-day { min-height: 48px; align-items: center; } .tg-row { grid-template-columns: 40px repeat(var(--days), minmax(0, 1fr)); } }
 .discarded { margin-top: var(--s-3); }
 .discarded summary { cursor: pointer; color: var(--text-2); }
+.profile-section { margin-top: var(--s-4); border-top: 1px solid var(--border-1); padding-top: var(--s-3); }
+.profile-section summary { cursor: pointer; font-weight: 600; margin-bottom: var(--s-3); }
