@@ -273,29 +273,6 @@ it('requires CSRF and X-Cortex-User to delete', function () {
     expect(stateOf($user, 'transactions')[0]['deleted_at'])->toBeNull();
 });
 
-it('does not touch records linked to what is not built yet', function () {
-    [$user, $browser] = owner($this);
-    $account = newAccount($browser, $user);
-    $id = (string) Str::uuid7();
-    app(TenantContext::class)->run($user->id, function () use ($user, $account, $id) {
-        [$plan, $item] = [(string) Str::uuid7(), (string) Str::uuid7()];
-        DB::table('monthly_plans')->insert(['id' => $plan, 'user_id' => $user->id, 'month' => '2026-03-01', 'currency' => 'BRL']);
-        DB::table('monthly_plan_items')->insert([
-            'id' => $item, 'user_id' => $user->id, 'plan_id' => $plan, 'kind' => 'expense', 'description' => 'Item', 'amount_cents' => 300,
-        ]);
-        DB::table('transactions')->insert([
-            'id' => $id, 'user_id' => $user->id, 'kind' => 'expense', 'amount_cents' => 300, 'description' => '',
-            'occurred_on' => '2026-03-01', 'account_id' => $account, 'plan_item_id' => $item,
-        ]);
-    });
-    $read = $browser->get("/api/v1/transactions/{$id}")->assertOk();
-
-    $browser->delete("/api/v1/transactions/{$id}", as_($user, ['If-Match' => $read->headers->get('ETag')]))->assertStatus(409);
-    $browser->put("/api/v1/transactions/{$id}", fieldsOf(txBody($account)), as_($user, ['If-Match' => $read->headers->get('ETag')]))->assertStatus(409);
-    // It still counts in the balance.
-    expect(balancesOf($browser)[0][$account])->toBe(-300);
-});
-
 it('upgrades a database that still has the old category depth function', function () {
     config(['database.connections.as_owner' => [
         ...config('database.connections.pgsql'), 'username' => 'app_owner', 'password' => getenv('DB_OWNER_PASSWORD'),

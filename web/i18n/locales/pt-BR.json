@@ -178,7 +178,12 @@
     "password_mismatch": "As senhas não são iguais.",
     "demo_account_locked": "A conta de demonstração não permite essa ação.",
     "too_many_requests": "Muitas tentativas em pouco tempo. Espere um pouco e tente de novo.",
-    "nothing_to_anticipate": "Não há parcelas depois da fatura aberta para antecipar."
+    "nothing_to_anticipate": "Não há parcelas depois da fatura aberta para antecipar.",
+    "link_plan_item_twice": "Este item já foi cumprido.",
+    "record_already_linked": "Este lançamento já está ligado a outro item ou recorrente.",
+    "link_plan_kind": "O tipo do lançamento não combina com o item.",
+    "link_plan_currency": "A moeda não combina com o plano.",
+    "link_plan_product": "O aporte é de outro investimento."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -717,7 +722,8 @@
     "creditHint": "Crédito: pode ser o pagamento da fatura. Só importe se for um estorno.",
     "installmentHint": "Parcela: entra como cobrança única desta fatura; as próximas vêm nos próximos arquivos.",
     "paidImport": "Isso muda uma fatura já paga ou com pagamento. Toque em importar de novo para confirmar.",
-    "paidUndo": "Desfazer muda uma fatura já paga. Toque em desfazer de novo para confirmar."
+    "paidUndo": "Desfazer muda uma fatura já paga. Toque em desfazer de novo para confirmar.",
+    "invertedHint": "Já foi lida com o sinal contrário. Confira a opção de como a compra aparece no arquivo."
   },
   "tasks": {
     "new": "Nova tarefa",
@@ -1027,6 +1033,14 @@
     "itemTitle": "Item previsto",
     "editItem": "Editar {name}",
     "fulfilled": "cumprido",
-    "saved": "Item salvo."
+    "saved": "Item salvo.",
+    "linkItem": "Vincular {name} a um lançamento",
+    "unlinkItem": "Desvincular {name}",
+    "link": "Vincular",
+    "linkHint": "O lançamento escolhido passa a valer no lugar do valor previsto, sem somar duas vezes. Só aparecem registros deste mês ainda sem vínculo. Vincule só quando ele paga o item inteiro.",
+    "noCandidates": "Nenhum lançamento deste mês pode ser vinculado.",
+    "onCard": "no cartão",
+    "linked": "Item vinculado.",
+    "unlinked": "Vínculo removido."
   }
 }

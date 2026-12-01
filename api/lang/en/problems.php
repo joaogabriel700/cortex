@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'link_plan_item_twice' => 'This item is already fulfilled',
+    'record_already_linked' => 'This record is already tied to another item or recurring entry',
+    'link_plan_kind' => 'The type of the record does not match the item',
+    'link_plan_currency' => 'The currency does not match the plan',
+    'link_plan_product' => 'The contribution is for another investment',
     'nothing_to_anticipate' => 'There are no later installments to anticipate',
     'current_password_invalid' => 'The current password does not match',
     'demo_account_locked' => 'The demo account does not allow this',

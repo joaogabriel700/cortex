@@ -21,8 +21,6 @@ class TransactionWriter extends RecordWriter
 
     private const INVESTMENT_KINDS = ['investment_in', 'investment_out'];
 
-    private const LATER_LINKS = ['plan_item_id'];
-
     protected function table(): string
     {
         return 'transactions';
@@ -43,7 +41,9 @@ class TransactionWriter extends RecordWriter
             'card_invoice_id' => Values::nullableUuid(),
             'investment_product_id' => Values::nullableUuid(),
             'recurrence_occurrence_id' => $this->occurrenceRule($current),
-        ] + array_fill_keys(self::LATER_LINKS, Values::onlyNull());
+            // Made and removed only by the fulfilment of a plan item: an edit sends back what is stored.
+            'plan_item_id' => fn (mixed $v): ?string => $v === $current?->plan_item_id ? null : 'prohibited',
+        ];
     }
 
     protected function normalize(array $data): array
@@ -62,8 +62,8 @@ class TransactionWriter extends RecordWriter
         if ($current !== null) {
             $this->guardDelete($current); // the same limit applies to changing it
 
-            // A confirmation keeps the kind of its recurrence.
-            if ($current->recurrence_occurrence_id !== null && $data['kind'] !== $current->kind) {
+            // A confirmation keeps the kind of its recurrence, and so does what fulfils a plan item.
+            if (($current->recurrence_occurrence_id !== null || $current->plan_item_id !== null) && $data['kind'] !== $current->kind) {
                 throw new ProblemException('write_rejected', 409);
             }
         }
@@ -94,9 +94,7 @@ class TransactionWriter extends RecordWriter
     /** Records made by stages that do not exist yet must not be changed or removed here. */
     protected function guardDelete(object $current): void
     {
-        $linked = array_filter(self::LATER_LINKS, fn (string $link) => $current->{$link} !== null);
-
-        if (! in_array($current->kind, self::KINDS, true) || $linked !== []) {
+        if (! in_array($current->kind, self::KINDS, true)) {
             throw new ProblemException('write_rejected', 409);
         }
     }

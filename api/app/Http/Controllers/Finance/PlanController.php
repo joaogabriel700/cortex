@@ -11,12 +11,13 @@ use App\Support\Http\Fields;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /** The plan of a month and its items. */
 class PlanController extends RecordController
 {
-    public function __construct(PlanItemWriter $items, private readonly MonthlyPlanWriter $plans)
+    public function __construct(private readonly PlanItemWriter $items, private readonly MonthlyPlanWriter $plans)
     {
         parent::__construct($items);
     }
@@ -27,9 +28,11 @@ class PlanController extends RecordController
         [$first, $currency] = $this->address($request, $month);
         $userId = $request->user()->id;
         $plan = $this->plans->find($userId, MonthlyPlanWriter::id($userId, $first, $currency));
-        $items = $plan === null ? [] : DB::table('v_plan_items')->where('user_id', $userId)->where('plan_id', $plan->id)
-            ->orderBy('sort_order')->orderBy('created_at')->orderBy('id')->get()
-            ->map(fn (object $row) => $this->writer->toArray($row) + ['fulfilled' => (bool) $row->fulfilled])->all();
+        $rows = $plan === null ? collect() : DB::table('v_plan_items')->where('user_id', $userId)->where('plan_id', $plan->id)
+            ->orderBy('sort_order')->orderBy('created_at')->orderBy('id')->get();
+        $by = $this->items->fulfilments($userId, $rows->pluck('id')->all());
+        $items = $rows->map(fn (object $row) => $this->writer->toArray($row)
+            + ['fulfilled' => (bool) $row->fulfilled, 'fulfilled_by' => $by[$row->id] ?? null])->all();
 
         return response()->json(['data' => [
             'plan' => $plan === null ? null : $this->plans->toArray($plan),
@@ -56,6 +59,30 @@ class PlanController extends RecordController
         );
 
         return response()->json(['data' => $this->plans->toArray($row)], $created ? 201 : 200, ['ETag' => $this->plans->etag($row)]);
+    }
+
+    public function candidates(Request $request, string $id): JsonResponse
+    {
+        return response()->json(['data' => $this->items->candidates($request->user()->id, $id)]);
+    }
+
+    public function link(Request $request, string $id): JsonResponse
+    {
+        $data = Fields::check($request->json()->all(), [
+            'record_type' => Values::oneOf(['transaction', 'card_purchase']),
+            'record_id' => fn (mixed $v): ?string => is_string($v) && Str::isUuid($v) ? null : 'uuid',
+            'record_sync_version' => Values::integer(0, 9007199254740991),
+        ]);
+        $this->items->link($request->user()->id, $id, $data['record_type'], strtolower($data['record_id']), $data['record_sync_version']);
+
+        return response()->json(['data' => ['fulfilled' => true]]);
+    }
+
+    public function unlink(Request $request, string $id): Response
+    {
+        $this->items->unlink($request->user()->id, $id);
+
+        return response()->noContent();
     }
 
     public function destroy(Request $request, string $id): Response

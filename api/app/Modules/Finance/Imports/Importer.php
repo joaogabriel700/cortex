@@ -66,7 +66,9 @@ class Importer
         $candidates = $card ? $this->cardCandidates($userId, $account->id, $rows, $invoiceMonth) : $this->candidates($userId, $account->id, $rows);
         $elsewhere = $this->fromOtherFormats($userId, $column, $account->id, $format, $rows, $invoiceMonth);
 
-        return array_map(function (array $row) use ($known, $otherMonths, &$candidates, &$elsewhere, $account, $card) {
+        $mirrored = $card ? $this->mirrored($userId, $account->id, $rows) : [];
+
+        return array_map(function (array $row) use ($known, $otherMonths, &$candidates, &$elsewhere, &$mirrored, $account, $card) {
             $row['status'] = match (true) {
                 $row['error'] !== null => 'error',
                 $known->has($row['dedup_key']) => 'duplicate',
@@ -83,6 +85,17 @@ class Importer
 
             if ($row['status'] === 'new' && $otherMonths->has(substr($row['dedup_key'], 0, 64))) {
                 $row['status'] = 'probable_duplicate';
+            }
+
+            // The same line with the opposite sign was read before: the file is probably being
+            // read the other way round. Left out unless the person asks.
+            $row['inverted'] = false;
+            $opposite = self::line($row['occurred_on'], -(int) $row['amount_cents'], $row['description']);
+
+            if (in_array($row['status'], ['new', 'probable_duplicate'], true) && ($mirrored[$opposite] ?? 0) > 0) {
+                $mirrored[$opposite]--;
+                $row['status'] = 'probable_duplicate';
+                $row['inverted'] = true;
             }
 
             // Typed by hand before: same amount and direction, at most 3 days apart. The closest one.
@@ -116,6 +129,28 @@ class Importer
 
             return $row;
         }, $rows);
+    }
+
+    private static function line(?string $date, int $cents, string $description): string
+    {
+        return "{$date}|{$cents}|".mb_strtolower(preg_replace('/\s+/u', ' ', $description));
+    }
+
+    /**
+     * Lines already read for the card, the ignored ones too: an ignored payment read with the
+     * other sign would come in as a charge.
+     *
+     * @return array<string, int> how many of each line
+     */
+    private function mirrored(string $userId, string $cardId, array $rows): array
+    {
+        return DB::table('import_rows')->where('user_id', $userId)->where('card_id', $cardId)
+            ->whereIn('status', [...self::HOLDING, 'ignored'])->whereNull('deleted_at')
+            ->whereIn('occurred_on', array_values(array_unique(array_filter(array_column($rows, 'occurred_on')))))
+            // Reading a file again repeats its ignored lines: each line counts once per batch.
+            ->get(['batch_id', 'occurred_on', 'amount_cents', 'description'])
+            ->groupBy(fn (object $row) => self::line($row->occurred_on, (int) $row->amount_cents, (string) $row->description))
+            ->map(fn ($same) => $same->countBy('batch_id')->max())->all();
     }
 
     /**

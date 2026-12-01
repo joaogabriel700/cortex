@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil, Plus } from '@lucide/vue'
+import { Link2, Pencil, Plus, Unlink } from '@lucide/vue'
 
 type Kind = 'income' | 'expense' | 'investment_in'
 interface Item {
@@ -108,6 +108,52 @@ function saveOpening() {
   })
 }
 
+// ---------------------------------------------------------------- fulfilment
+interface Candidate {
+  record_type: 'transaction' | 'card_purchase'
+  record_id: string
+  date: string
+  description: string
+  amount_cents: number
+  record_sync_version: number
+}
+const linking = shallowRef<Item | null>(null)
+const candidates = shallowRef<Candidate[] | null>(null)
+const linkOpen = computed({ get: () => linking.value !== null, set: (value) => !value && (linking.value = null) })
+
+async function startLink(item: Item) {
+  reset()
+  candidates.value = null
+  linking.value = item
+  await run(async () => {
+    const found = (await api.request<{ data: Candidate[] }>('GET', apiPath`/monthly-plan-items/${item.id}/candidates`, { fresh: true })).data
+    if (linking.value?.id === item.id) candidates.value = found
+  })
+}
+
+function link(record: Candidate) {
+  const item = linking.value
+  if (!item) return
+
+  return run(async () => {
+    const { record_type, record_id, record_sync_version } = record
+    await api.request('PUT', apiPath`/monthly-plan-items/${item.id}/fulfilment`, { body: { record_type, record_id, record_sync_version } })
+    linking.value = null
+    show(t('plan.linked'))
+    await refresh()
+  })
+}
+
+async function unlink(item: Item) {
+  try {
+    await api.request('DELETE', apiPath`/monthly-plan-items/${item.id}/fulfilment`)
+    show(t('plan.unlinked'), { tone: 'info' })
+  } catch (error) {
+    show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
+  }
+  await refresh()
+}
+
 // ---------------------------------------------------------------- items
 const editing = shallowRef<Item | 'new' | null>(null)
 const form = reactive({ kind: 'expense' as Kind, description: '', amount: '', category: '', product: '' })
@@ -205,6 +251,8 @@ function removeItem() {
             </div>
             <div class="val num">{{ money(item.amount_cents) }}</div>
             <div class="acts">
+              <UiButton v-if="item.fulfilled" variant="ghost" size="sm" icon-only :disabled="!online" :label="t('plan.unlinkItem', { name: item.description })" @press="unlink(item)"><Unlink aria-hidden="true" /></UiButton>
+              <UiButton v-else variant="ghost" size="sm" icon-only :disabled="!online" :label="t('plan.linkItem', { name: item.description })" @press="startLink(item)"><Link2 aria-hidden="true" /></UiButton>
               <UiButton variant="ghost" size="sm" icon-only :disabled="!online" :label="t('plan.editItem', { name: item.description })" @press="openItem(item)"><Pencil aria-hidden="true" /></UiButton>
             </div>
           </li>
@@ -236,6 +284,23 @@ function removeItem() {
       </form>
       <UiButton v-else variant="ghost" size="sm" :disabled="!online" @press="editOpening"><Pencil aria-hidden="true" />{{ t('plan.informOpening') }}</UiButton>
     </div>
+
+    <UiModal v-if="linking" v-model:open="linkOpen" :title="t('plan.linkItem', { name: linking.description })" :locked="busy">
+      <FinanceFormFailure :failure="failure" />
+      <p class="muted">{{ t('plan.linkHint') }}</p>
+      <UiSkeleton v-if="!candidates && busy" />
+      <p v-else-if="candidates && !candidates.length" class="muted">{{ t('plan.noCandidates') }}</p>
+      <ul v-else-if="candidates" class="entity-list" role="list">
+        <li v-for="record in candidates" :key="record.record_id" class="entity">
+          <div class="grow">
+            <div class="name">{{ record.description || t('statement.description') }}</div>
+            <div class="meta">{{ formatDate(record.date, locale) }}<template v-if="record.record_type === 'card_purchase'"> · {{ t('plan.onCard') }}</template></div>
+          </div>
+          <div class="val num">{{ money(record.amount_cents) }}</div>
+          <UiButton variant="ghost" size="sm" :disabled="busy || !online" @press="link(record)">{{ t('plan.link') }}</UiButton>
+        </li>
+      </ul>
+    </UiModal>
 
     <UiModal v-if="editing !== null" v-model:open="modalOpen" :title="t(editing === 'new' ? 'plan.addItem' : 'plan.itemTitle')" :locked="busy">
       <form class="form" novalidate @submit.prevent="saveItem">
