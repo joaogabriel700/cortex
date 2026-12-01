@@ -92,6 +92,10 @@ it('adjusts the dates of one invoice and places new purchases by them', function
     [$march, $april] = invoicesOf($browser, $card);
     $put = fn (array $invoice, array $dates) => $browser->put("/api/v1/card-invoices/{$invoice['id']}", $dates, as_($user, ['If-Match' => "\"{$invoice['sync_version']}\""]));
 
+    // Saving without changing anything writes nothing, so the invoice does not count as adjusted.
+    $put($march, ['closing_date' => $march['closing_date'], 'due_date' => $march['due_date']])
+        ->assertOk()->assertJsonPath('data.sync_version', $march['sync_version']);
+
     $put($march, ['closing_date' => '2026-03-18', 'due_date' => '2026-03-27'])->assertOk()->assertJsonPath('data.closing_date', '2026-03-18');
     $put($march, ['closing_date' => '2026-03-19', 'due_date' => '2026-03-27'])->assertStatus(412);
     $put($april, ['closing_date' => '2026-03-18', 'due_date' => '2026-04-28'])->assertUnprocessable();

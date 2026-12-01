@@ -83,10 +83,11 @@
     "passwordHint": "12 to 72 characters. Your other devices will be signed out.",
     "passwordChanged": "Password changed. Your other devices were signed out.",
     "exportTitle": "Export my data",
-    "exportText": "The full file (JSON) has all your records, deleted ones included, without password or e-mail. The spreadsheet (CSV) has account entries only; card purchases are in the JSON. Keep it somewhere safe. Importing the file back is not available yet.",
+    "exportText": "The full file (JSON) has all your records, deleted ones included, without password or e-mail. The spreadsheet (CSV) is for reading only. Keep it somewhere safe. Importing the file back is not available yet.",
     "exportJson": "Download everything (JSON)",
-    "exportCsv": "Download entries (CSV)",
-    "exportPending": "{count} change(s) are waiting to be sent from this device. They are not in the file."
+    "exportCsv": "Download account entries (CSV)",
+    "exportPending": "{count} change(s) are waiting to be sent from this device. They are not in the file.",
+    "exportCsvNoCards": "The CSV spreadsheet does not include card purchases: only account entries. To take card purchases, download the JSON."
   },
   "auth": {
     "title": "Sign in",

@@ -83,10 +83,11 @@
     "passwordHint": "De 12 a 72 caracteres. Os outros aparelhos vão sair da conta.",
     "passwordChanged": "Senha trocada. Os outros aparelhos saíram da conta.",
     "exportTitle": "Exportar meus dados",
-    "exportText": "O arquivo completo (JSON) leva todos os seus registros, inclusive os excluídos, sem senha nem e-mail. A planilha (CSV) leva só os lançamentos das contas; compras no cartão ficam no JSON. Guarde em lugar seguro. Ainda não há como importar o arquivo de volta.",
+    "exportText": "O arquivo completo (JSON) leva todos os seus registros, inclusive os excluídos, sem senha nem e-mail. A planilha (CSV) é só para consulta. Guarde em lugar seguro. Ainda não há como importar o arquivo de volta.",
     "exportJson": "Baixar tudo (JSON)",
-    "exportCsv": "Baixar lançamentos (CSV)",
-    "exportPending": "Há {count} alteração(ões) esperando envio neste aparelho. Elas não entram no arquivo."
+    "exportCsv": "Baixar lançamentos das contas (CSV)",
+    "exportPending": "Há {count} alteração(ões) esperando envio neste aparelho. Elas não entram no arquivo.",
+    "exportCsvNoCards": "A planilha CSV não traz as compras no cartão: só os lançamentos das contas. Para levar as compras no cartão, baixe o JSON."
   },
   "auth": {
     "title": "Entrar",
