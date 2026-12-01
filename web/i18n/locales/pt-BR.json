@@ -993,5 +993,40 @@
       "reviews": "Revisões de estudo",
       "interviews": "Entrevistas"
     }
+  },
+  "plan": {
+    "items": "Itens previstos do mês",
+    "investments": "Aportes planejados",
+    "investmentsHint": "Reduzem a sobra prevista, mas não são despesa. O aporte geral funciona como teto: detalhar por produto não soma duas vezes.",
+    "leftover": "Sobra prevista",
+    "incomePlanned": "Receitas previstas",
+    "expensePlanned": "Despesas previstas",
+    "investmentPlanned": "Aportes previstos",
+    "carried": "Faturas anteriores em aberto",
+    "prepaid": "Fatura do mês já paga antes",
+    "overdue": "Há {amount} em faturas vencidas e não pagas.",
+    "opening": {
+      "informed": "Saldo no início (informado)",
+      "accounts": "Saldo das contas no início",
+      "previous_month": "Sobra prevista do mês anterior"
+    },
+    "openingLabel": "Saldo disponível no início do mês",
+    "openingHint": "Deixe vazio para calcular. Pode ser negativo.",
+    "informOpening": "Informar saldo inicial",
+    "kind": "Tipo",
+    "kinds": {
+      "income": "Receita",
+      "expense": "Despesa",
+      "investment_in": "Aporte"
+    },
+    "general": "Aporte geral",
+    "product": "Investimento",
+    "noItems": "Nenhum item neste mês.",
+    "addItem": "Adicionar item",
+    "addInvestment": "Planejar aporte",
+    "itemTitle": "Item previsto",
+    "editItem": "Editar {name}",
+    "fulfilled": "cumprido",
+    "saved": "Item salvo."
   }
 }

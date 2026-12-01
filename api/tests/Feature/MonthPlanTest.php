@@ -1,0 +1,93 @@
+<?php
+
+use App\Modules\Finance\Planning\MonthlyPlanWriter;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+
+// owner() and as_() come from AccountsCategoriesTest; newAccount() and txBody() from TransactionsBalancesTest.
+
+beforeEach(function () {
+    Cache::flush();
+    $this->travelTo('2026-03-15 12:00:00');
+});
+
+function planOf($browser, $user, string $month, array $extra = []): string
+{
+    $id = MonthlyPlanWriter::id($user->id, "{$month}-01", 'BRL');
+    $browser->put("/api/v1/monthly-plans/{$month}", $extra + ['id' => $id, 'opening_available_cents' => null, 'note' => null],
+        as_($user, ['If-None-Match' => '*']))->assertCreated();
+
+    return $id;
+}
+
+function plannedBody(string $plan, string $kind, int $cents, array $extra = []): array
+{
+    return $extra + ['id' => (string) Str::uuid7(), 'plan_id' => $plan, 'kind' => $kind, 'description' => 'Item', 'amount_cents' => $cents,
+        'category_id' => null, 'investment_product_id' => null, 'sort_order' => 0];
+}
+
+it('keeps planned contributions apart from expenses and takes them from the leftover', function () {
+    [$user, $browser] = owner($this);
+    newAccount($browser, $user, ['opening_balance_cents' => 100000, 'opening_date' => '2026-01-01']);
+    $get = fn (string $month) => $browser->get("/api/v1/monthly-plans/{$month}")->assertOk()->json('data');
+
+    // Reading never creates the plan.
+    expect($get('2026-03')['plan'])->toBeNull()->and($get('2026-03')['summary']['planned_leftover_cents'])->toBe(100000);
+
+    $plan = planOf($browser, $user, '2026-03');
+    $product = asUser($user->id, fn () => product($user->id));
+    $add = fn (array $item) => $browser->post('/api/v1/monthly-plan-items', $item, as_($user));
+    $add(plannedBody($plan, 'income', 500000))->assertCreated();
+    $add(plannedBody($plan, 'expense', 120000))->assertCreated();
+    $add(plannedBody($plan, 'investment_in', 40000))->assertCreated();
+    // Detailing the general contribution by product does not count twice.
+    $detail = plannedBody($plan, 'investment_in', 30000, ['investment_product_id' => $product]);
+    $etag = $add($detail)->assertCreated()->headers->get('ETag');
+
+    $data = $get('2026-03');
+    expect($data['items'])->toHaveCount(4)
+        ->and($data['summary']['expense_planned_cents'])->toBe(120000)
+        ->and($data['summary']['investment_planned_cents'])->toBe(40000)
+        ->and($data['summary']['investment_actual_cents'])->toBe(0)
+        ->and($data['summary']['planned_leftover_cents'])->toBe(100000 + 500000 - 120000 - 40000);
+    $browser->get('/api/v1/finance/months/2026-03')->assertJsonPath('data.totals.expense_planned_cents', 120000);
+
+    // The next month starts with what is left of this one.
+    expect($get('2026-04')['summary'])->toMatchArray(['opening_source' => 'previous_month', 'planned_leftover_cents' => 440000]);
+
+    // Above the envelope, the detail raises the total; removing it takes it back.
+    $changed = array_diff_key(['amount_cents' => 90000] + $detail, ['id' => 0]);
+    $etag = $browser->put("/api/v1/monthly-plan-items/{$detail['id']}", $changed, as_($user, ['If-Match' => $etag]))->assertOk()->headers->get('ETag');
+    expect($get('2026-03')['summary']['investment_planned_cents'])->toBe(90000);
+    $browser->delete("/api/v1/monthly-plan-items/{$detail['id']}", as_($user, ['If-Match' => $etag]))->assertNoContent();
+    expect($get('2026-03')['summary']['investment_planned_cents'])->toBe(40000);
+
+    // An informed opening balance wins over the accounts.
+    $stored = $get('2026-03')['plan'];
+    $browser->put('/api/v1/monthly-plans/2026-03', ['id' => $plan, 'opening_available_cents' => -5000, 'note' => null],
+        as_($user, ['If-Match' => "\"{$stored['sync_version']}\""]))->assertOk();
+    expect($get('2026-03')['summary'])->toMatchArray(['opening_source' => 'informed', 'planned_leftover_cents' => 335000]);
+});
+
+it('counts an unpaid earlier invoice in the leftover and keeps plans private', function () {
+    [$user, $browser] = owner($this);
+    [$other, $theirs] = owner($this);
+    $card = newCard($browser, $user);
+    $browser->post('/api/v1/card-purchases', purchaseBody($card, ['purchased_on' => '2026-01-10', 'total_cents' => 7000, 'installment_count' => 1]), as_($user))->assertCreated();
+    $plan = planOf($browser, $user, '2026-03');
+    $item = plannedBody($plan, 'expense', 100);
+    $etag = $browser->post('/api/v1/monthly-plan-items', $item, as_($user))->assertCreated()->headers->get('ETag');
+
+    expect($browser->get('/api/v1/monthly-plans/2026-03')->json('data.summary'))
+        ->toMatchArray(['card_carried_cents' => 7000, 'card_overdue_open_cents' => 7000, 'planned_leftover_cents' => -7100]);
+
+    $seen = $theirs->get('/api/v1/monthly-plans/2026-03')->assertOk()->json('data');
+    expect($seen['plan'])->toBeNull()->and($seen['items'])->toBe([])->and($seen['summary']['planned_leftover_cents'])->toBe(0);
+    $theirs->post('/api/v1/monthly-plan-items', plannedBody($plan, 'expense', 5), as_($other))->assertUnprocessable()->assertJsonPath('code', 'invalid_reference');
+    $theirs->delete("/api/v1/monthly-plan-items/{$item['id']}", as_($other, ['If-Match' => $etag]))->assertNotFound();
+    $theirs->put('/api/v1/monthly-plans/2026-03', ['id' => $plan, 'opening_available_cents' => 1, 'note' => null], as_($other, ['If-None-Match' => '*']))->assertUnprocessable();
+
+    $foreignProduct = asUser($other->id, fn () => product($other->id));
+    $browser->post('/api/v1/monthly-plan-items', plannedBody($plan, 'investment_in', 5, ['investment_product_id' => $foreignProduct]), as_($user))->assertUnprocessable();
+    $browser->post('/api/v1/monthly-plan-items', plannedBody($plan, 'expense', 0), as_($user))->assertUnprocessable();
+});

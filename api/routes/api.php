@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Finance\PlanController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Career\AchievementController;
@@ -153,4 +154,9 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notification-preferences', [NotificationController::class, 'update'])->name('notifications.preferences');
     Route::post('/card-purchases/{id}/anticipate', [CardPurchaseController::class, 'anticipate'])->whereUuid('id')->name('purchases.anticipate');
+    Route::get('/monthly-plans/{month}', [PlanController::class, 'show'])->name('plans.show');
+    Route::put('/monthly-plans/{month}', [PlanController::class, 'put'])->name('plans.put');
+    Route::post('/monthly-plan-items', [PlanController::class, 'store'])->name('plan-items.store');
+    Route::put('/monthly-plan-items/{id}', [PlanController::class, 'update'])->whereUuid('id')->name('plan-items.update');
+    Route::delete('/monthly-plan-items/{id}', [PlanController::class, 'destroy'])->whereUuid('id')->name('plan-items.destroy');
 });

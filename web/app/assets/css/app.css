@@ -203,3 +203,5 @@ button.mo-item { cursor: pointer; }
 .notice-count { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-full); background: var(--axon-400); color: var(--bg-0); font: 700 11px/18px var(--font-ui); text-align: center; }
 .notice-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
 .notice-pref { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.plan-line { display: flex; justify-content: space-between; gap: var(--s-3); padding: 4px 0; }
+.plan-line.total { border-top: 1px solid var(--border-1); margin-top: var(--s-2); padding-top: var(--s-2); }

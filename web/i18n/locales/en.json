@@ -993,5 +993,40 @@
       "reviews": "Study reviews",
       "interviews": "Interviews"
     }
+  },
+  "plan": {
+    "items": "Planned items of the month",
+    "investments": "Planned contributions",
+    "investmentsHint": "They lower the planned leftover but are not expenses. The general contribution is a ceiling: detailing it by product does not count twice.",
+    "leftover": "Planned leftover",
+    "incomePlanned": "Planned income",
+    "expensePlanned": "Planned expenses",
+    "investmentPlanned": "Planned contributions",
+    "carried": "Earlier invoices still open",
+    "prepaid": "This month invoice paid ahead",
+    "overdue": "{amount} in invoices is overdue and unpaid.",
+    "opening": {
+      "informed": "Opening balance (informed)",
+      "accounts": "Account balance at the start",
+      "previous_month": "Planned leftover of the month before"
+    },
+    "openingLabel": "Available balance at the start of the month",
+    "openingHint": "Leave empty to calculate it. It can be negative.",
+    "informOpening": "Set opening balance",
+    "kind": "Type",
+    "kinds": {
+      "income": "Income",
+      "expense": "Expense",
+      "investment_in": "Contribution"
+    },
+    "general": "General contribution",
+    "product": "Investment",
+    "noItems": "No items this month.",
+    "addItem": "Add item",
+    "addInvestment": "Plan contribution",
+    "itemTitle": "Planned item",
+    "editItem": "Edit {name}",
+    "fulfilled": "done",
+    "saved": "Item saved."
   }
 }
