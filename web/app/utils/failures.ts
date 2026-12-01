@@ -29,7 +29,7 @@ export function describeFailure(error: unknown): Failure {
   if (error.status === 412 || error.code === 'version_conflict') return failure('conflict', 'conflict')
   if (error.status === 404) return failure('gone', 'gone')
   if (error.status === 0 && error.code === 'network_error') return failure('offline', 'network')
-  if (error.status === 429) return failure('rate', 'rate')
+  if (error.status === 429) return failure('rate', 'too_many_requests')
   if (error.code === 'demo_account_locked') return failure('refused', error.code)
   // The web server answers a too large body without a problem document: the status tells.
   if (error.status === 413) return failure('refused', 'payload_too_large')

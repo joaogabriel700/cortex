@@ -175,7 +175,8 @@
     "password_policy": "Use de 12 a 72 caracteres.",
     "same_password": "A nova senha precisa ser diferente da atual.",
     "password_mismatch": "As senhas não são iguais.",
-    "demo_account_locked": "A conta de demonstração não permite essa ação."
+    "demo_account_locked": "A conta de demonstração não permite essa ação.",
+    "too_many_requests": "Muitas tentativas em pouco tempo. Espere um pouco e tente de novo."
   },
   "finance": {
     "sections": "Seções de Finanças",

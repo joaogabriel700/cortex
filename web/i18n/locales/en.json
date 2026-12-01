@@ -175,7 +175,8 @@
     "password_policy": "Use 12 to 72 characters.",
     "same_password": "The new password must differ from the current one.",
     "password_mismatch": "The passwords do not match.",
-    "demo_account_locked": "The demo account does not allow this."
+    "demo_account_locked": "The demo account does not allow this.",
+    "too_many_requests": "Too many attempts in a short time. Wait a little and try again."
   },
   "finance": {
     "sections": "Finance sections",
