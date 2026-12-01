@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ApiError } from '~/utils/api-client'
+
 const { t, locale } = useI18n()
 const api = useApi()
 const online = useOnline()
@@ -8,12 +10,28 @@ const { busy, failure, run, reset } = useSubmit()
 useHead({ title: () => t('finance.imports') })
 
 const { data, status, load } = useResource(async () => {
-  const [accounts, batches] = await Promise.all([
+  const [accounts, batches, cards] = await Promise.all([
     api.request<AccountList>('GET', '/accounts', { query: { include_archived: false, history_points: 0 } }),
     api.request<{ data: Batch[] }>('GET', '/imports'),
+    api.request<{ data: { id: string; name: string }[] }>('GET', '/cards'),
   ])
-  return { accounts: accounts.data, batches: batches.data }
+  return { accounts: accounts.data, batches: batches.data, cards: cards.data }
 })
+const target = ref<'account' | 'card'>('account')
+const targets = computed(() => [{ value: 'account', label: t('statement.account') }, { value: 'card', label: t('imports.card') }])
+const cardOptions = computed(() => (data.value?.cards ?? []).map((item) => ({ value: item.id, label: item.name })))
+const card = ref('')
+watch(cardOptions, (list) => {
+  if (!card.value) card.value = list[0]?.value ?? ''
+})
+const invoiceMonth = ref(new Date().toISOString().slice(0, 7))
+// Null until the first preview, which suggests it.
+const positiveIsPurchase = ref<boolean | null>(null)
+const sign = computed({
+  get: () => String(positiveIsPurchase.value),
+  set: (value: string) => (positiveIsPurchase.value = value === 'true'),
+})
+const signOptions = computed(() => [{ value: 'true', label: t('imports.positivePurchase') }, { value: 'false', label: t('imports.negativePurchase') }])
 const accountOptions = computed(() => (data.value?.accounts ?? []).map((item) => ({ value: item.id, label: item.name })))
 
 const account = ref('')
@@ -32,7 +50,7 @@ let batchId = ''
 
 // Anything that changes the result drops the preview.
 const forget = () => (preview.value = null)
-watch([account, mapping], forget, { deep: true })
+watch([account, mapping, target, card, invoiceMonth, positiveIsPurchase], forget, { deep: true })
 
 async function pick(event: Event) {
   const chosen = (event.target as HTMLInputElement).files?.[0]
@@ -40,6 +58,7 @@ async function pick(event: Event) {
   forget()
   file.value = null
   mapping.value = null
+  positiveIsPurchase.value = null
   columns.value = []
   tooLarge.value = !!chosen && chosen.size > 1_900_000
   if (!chosen || tooLarge.value) return
@@ -48,16 +67,22 @@ async function pick(event: Event) {
   await inspect()
 }
 
-const body = () => ({ ...file.value!, account_id: account.value, mapping: mapping.value })
+const destination = () =>
+  target.value === 'account'
+    ? { account_id: account.value }
+    : { card_id: card.value, invoice_month: `${invoiceMonth.value}-01`, positive_is_purchase: positiveIsPurchase.value }
+const body = () => ({ ...file.value!, ...destination(), mapping: mapping.value })
+const ready = () => (target.value === 'account' ? !!account.value : !!card.value && /^\d{4}-\d{2}$/.test(invoiceMonth.value))
 
 function inspect() {
-  if (!file.value || !account.value) return
+  if (!file.value || !ready()) return
   return run(async () => {
     const result = (await api.request<{ data: Inspection }>('POST', '/imports/inspect', { body: body() })).data
     columns.value = result.columns
     // First CSV call: only the suggested columns, to be confirmed.
     const suggestion = !mapping.value && result.mapping
     if (suggestion) mapping.value = result.mapping
+    if (result.positive_is_purchase !== undefined) positiveIsPurchase.value = result.positive_is_purchase
     await nextTick()
     if (!suggestion) {
       preview.value = result.rows
@@ -69,9 +94,19 @@ function inspect() {
 
 const totals = computed(() => choiceCounts(choices.value))
 
+// A paid invoice would change: the second press confirms.
+const paidWarning = ref(false)
+watch(preview, () => (paidWarning.value = false))
+
 function confirm() {
   return run(async () => {
-    const result = await api.request<{ data: Batch }>('POST', '/imports', { body: { id: batchId, ...body(), decisions: choices.value } })
+    const query = paidWarning.value ? { confirm_paid: 1 } : {}
+    const result = await api
+      .request<{ data: Batch }>('POST', '/imports', { query, body: { id: batchId, ...body(), decisions: choices.value } })
+      .catch((error) => {
+        if (error instanceof ApiError && error.code === 'paid_invoice_change') paidWarning.value = true
+        throw error
+      })
     show(t('imports.done', { imported: result.data.counts.imported, matched: result.data.counts.matched }))
     preview.value = null
     file.value = null
@@ -81,6 +116,7 @@ function confirm() {
 }
 
 const undoing = ref('')
+const undoPaid = ref('')
 /** The second press confirms. */
 async function undo(batch: Batch) {
   if (undoing.value !== batch.id) {
@@ -88,11 +124,18 @@ async function undo(batch: Batch) {
     return
   }
   undoing.value = ''
+  const query = undoPaid.value === batch.id ? { confirm_paid: 1 } : {}
   try {
-    const result = (await api.request<{ data: { removed: number; kept_edited: number } }>('DELETE', apiPath`/imports/${batch.id}`)).data
+    const result = (await api.request<{ data: { removed: number; kept_edited: number } }>('DELETE', apiPath`/imports/${batch.id}`, { query })).data
     show(result.kept_edited ? t('imports.undoneKept', { kept: result.kept_edited }) : t('imports.undone'), { tone: 'info' })
+    undoPaid.value = ''
   } catch (error) {
-    show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
+    if (error instanceof ApiError && error.code === 'paid_invoice_change') {
+      undoPaid.value = batch.id
+      show(t('imports.paidUndo'), { tone: 'danger' })
+    } else {
+      show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
+    }
   }
   forget()
   await load({ silent: true })
@@ -117,13 +160,19 @@ const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
 
     <UiSkeleton v-if="status === 'loading'" />
     <UiLoadError v-else-if="status === 'error' || !data" @retry="load()" />
-    <UiState v-else-if="!accountOptions.length" :title="t('accounts.emptyTitle')" :text="t('statement.needAccount')">
+    <UiState v-else-if="!accountOptions.length && !cardOptions.length" :title="t('accounts.emptyTitle')" :text="t('statement.needAccount')">
       <NuxtLink to="/financas/contas">{{ t('statement.goToAccounts') }}</NuxtLink>
     </UiState>
     <template v-else>
       <form class="card form" novalidate @submit.prevent="inspect">
         <FinanceFormFailure :failure="failure" />
-        <UiSelect v-model="account" :label="t('statement.account')" :options="accountOptions" />
+        <UiSelect v-model="target" :label="t('imports.destination')" :options="targets" />
+        <UiSelect v-if="target === 'account'" v-model="account" :label="t('statement.account')" :options="accountOptions" />
+        <template v-else>
+          <UiSelect v-model="card" :label="t('imports.card')" :options="cardOptions" />
+          <UiField v-model="invoiceMonth" type="month" :label="t('imports.invoiceMonth')" :hint="t('imports.invoiceMonthHint')" />
+          <UiSelect v-if="positiveIsPurchase !== null" v-model="sign" :label="t('imports.sign')" :options="signOptions" />
+        </template>
         <label class="field"><span>{{ t('imports.file') }}</span><input type="file" accept=".csv,.ofx,.txt" :disabled="busy || !online" @change="pick"></label>
         <p v-if="tooLarge" class="neg" role="alert">{{ t('imports.tooLarge') }}</p>
         <template v-if="file && mapping">
@@ -147,7 +196,7 @@ const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
 
       <template v-if="preview">
         <h2 class="t-h3 section-title">{{ t('imports.previewTitle') }}</h2>
-        <p class="muted">{{ t('imports.signHint') }}</p>
+        <p class="muted">{{ t(target === 'card' ? 'imports.cardSignHint' : 'imports.signHint') }}</p>
         <ul class="card entity-list" role="list">
           <li v-for="row in preview" :key="row.row_number" class="entity import-row" :class="(row.status === 'duplicate' || row.status === 'error') && 'archived'">
             <div class="grow">
@@ -161,6 +210,8 @@ const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
                 <template v-if="row.error"> · {{ t(`imports.errors.${row.error}`) }}</template>
                 <template v-if="row.match"> · {{ t('imports.looksLike', { name: row.match.description || '—', date: formatDate(row.match.occurred_on, locale) }) }}</template>
                 <template v-if="row.before_opening"> · {{ t('imports.beforeOpening') }}</template>
+                <template v-if="row.credit"> · {{ t('imports.creditHint') }}</template>
+                <template v-if="row.installment"> · {{ t('imports.installmentHint') }}</template>
               </div>
             </div>
             <div v-if="row.amount_cents !== null" class="val num" :class="row.amount_cents > 0 && 'pos'">{{ money(row.amount_cents) }}</div>
@@ -171,6 +222,7 @@ const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
             </select>
           </li>
         </ul>
+        <UiBanner v-if="paidWarning" tone="warning" role="alert">{{ t('imports.paidImport') }}</UiBanner>
         <UiButton variant="primary" :loading="busy" :disabled="!online || (!totals.imported && !totals.matched)" @press="confirm">
           {{ t('imports.confirm', { imported: totals.imported, matched: totals.matched }) }}
         </UiButton>

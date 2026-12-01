@@ -698,7 +698,19 @@
     "undoAgain": "Press again: deletes the created ones you did not edit",
     "undone": "Import undone",
     "probableHint": "same date and amount as an import in another format: left out unless you change it",
-    "undoneKept": "Import undone. Kept {kept} entries you edited."
+    "undoneKept": "Import undone. Kept {kept} entries you edited.",
+    "destination": "Import into",
+    "card": "Card",
+    "invoiceMonth": "Invoice (due month)",
+    "invoiceMonthHint": "Every line of the file goes to this invoice.",
+    "sign": "In the file, a purchase shows as",
+    "positivePurchase": "Positive amount",
+    "negativePurchase": "Negative amount",
+    "cardSignHint": "Purchases show as negative and credits as positive. If it is the other way, change the option above and preview again.",
+    "creditHint": "Credit: it may be the invoice payment. Import it only if it is a refund.",
+    "installmentHint": "Installment: entered as a single charge of this invoice; the next ones come in later files.",
+    "paidImport": "This changes a paid invoice or one with a payment. Press import again to confirm.",
+    "paidUndo": "Undoing changes a paid invoice. Press undo again to confirm."
   },
   "tasks": {
     "new": "New task",

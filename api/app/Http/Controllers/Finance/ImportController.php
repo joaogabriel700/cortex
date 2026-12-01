@@ -31,8 +31,8 @@ class ImportController extends Controller
     public function inspect(Request $request): JsonResponse
     {
         $input = $request->json()->all();
-        $data = Fields::check($input, $this->rules());
-        $account = $this->account($request, $data['account_id']);
+        $data = Fields::check($input, $this->rules($input));
+        $account = $this->target($request, $data);
         $result = ['columns' => [], 'mapping' => $data['mapping'], 'rows' => []];
 
         if ($data['source_format'] === 'csv') {
@@ -47,7 +47,16 @@ class ImportController extends Controller
             }
         }
 
-        $rows = $this->importer->review($request->user()->id, $account, $data['source_format'], $this->read($data));
+        $rows = $this->read($data);
+
+        if (array_key_exists('card_id', $data)) {
+            // Banks disagree on the sign of a card statement: suggest by what most lines say.
+            $amounts = array_filter(array_column($rows, 'amount_cents'));
+            $data['positive_is_purchase'] ??= 2 * count(array_filter($amounts, fn (int $cents) => $cents > 0)) > count($amounts);
+            $result['positive_is_purchase'] = $data['positive_is_purchase'];
+        }
+
+        $rows = $this->importer->review($request->user()->id, $account, $data['source_format'], $this->signed($data, $rows), $data['invoice_month'] ?? null);
         $result['rows'] = array_map(fn (array $row) => array_diff_key($row, ['dedup_key' => 0, 'external_id' => 0]), $rows);
 
         return response()->json(['data' => $result]);
@@ -55,28 +64,43 @@ class ImportController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $data = Fields::check($request->json()->all(), $this->rules() + [
+        $input = $request->json()->all();
+        $data = Fields::check($input, $this->rules($input) + [
             'id' => fn (mixed $v): ?string => is_string($v) && Str::isUuid($v, 7) ? null : 'uuid',
             'decisions' => fn (mixed $v): ?string => is_array($v)
                 && array_filter($v, fn (mixed $choice) => ! in_array($choice, ['import', 'skip', 'match'], true)) === [] ? null : 'invalid',
         ]);
-        $account = $this->account($request, $data['account_id']);
-        [$batch, $created] = $this->importer->commit($request->user()->id, $account, $data, $this->read($data), $data['decisions']);
+        $account = $this->target($request, $data);
+
+        if (array_key_exists('card_id', $data) && $data['positive_is_purchase'] === null) {
+            throw Fields::failure([['positive_is_purchase', 'required']]);
+        }
+
+        // Charges on a paid invoice need the person's confirmation (409 paid_invoice_change).
+        [$batch, $created] = $this->importer->commit($request->user()->id, $account, $data, $this->signed($data, $this->read($data)),
+            $data['decisions'], $data['invoice_month'] ?? null, $request->query('confirm_paid') === '1');
 
         return response()->json(['data' => $batch], $created ? 201 : 200);
     }
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        return response()->json(['data' => $this->importer->undo($request->user()->id, $id)]);
+        return response()->json(['data' => $this->importer->undo($request->user()->id, $id, $request->query('confirm_paid') === '1')]);
     }
 
-    private function rules(): array
+    /** The destination is an account or, when card_id is sent, a card invoice. */
+    private function rules(array $input): array
     {
-        return [
+        $uuid = fn (mixed $v): ?string => is_string($v) && Str::isUuid($v) ? null : 'uuid';
+        $target = ! array_key_exists('card_id', $input) ? ['account_id' => $uuid] : [
+            'card_id' => $uuid,
+            'invoice_month' => fn (mixed $v): ?string => is_string($v) && preg_match('/^(19|2[01])\d\d-(0[1-9]|1[0-2])-01$/D', $v) === 1 ? null : 'date',
+            'positive_is_purchase' => fn (mixed $v): ?string => $v === null || is_bool($v) ? null : 'boolean',
+        ];
+
+        return $target + [
             'source_format' => Values::oneOf(['csv', 'ofx']),
             'file_name' => Values::text(255),
-            'account_id' => fn (mixed $v): ?string => is_string($v) && Str::isUuid($v) ? null : 'uuid',
             'content' => fn (mixed $v): ?string => is_string($v) && $v !== '' && strlen($v) <= self::MAX_CONTENT ? null : 'invalid',
             'mapping' => function (mixed $v): ?string {
                 if ($v === null) {
@@ -108,9 +132,21 @@ class ImportController extends Controller
         return $rows !== [] ? $rows : throw Fields::failure([['content', 'invalid']]);
     }
 
-    private function account(Request $request, string $id): object
+    private function target(Request $request, array $data): object
     {
-        return DB::table('accounts')->where('user_id', $request->user()->id)->where('id', $id)->whereNull('deleted_at')->first()
+        [$table, $id] = array_key_exists('card_id', $data) ? ['credit_cards', $data['card_id']] : ['accounts', $data['account_id']];
+
+        return DB::table($table)->where('user_id', $request->user()->id)->where('id', $id)->whereNull('deleted_at')->first()
             ?? throw new ProblemException('invalid_reference', 422);
+    }
+
+    /** Turns card lines into the account convention: a charge is negative. */
+    private function signed(array $data, array $rows): array
+    {
+        if (($data['positive_is_purchase'] ?? false) !== true) {
+            return $rows;
+        }
+
+        return array_map(fn (array $row) => ['amount_cents' => $row['amount_cents'] === null ? null : -$row['amount_cents']] + $row, $rows);
     }
 }

@@ -698,7 +698,19 @@
     "undoAgain": "Toque de novo: apaga os criados que você não editou",
     "undone": "Importação desfeita",
     "probableHint": "mesma data e valor de uma importação em outro formato: ficará de fora se você não mudar",
-    "undoneKept": "Importação desfeita. Mantidos {kept} lançamento(s) que você editou."
+    "undoneKept": "Importação desfeita. Mantidos {kept} lançamento(s) que você editou.",
+    "destination": "Importar para",
+    "card": "Cartão",
+    "invoiceMonth": "Fatura (mês do vencimento)",
+    "invoiceMonthHint": "Todas as linhas do arquivo entram nesta fatura.",
+    "sign": "No arquivo, uma compra aparece como",
+    "positivePurchase": "Valor positivo",
+    "negativePurchase": "Valor negativo",
+    "cardSignHint": "Compras aparecem negativas e créditos positivos. Se estiver invertido, troque a opção acima e veja a prévia de novo.",
+    "creditHint": "Crédito: pode ser o pagamento da fatura. Só importe se for um estorno.",
+    "installmentHint": "Parcela: entra como cobrança única desta fatura; as próximas vêm nos próximos arquivos.",
+    "paidImport": "Isso muda uma fatura já paga ou com pagamento. Toque em importar de novo para confirmar.",
+    "paidUndo": "Desfazer muda uma fatura já paga. Toque em desfazer de novo para confirmar."
   },
   "tasks": {
     "new": "Nova tarefa",

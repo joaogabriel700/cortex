@@ -28,6 +28,9 @@ class CardPurchaseWriter extends RecordWriter
     /** The person saw the warning about paid invoices and wants the change anyway. */
     public bool $confirmPaid = false;
 
+    /** Set by the statement import: the new purchase goes to this invoice, whatever its date says. */
+    public ?string $invoiceMonth = null;
+
     /** The purchase before the edit being written; null for a new one. */
     private ?object $stored = null;
 
@@ -236,6 +239,11 @@ class CardPurchaseWriter extends RecordWriter
                 $kept[(int) $item->number] = $item->reference_month;
                 $base ??= CarbonImmutable::parse($item->reference_month, 'UTC')->subMonthsNoOverflow($item->number - 1);
             }
+        }
+
+        if ($stored === null && $this->invoiceMonth !== null) {
+            // The statement lists this installment on that invoice.
+            $base = CarbonImmutable::parse($this->invoiceMonth, 'UTC')->subMonthsNoOverflow($data['first_installment_number'] - 1);
         }
 
         $base ??= CarbonImmutable::parse($this->firstMonth($userId, $data['card_id'], $data['purchased_on']), 'UTC');
