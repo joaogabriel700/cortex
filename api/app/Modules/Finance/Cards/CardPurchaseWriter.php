@@ -28,6 +28,12 @@ class CardPurchaseWriter extends RecordWriter
     /** The person saw the warning about paid invoices and wants the change anyway. */
     public bool $confirmPaid = false;
 
+    /** Set by the statement import: the new purchase goes to this invoice, whatever its date says. */
+    public ?string $invoiceMonth = null;
+
+    /** @var array<int, string>|null installments being anticipated: number => new invoice month */
+    private ?array $moves = null;
+
     /** The purchase before the edit being written; null for a new one. */
     private ?object $stored = null;
 
@@ -144,7 +150,9 @@ class CardPurchaseWriter extends RecordWriter
         $amounts = [];
 
         foreach ($this->placement($userId, $id, $data, $stored) as ['month' => $month, 'cents' => $cents]) {
-            $amounts["{$data['card_id']}|{$month}"] = $data['kind'] === 'refund' ? -$cents : $cents;
+            // After an anticipation several installments share one invoice: they add up.
+            $key = "{$data['card_id']}|{$month}";
+            $amounts[$key] = ($amounts[$key] ?? 0) + ($data['kind'] === 'refund' ? -$cents : $cents);
         }
 
         return $amounts;
@@ -161,7 +169,8 @@ class CardPurchaseWriter extends RecordWriter
         $amounts = [];
 
         foreach ($this->current($userId, $purchase->id) as $item) {
-            $amounts["{$purchase->card_id}|{$item->reference_month}"] = (int) ($purchase->kind === 'refund' ? -$item->amount_cents : $item->amount_cents);
+            $key = "{$purchase->card_id}|{$item->reference_month}";
+            $amounts[$key] = ($amounts[$key] ?? 0) + (int) ($purchase->kind === 'refund' ? -$item->amount_cents : $item->amount_cents);
         }
 
         return $amounts;
@@ -221,6 +230,69 @@ class CardPurchaseWriter extends RecordWriter
     }
 
     /**
+     * Brings the last $count installments that are still ahead (all of them when null) to the
+     * invoice that is open today. Amounts and total stay: a discount from the bank is a refund.
+     */
+    public function anticipate(string $userId, string $id, ?string $ifMatch, ?int $count, string $today): object
+    {
+        $current = $this->lockCurrent($userId, $id, $ifMatch);
+
+        if ($current->kind !== 'purchase') {
+            throw new ProblemException('nothing_to_anticipate', 422);
+        }
+
+        $target = $this->firstMonth($userId, $current->card_id, $today);
+        $items = $this->current($userId, $current->id);
+        $ahead = array_values(array_filter($items, fn (object $item) => $item->reference_month > $target));
+
+        if ($ahead === []) {
+            throw new ProblemException('nothing_to_anticipate', 422);
+        }
+
+        if ($count !== null && $count > count($ahead)) {
+            throw Fields::failure([['count', 'out_of_range']]);
+        }
+
+        $chosen = array_slice($ahead, -($count ?? count($ahead)));
+        $before = $this->amounts($userId, $current);
+        $after = $before;
+        $moves = [];
+
+        foreach ($chosen as $item) {
+            $moves[(int) $item->number] = $target;
+            $after["{$current->card_id}|{$item->reference_month}"] -= (int) $item->amount_cents;
+            $after["{$current->card_id}|{$target}"] = ($after["{$current->card_id}|{$target}"] ?? 0) + (int) $item->amount_cents;
+        }
+
+        $this->guardPaidInvoices($userId, $before, $after);
+        $this->moves = $moves;
+
+        try {
+            $this->change($userId, $current, [], $this->nextInstant($current));
+        } finally {
+            $this->moves = null;
+        }
+
+        return $this->find($userId, $current->id);
+    }
+
+    private function move(string $userId, string $purchaseId, array $moves, string $at): void
+    {
+        $cardId = DB::table('card_purchases')->where('user_id', $userId)->where('id', $purchaseId)->value('card_id');
+        $card = DB::table('credit_cards')->where('user_id', $userId)->where('id', $cardId)->first();
+
+        foreach ($moves as $number => $month) {
+            $invoice = self::invoiceId($card->id, $month);
+            DB::table('card_invoices')->insertOrIgnore([
+                'id' => $invoice, 'user_id' => $userId, 'card_id' => $card->id, 'reference_month' => $month,
+                'created_at' => $at, 'updated_at' => $at,
+            ] + self::invoiceDates($month, (int) $card->closing_day, (int) $card->due_day));
+            DB::table('card_installments')->where('user_id', $userId)->where('purchase_id', $purchaseId)->where('number', $number)
+                ->whereNull('deleted_at')->update(['invoice_id' => $invoice, 'updated_at' => $at, 'last_device_id' => null]);
+        }
+    }
+
+    /**
      * Invoice month and amount of each tracked installment.
      *
      * @return list<array{number: int, month: string, cents: int}>
@@ -236,6 +308,11 @@ class CardPurchaseWriter extends RecordWriter
                 $kept[(int) $item->number] = $item->reference_month;
                 $base ??= CarbonImmutable::parse($item->reference_month, 'UTC')->subMonthsNoOverflow($item->number - 1);
             }
+        }
+
+        if ($stored === null && $this->invoiceMonth !== null) {
+            // The statement lists this installment on that invoice.
+            $base = CarbonImmutable::parse($this->invoiceMonth, 'UTC')->subMonthsNoOverflow($data['first_installment_number'] - 1);
         }
 
         $base ??= CarbonImmutable::parse($this->firstMonth($userId, $data['card_id'], $data['purchased_on']), 'UTC');
@@ -278,6 +355,12 @@ class CardPurchaseWriter extends RecordWriter
 
     protected function writeChildren(string $userId, string $id, array $data, string $at): void
     {
+        if ($this->moves !== null) {
+            $this->move($userId, $id, $this->moves, $at);
+
+            return;
+        }
+
         if (isset($data['deleted_at'])) {
             DB::table('card_installments')->where('user_id', $userId)->where('purchase_id', $id)->whereNull('deleted_at')
                 ->update(['deleted_at' => $at, 'updated_at' => $at, 'last_device_id' => null]);

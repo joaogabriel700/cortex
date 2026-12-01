@@ -20,7 +20,12 @@ const { data, status, load } = useResource(async () => {
   ])
   return { view: view.data, budgets: budgets.data, categories: categories.data }
 })
-const reload = () => load({ silent: true })
+// A new key reads the plan again after a budget changes the planned amounts.
+const revision = ref(0)
+const reload = async () => {
+  await load({ silent: true })
+  revision.value++
+}
 watch(month, () => load())
 
 const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
@@ -119,6 +124,8 @@ async function copyPrevious() {
         </template>
       </template>
     </template>
+
+    <FinancePlanBlocks v-if="data" :key="`${month}-${revision}`" :month="month" :categories="data.categories" @changed="load({ silent: true })" />
 
     <FinanceBudgetForm v-if="editing !== null && data" :key="editing" :month="month" :category-id="editing" :budgets="data.budgets" :categories="data.categories" @saved="saved" @close="editing = null" />
   </div>

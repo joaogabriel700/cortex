@@ -83,10 +83,11 @@
     "passwordHint": "12 to 72 characters. Your other devices will be signed out.",
     "passwordChanged": "Password changed. Your other devices were signed out.",
     "exportTitle": "Export my data",
-    "exportText": "The full file (JSON) has all your records, deleted ones included, without password or e-mail. The spreadsheet (CSV) has account entries only; card purchases are in the JSON. Keep it somewhere safe. Importing the file back is not available yet.",
+    "exportText": "The full file (JSON) has all your records, deleted ones included, without password or e-mail. The spreadsheet (CSV) is for reading only. Keep it somewhere safe. Importing the file back is not available yet.",
     "exportJson": "Download everything (JSON)",
-    "exportCsv": "Download entries (CSV)",
-    "exportPending": "{count} change(s) are waiting to be sent from this device. They are not in the file."
+    "exportCsv": "Download account entries (CSV)",
+    "exportPending": "{count} change(s) are waiting to be sent from this device. They are not in the file.",
+    "exportCsvNoCards": "The CSV spreadsheet does not include card purchases: only account entries. To take card purchases, download the JSON."
   },
   "auth": {
     "title": "Sign in",
@@ -176,7 +177,8 @@
     "same_password": "The new password must differ from the current one.",
     "password_mismatch": "The passwords do not match.",
     "demo_account_locked": "The demo account does not allow this.",
-    "too_many_requests": "Too many attempts in a short time. Wait a little and try again."
+    "too_many_requests": "Too many attempts in a short time. Wait a little and try again.",
+    "nothing_to_anticipate": "There are no installments after the open invoice to anticipate."
   },
   "finance": {
     "sections": "Finance sections",
@@ -521,7 +523,13 @@
     "originalDate": "Original purchase date",
     "originalDateHint": "Use the day of the purchase, not today: it decides the invoice of every installment.",
     "overpayWarning": "This payment is {excess} more than what is left on this invoice ({due}). The difference stays as credit on the card. Check the amount before going on.",
-    "payAnyway": "Pay anyway"
+    "payAnyway": "Pay anyway",
+    "anticipate": "Anticipate installments",
+    "anticipateOf": "Anticipate installments of {name}",
+    "anticipateCount": "How many installments (empty: all later ones)",
+    "anticipateHint": "The last installments come to the invoice open today. The amount does not change: if the bank gives a discount, add a refund. There is no undo button.",
+    "anticipatePaid": "This changes a paid invoice or one with a payment. Press again to confirm.",
+    "anticipated": "Installments anticipated."
   },
   "planning": {
     "subtitle": "Planned against actual by category. Card purchases count in the month the invoice is due.",
@@ -697,7 +705,19 @@
     "undoAgain": "Press again: deletes the created ones you did not edit",
     "undone": "Import undone",
     "probableHint": "same date and amount as an import in another format: left out unless you change it",
-    "undoneKept": "Import undone. Kept {kept} entries you edited."
+    "undoneKept": "Import undone. Kept {kept} entries you edited.",
+    "destination": "Import into",
+    "card": "Card",
+    "invoiceMonth": "Invoice (due month)",
+    "invoiceMonthHint": "Every line of the file goes to this invoice.",
+    "sign": "In the file, a purchase shows as",
+    "positivePurchase": "Positive amount",
+    "negativePurchase": "Negative amount",
+    "cardSignHint": "Purchases show as negative and credits as positive. If it is the other way, change the option above and preview again.",
+    "creditHint": "Credit: it may be the invoice payment. Import it only if it is a refund.",
+    "installmentHint": "Installment: entered as a single charge of this invoice; the next ones come in later files.",
+    "paidImport": "This changes a paid invoice or one with a payment. Press import again to confirm.",
+    "paidUndo": "Undoing changes a paid invoice. Press undo again to confirm."
   },
   "tasks": {
     "new": "New task",
@@ -973,5 +993,40 @@
       "reviews": "Study reviews",
       "interviews": "Interviews"
     }
+  },
+  "plan": {
+    "items": "Planned items of the month",
+    "investments": "Planned contributions",
+    "investmentsHint": "They lower the planned leftover but are not expenses. The general contribution is a ceiling: detailing it by product does not count twice.",
+    "leftover": "Planned leftover",
+    "incomePlanned": "Planned income",
+    "expensePlanned": "Planned expenses",
+    "investmentPlanned": "Planned contributions",
+    "carried": "Earlier invoices still open",
+    "prepaid": "This month invoice paid ahead",
+    "overdue": "{amount} in invoices is overdue and unpaid.",
+    "opening": {
+      "informed": "Opening balance (informed)",
+      "accounts": "Account balance at the start",
+      "previous_month": "Planned leftover of the month before"
+    },
+    "openingLabel": "Available balance at the start of the month",
+    "openingHint": "Leave empty to calculate it. It can be negative.",
+    "informOpening": "Set opening balance",
+    "kind": "Type",
+    "kinds": {
+      "income": "Income",
+      "expense": "Expense",
+      "investment_in": "Contribution"
+    },
+    "general": "General contribution",
+    "product": "Investment",
+    "noItems": "No items this month.",
+    "addItem": "Add item",
+    "addInvestment": "Plan contribution",
+    "itemTitle": "Planned item",
+    "editItem": "Edit {name}",
+    "fulfilled": "done",
+    "saved": "Item saved."
   }
 }

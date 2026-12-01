@@ -124,7 +124,7 @@ abstract class RecordWriter
     }
 
     /** Locks the user's writes and returns the live record, if $ifMatch is still its version. */
-    private function lockCurrent(string $userId, string $id, ?string $ifMatch): object
+    protected function lockCurrent(string $userId, string $id, ?string $ifMatch): object
     {
         if ($ifMatch === null || $ifMatch === '') {
             throw new ProblemException('precondition_required', 428);

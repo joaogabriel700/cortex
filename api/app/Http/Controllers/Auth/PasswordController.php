@@ -41,10 +41,11 @@ class PasswordController extends Controller
             'current_password' => $text, 'password' => $text, 'password_confirmation' => $text,
         ]);
 
-        // Counts only wrong current passwords, per user; kept outside the transaction.
+        // Per user, kept outside the transaction. The attempt is counted BEFORE the password is
+        // looked at, in one atomic step, so parallel requests cannot all pass the check.
         $limit = "password-check:{$user->id}";
 
-        if (RateLimiter::tooManyAttempts($limit, self::MAX_FAILURES)) {
+        if (RateLimiter::hit($limit, self::WINDOW_SECONDS) > self::MAX_FAILURES) {
             return response()->json(
                 ['type' => 'urn:cortex:problem:too_many_requests', 'title' => __('problems.too_many_requests'), 'status' => 429, 'code' => 'too_many_requests'],
                 429, ['Content-Type' => 'application/problem+json', 'Retry-After' => RateLimiter::availableIn($limit)],
@@ -52,10 +53,11 @@ class PasswordController extends Controller
         }
 
         if (! Hash::check($data['current_password'], $user->password)) {
-            RateLimiter::hit($limit, self::WINDOW_SECONDS);
-
             throw new ProblemException('current_password_invalid', 422);
         }
+
+        // Only wrong current passwords stay counted.
+        RateLimiter::clear($limit);
 
         $errors = match (true) {
             ! PasswordPolicy::allows($data['password']) => [['password', 'password_policy']],
@@ -68,7 +70,6 @@ class PasswordController extends Controller
             throw Fields::failure($errors);
         }
 
-        RateLimiter::clear($limit);
         // The model hashes it.
         $user->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
         DB::table('password_reset_tokens')->whereRaw('lower(email) = ?', [mb_strtolower($user->email)])->delete();

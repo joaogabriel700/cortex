@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ApiError } from '~/utils/api-client'
-import { CalendarDays, Pencil, Trash2 } from '@lucide/vue'
+import { CalendarDays, FastForward, Pencil, Trash2 } from '@lucide/vue'
 
 const props = defineProps<{ invoiceId: string; card: Card; cards: Card[]; categories: Category[]; accounts: Account[]; today: string }>()
 const emit = defineEmits<{ changed: []; close: [] }>()
@@ -144,6 +144,45 @@ async function edited() {
   emit('changed')
 }
 
+// ---------------------------------------------------------------- anticipate installments
+const anticipating = shallowRef<InvoiceDetail['items'][number] | null>(null)
+const anticipation = reactive({ count: '' })
+// A paid invoice would change: the second press confirms.
+const paidAnticipation = ref(false)
+watch(anticipation, () => (paidAnticipation.value = false))
+
+function startAnticipation(item: InvoiceDetail['items'][number]) {
+  reset()
+  anticipation.count = ''
+  paidAnticipation.value = false
+  anticipating.value = item
+}
+
+function anticipate() {
+  const item = anticipating.value
+  const text = anticipation.count.trim()
+  const valid = check({ count: !!text && !/^[1-9]\d{0,2}$/.test(text) && 'out_of_range' })
+  if (!valid || !item) return
+
+  return run(async () => {
+    try {
+      await api.request('POST', apiPath`/card-purchases/${item.purchase_id}/anticipate`, {
+        body: { count: text ? Number(text) : null },
+        version: item.purchase_sync_version,
+        query: paidAnticipation.value ? { confirm_paid: 1 } : {},
+      })
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'paid_invoice_change') paidAnticipation.value = true
+      if (error instanceof ApiError && error.status === 412) await load({ silent: true })
+      throw error
+    }
+    show(t('cards.anticipated'))
+    anticipating.value = null
+    await load({ silent: true })
+    emit('changed')
+  })
+}
+
 // ---------------------------------------------------------------- dates of this invoice
 const dating = ref(false)
 const dates = reactive({ closing: '', due: '' })
@@ -225,6 +264,18 @@ function saveDates() {
       </form>
       <UiButton v-else-if="!dating && data.remaining_cents > 0" variant="primary" :disabled="!online" @press="startPayment">{{ t('cards.pay') }}</UiButton>
 
+      <form v-if="anticipating" class="form" novalidate @submit.prevent="anticipate">
+        <FinanceFormFailure :failure="failure" />
+        <b>{{ t('cards.anticipateOf', { name: anticipating.description || t(`cards.kinds.${anticipating.kind}`) }) }}</b>
+        <p class="muted">{{ t('cards.anticipateHint') }}</p>
+        <UiField v-model="anticipation.count" inputmode="numeric" :label="t('cards.anticipateCount')" :error="message('count')" />
+        <UiBanner v-if="paidAnticipation" tone="warning" role="alert">{{ t('cards.anticipatePaid') }}</UiBanner>
+        <div class="modal-foot">
+          <UiButton variant="ghost" :disabled="busy" @press="anticipating = null">{{ t('common.cancel') }}</UiButton>
+          <UiButton type="submit" :variant="paidAnticipation ? 'danger' : 'primary'" :loading="busy" :disabled="!online">{{ t('cards.anticipate') }}</UiButton>
+        </div>
+      </form>
+
       <ul class="entity-list" role="list">
         <li v-for="item in data.items" :key="`${item.purchase_id}-${item.number}`" class="entity">
           <div class="grow">
@@ -237,6 +288,9 @@ function saveDates() {
           </div>
           <div class="val num">{{ item.kind === 'refund' ? '− ' : '' }}{{ money(item.amount_cents) }}</div>
           <div class="acts">
+            <UiButton v-if="item.kind === 'purchase' && item.number < item.installment_count" variant="ghost" size="sm" icon-only :disabled="!online" :label="t('cards.anticipate')" @press="startAnticipation(item)">
+              <FastForward aria-hidden="true" />
+            </UiButton>
             <UiButton variant="ghost" size="sm" icon-only :disabled="!online" :label="t('cards.editPurchase')" @press="edit(item.purchase_id)">
               <Pencil aria-hidden="true" />
             </UiButton>

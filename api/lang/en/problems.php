@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'nothing_to_anticipate' => 'There are no later installments to anticipate',
     'current_password_invalid' => 'The current password does not match',
     'demo_account_locked' => 'The demo account does not allow this',
     'goal_source_taken' => 'This account or investment is already linked to another open goal',

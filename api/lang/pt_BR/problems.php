@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'nothing_to_anticipate' => 'Não há parcelas futuras para antecipar',
     'current_password_invalid' => 'A senha atual não confere',
     'demo_account_locked' => 'A conta de demonstração não permite essa ação',
     'goal_source_taken' => 'Essa conta ou investimento já está ligado a outro objetivo em aberto',

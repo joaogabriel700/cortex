@@ -67,6 +67,16 @@ class InvoiceDatesWriter extends RecordWriter
         }
     }
 
+    /** Saving the same dates writes nothing: only a real adjustment may mark the invoice as adjusted. */
+    protected function change(string $userId, object $current, array $data, string $updatedAt): void
+    {
+        if (($data['closing_date'] ?? null) === $current->closing_date && ($data['due_date'] ?? null) === $current->due_date) {
+            return;
+        }
+
+        parent::change($userId, $current, $data, $updatedAt);
+    }
+
     public function toArray(object $row): array
     {
         return $this->syncColumns($row) + [

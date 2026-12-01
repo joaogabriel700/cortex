@@ -35,6 +35,7 @@ function download(format: 'json' | 'csv') {
   <div class="form">
     <FinanceFormFailure :failure="failure" />
     <p class="muted">{{ t('profile.exportText') }}</p>
+    <UiBanner tone="warning">{{ t('profile.exportCsvNoCards') }}</UiBanner>
     <UiBanner v-if="pending.length" tone="warning" role="status">{{ t('profile.exportPending', { count: pending.length }) }}</UiBanner>
     <UiButton :loading="busy" :disabled="!online" @press="download('json')">{{ t('profile.exportJson') }}</UiButton>
     <UiButton :loading="busy" :disabled="!online" @press="download('csv')">{{ t('profile.exportCsv') }}</UiButton>

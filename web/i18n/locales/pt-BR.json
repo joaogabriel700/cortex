@@ -83,10 +83,11 @@
     "passwordHint": "De 12 a 72 caracteres. Os outros aparelhos vão sair da conta.",
     "passwordChanged": "Senha trocada. Os outros aparelhos saíram da conta.",
     "exportTitle": "Exportar meus dados",
-    "exportText": "O arquivo completo (JSON) leva todos os seus registros, inclusive os excluídos, sem senha nem e-mail. A planilha (CSV) leva só os lançamentos das contas; compras no cartão ficam no JSON. Guarde em lugar seguro. Ainda não há como importar o arquivo de volta.",
+    "exportText": "O arquivo completo (JSON) leva todos os seus registros, inclusive os excluídos, sem senha nem e-mail. A planilha (CSV) é só para consulta. Guarde em lugar seguro. Ainda não há como importar o arquivo de volta.",
     "exportJson": "Baixar tudo (JSON)",
-    "exportCsv": "Baixar lançamentos (CSV)",
-    "exportPending": "Há {count} alteração(ões) esperando envio neste aparelho. Elas não entram no arquivo."
+    "exportCsv": "Baixar lançamentos das contas (CSV)",
+    "exportPending": "Há {count} alteração(ões) esperando envio neste aparelho. Elas não entram no arquivo.",
+    "exportCsvNoCards": "A planilha CSV não traz as compras no cartão: só os lançamentos das contas. Para levar as compras no cartão, baixe o JSON."
   },
   "auth": {
     "title": "Entrar",
@@ -176,7 +177,8 @@
     "same_password": "A nova senha precisa ser diferente da atual.",
     "password_mismatch": "As senhas não são iguais.",
     "demo_account_locked": "A conta de demonstração não permite essa ação.",
-    "too_many_requests": "Muitas tentativas em pouco tempo. Espere um pouco e tente de novo."
+    "too_many_requests": "Muitas tentativas em pouco tempo. Espere um pouco e tente de novo.",
+    "nothing_to_anticipate": "Não há parcelas depois da fatura aberta para antecipar."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -521,7 +523,13 @@
     "originalDate": "Data original da compra",
     "originalDateHint": "Use o dia em que a compra foi feita, não hoje: ele define a fatura de cada parcela.",
     "overpayWarning": "Este pagamento passa {excess} do que falta nesta fatura ({due}). A diferença fica como crédito no cartão. Confira o valor antes de continuar.",
-    "payAnyway": "Pagar mesmo assim"
+    "payAnyway": "Pagar mesmo assim",
+    "anticipate": "Antecipar parcelas",
+    "anticipateOf": "Antecipar parcelas de {name}",
+    "anticipateCount": "Quantas parcelas (vazio: todas as futuras)",
+    "anticipateHint": "As últimas parcelas vêm para a fatura aberta hoje. O valor não muda: se o banco der desconto, lance um estorno. Não há botão para desfazer.",
+    "anticipatePaid": "Isso muda uma fatura já paga ou com pagamento. Toque de novo para confirmar.",
+    "anticipated": "Parcelas antecipadas."
   },
   "planning": {
     "subtitle": "Previsto x realizado por categoria. No cartão, conta no mês em que a fatura vence.",
@@ -697,7 +705,19 @@
     "undoAgain": "Toque de novo: apaga os criados que você não editou",
     "undone": "Importação desfeita",
     "probableHint": "mesma data e valor de uma importação em outro formato: ficará de fora se você não mudar",
-    "undoneKept": "Importação desfeita. Mantidos {kept} lançamento(s) que você editou."
+    "undoneKept": "Importação desfeita. Mantidos {kept} lançamento(s) que você editou.",
+    "destination": "Importar para",
+    "card": "Cartão",
+    "invoiceMonth": "Fatura (mês do vencimento)",
+    "invoiceMonthHint": "Todas as linhas do arquivo entram nesta fatura.",
+    "sign": "No arquivo, uma compra aparece como",
+    "positivePurchase": "Valor positivo",
+    "negativePurchase": "Valor negativo",
+    "cardSignHint": "Compras aparecem negativas e créditos positivos. Se estiver invertido, troque a opção acima e veja a prévia de novo.",
+    "creditHint": "Crédito: pode ser o pagamento da fatura. Só importe se for um estorno.",
+    "installmentHint": "Parcela: entra como cobrança única desta fatura; as próximas vêm nos próximos arquivos.",
+    "paidImport": "Isso muda uma fatura já paga ou com pagamento. Toque em importar de novo para confirmar.",
+    "paidUndo": "Desfazer muda uma fatura já paga. Toque em desfazer de novo para confirmar."
   },
   "tasks": {
     "new": "Nova tarefa",
@@ -973,5 +993,40 @@
       "reviews": "Revisões de estudo",
       "interviews": "Entrevistas"
     }
+  },
+  "plan": {
+    "items": "Itens previstos do mês",
+    "investments": "Aportes planejados",
+    "investmentsHint": "Reduzem a sobra prevista, mas não são despesa. O aporte geral funciona como teto: detalhar por produto não soma duas vezes.",
+    "leftover": "Sobra prevista",
+    "incomePlanned": "Receitas previstas",
+    "expensePlanned": "Despesas previstas",
+    "investmentPlanned": "Aportes previstos",
+    "carried": "Faturas anteriores em aberto",
+    "prepaid": "Fatura do mês já paga antes",
+    "overdue": "Há {amount} em faturas vencidas e não pagas.",
+    "opening": {
+      "informed": "Saldo no início (informado)",
+      "accounts": "Saldo das contas no início",
+      "previous_month": "Sobra prevista do mês anterior"
+    },
+    "openingLabel": "Saldo disponível no início do mês",
+    "openingHint": "Deixe vazio para calcular. Pode ser negativo.",
+    "informOpening": "Informar saldo inicial",
+    "kind": "Tipo",
+    "kinds": {
+      "income": "Receita",
+      "expense": "Despesa",
+      "investment_in": "Aporte"
+    },
+    "general": "Aporte geral",
+    "product": "Investimento",
+    "noItems": "Nenhum item neste mês.",
+    "addItem": "Adicionar item",
+    "addInvestment": "Planejar aporte",
+    "itemTitle": "Item previsto",
+    "editItem": "Editar {name}",
+    "fulfilled": "cumprido",
+    "saved": "Item salvo."
   }
 }

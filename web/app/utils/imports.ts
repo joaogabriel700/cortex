@@ -21,6 +21,9 @@ export interface PreviewRow {
   status: RowStatus
   error: string | null
   before_opening: boolean
+  /** Card lines: a credit starts left out; an installment is warned about. */
+  credit?: boolean
+  installment?: boolean
   match: { transaction_id: string; occurred_on: string; description: string } | null
 }
 
@@ -28,6 +31,7 @@ export interface Inspection {
   columns: string[]
   mapping: Mapping | null
   rows: PreviewRow[]
+  positive_is_purchase?: boolean
 }
 
 export interface Batch {
@@ -41,7 +45,7 @@ export interface Batch {
 export function defaultChoices(rows: readonly PreviewRow[]): Record<number, Choice> {
   return Object.fromEntries(
     rows.filter((row) => row.status === 'new' || row.status === 'possible_match' || row.status === 'probable_duplicate')
-      .map((row) => [row.row_number, row.status === 'new' ? 'import' : row.status === 'possible_match' ? 'match' : 'skip']),
+      .map((row) => [row.row_number, row.status === 'new' ? (row.credit ? 'skip' : 'import') : row.status === 'possible_match' ? 'match' : 'skip']),
   )
 }
 

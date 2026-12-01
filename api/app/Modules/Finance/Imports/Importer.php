@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance\Imports;
 
+use App\Modules\Finance\Cards\CardPurchaseWriter;
 use App\Modules\Finance\Ledger\TransactionWriter;
 use App\Support\Http\ProblemException;
 use Carbon\CarbonImmutable;
@@ -9,7 +10,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Import into an account (financas.md §6). Each line has a key made of its content, so reading
+ * Import into an account or a card invoice (financas.md §6). On a card, amounts keep the account
+ * convention (negative is a charge, positive a credit) and each line goes to the invoice chosen
+ * for the file. Each line has a key made of its content, so reading
  * the same or an overlapping file again never repeats it, even after its transaction was
  * deleted. Needs the tenant transaction of the user.
  */
@@ -18,15 +21,20 @@ class Importer
     /** Statuses that hold the key of a line. */
     private const HOLDING = ['imported', 'matched', 'purged'];
 
-    public function __construct(private readonly TransactionWriter $transactions) {}
+    /** "2/10", "parc 03 de 12": one line of an installment purchase. */
+    private const INSTALLMENT = '~(?<![\d/])\d{1,2}\s*(?:/|\bde\b)\s*\d{1,2}(?![\d/])~u';
+
+    public function __construct(private readonly TransactionWriter $transactions, private readonly CardPurchaseWriter $purchases) {}
 
     /**
      * Marks each line as new, duplicate, probable_duplicate, possible_match or error. Writes nothing.
      *
      * @return list<array<string, mixed>>
      */
-    public function review(string $userId, object $account, string $format, array $rows): array
+    public function review(string $userId, object $account, string $format, array $rows, ?string $invoiceMonth = null): array
     {
+        $card = $invoiceMonth !== null;
+        $column = $card ? 'card_id' : 'account_id';
         $seen = [];
 
         foreach ($rows as &$row) {
@@ -36,17 +44,29 @@ class Importer
                 ? [$format, 'id', $row['external_id'], $row['occurred_on'], $row['amount_cents']]
                 : [$format, $row['occurred_on'], $row['amount_cents'], mb_strtolower(preg_replace('/\s+/u', ' ', $row['description']))]);
             $seen[$base] = ($seen[$base] ?? 0) + 1;
-            $row['dedup_key'] = hash('sha256', "{$base}|{$seen[$base]}");
+            $marked = $card && preg_match(self::INSTALLMENT, $row['description']) === 1;
+            // Banks may repeat the id on every installment: the description tells them apart.
+            $row['dedup_key'] = hash('sha256', "{$base}|{$seen[$base]}".($marked && $row['external_id'] !== null ? "|{$row['description']}" : ''));
+            $row['installment'] = $marked;
+
+            if ($card) {
+                // The same line on another invoice is another key, but it is warned about.
+                $row['dedup_key'] .= ':'.substr(str_replace('-', '', $invoiceMonth), 0, 6);
+            }
         }
         unset($row);
 
-        $known = DB::table('import_rows')->where('user_id', $userId)->where('account_id', $account->id)
+        $otherMonths = ! $card ? collect() : DB::table('import_rows')->where('user_id', $userId)->where('card_id', $account->id)
+            ->whereIn('status', self::HOLDING)->whereNull('deleted_at')
+            ->whereIn(DB::raw('left(dedup_key, 64)'), array_map(fn (array $row) => substr($row['dedup_key'], 0, 64), $rows))
+            ->selectRaw('left(dedup_key, 64) as line')->pluck('line')->flip();
+        $known = DB::table('import_rows')->where('user_id', $userId)->where($column, $account->id)
             ->whereIn('status', self::HOLDING)->whereNull('deleted_at')
             ->whereIn('dedup_key', array_column($rows, 'dedup_key'))->pluck('dedup_key')->flip();
-        $candidates = $this->candidates($userId, $account->id, $rows);
-        $elsewhere = $this->fromOtherFormats($userId, $account->id, $format, $rows);
+        $candidates = $card ? $this->cardCandidates($userId, $account->id, $rows, $invoiceMonth) : $this->candidates($userId, $account->id, $rows);
+        $elsewhere = $this->fromOtherFormats($userId, $column, $account->id, $format, $rows, $invoiceMonth);
 
-        return array_map(function (array $row) use ($known, &$candidates, &$elsewhere, $account) {
+        return array_map(function (array $row) use ($known, $otherMonths, &$candidates, &$elsewhere, $account, $card) {
             $row['status'] = match (true) {
                 $row['error'] !== null => 'error',
                 $known->has($row['dedup_key']) => 'duplicate',
@@ -61,6 +81,10 @@ class Importer
                 $row['status'] = 'probable_duplicate';
             }
 
+            if ($row['status'] === 'new' && $otherMonths->has(substr($row['dedup_key'], 0, 64))) {
+                $row['status'] = 'probable_duplicate';
+            }
+
             // Typed by hand before: same amount and direction, at most 3 days apart. The closest one.
             if ($row['status'] === 'new') {
                 $day = CarbonImmutable::parse($row['occurred_on'], 'UTC');
@@ -69,7 +93,8 @@ class Importer
                 foreach ($candidates[$row['amount_cents']] ?? [] as $index => $entry) {
                     $distance = abs((int) $day->diffInDays(CarbonImmutable::parse($entry->occurred_on, 'UTC')));
 
-                    if ($distance <= 3 && ($best === null || $distance < $best[0])) {
+                    // An installment already generated on this invoice matches whatever its date.
+                    if (($distance <= 3 || ($entry->same_invoice ?? false)) && ($best === null || $distance < $best[0])) {
                         $best = [$distance, $index, $entry];
                     }
                 }
@@ -85,7 +110,9 @@ class Importer
             }
 
             // Entries before the start of the account do not change its balance.
-            $row['before_opening'] = $row['occurred_on'] !== null && $row['occurred_on'] < $account->opening_date;
+            $row['before_opening'] = ! $card && $row['occurred_on'] !== null && $row['occurred_on'] < $account->opening_date;
+            // On a card, a credit may be the payment of the invoice: it only enters if the person asks.
+            $row['credit'] = $card && $row['amount_cents'] > 0;
 
             return $row;
         }, $rows);
@@ -97,11 +124,12 @@ class Importer
      *
      * @return array<string, int>
      */
-    private function fromOtherFormats(string $userId, string $accountId, string $format, array $rows): array
+    private function fromOtherFormats(string $userId, string $column, string $targetId, string $format, array $rows, ?string $invoiceMonth): array
     {
         return DB::table('import_rows as r')
             ->join('import_batches as b', fn ($join) => $join->on('b.id', 'r.batch_id')->on('b.user_id', 'r.user_id'))
-            ->where('r.user_id', $userId)->where('r.account_id', $accountId)->where('b.source_format', '<>', $format)
+            ->where('r.user_id', $userId)->where("r.{$column}", $targetId)->where('b.source_format', '<>', $format)
+            ->when($invoiceMonth !== null, fn ($query) => $query->where('r.dedup_key', 'like', '%:'.substr(str_replace('-', '', (string) $invoiceMonth), 0, 6)))
             ->whereIn('r.status', self::HOLDING)->whereNull('r.deleted_at')
             ->whereIn('r.occurred_on', array_values(array_unique(array_filter(array_column($rows, 'occurred_on')))))
             ->get(['r.occurred_on', 'r.amount_cents'])
@@ -139,6 +167,39 @@ class Importer
         return $byAmount;
     }
 
+    /** Installments of the card not yet tied to an imported line, by signed amount. */
+    private function cardCandidates(string $userId, string $cardId, array $rows, string $invoiceMonth): array
+    {
+        $dates = array_filter(array_column($rows, 'occurred_on'));
+
+        if ($dates === []) {
+            return [];
+        }
+
+        $from = CarbonImmutable::parse(min($dates), 'UTC')->subDays(3)->toDateString();
+        $to = CarbonImmutable::parse(max($dates), 'UTC')->addDays(3)->toDateString();
+        $found = DB::table('card_installments as i')
+            ->join('card_purchases as p', fn ($join) => $join->on('p.id', 'i.purchase_id')->on('p.user_id', 'i.user_id'))
+            ->join('card_invoices as v', fn ($join) => $join->on('v.id', 'i.invoice_id')->on('v.user_id', 'i.user_id'))
+            ->where('i.user_id', $userId)->where('p.card_id', $cardId)->whereNull('i.deleted_at')->whereNull('p.deleted_at')
+            ->where(fn ($query) => $query->where('v.reference_month', $invoiceMonth)->orWhereBetween('p.purchased_on', [$from, $to]))
+            ->whereNotExists(fn ($query) => $query->from('import_rows as r')->whereColumn('r.card_installment_id', 'i.id')
+                ->where('r.user_id', $userId)->whereIn('r.status', ['imported', 'matched'])->whereNull('r.deleted_at'))
+            ->orderBy('p.purchased_on')->orderBy('i.id')
+            ->get(['i.id as transaction_id', 'p.purchased_on as occurred_on', 'p.description', 'p.kind', 'p.installment_count',
+                'i.amount_cents', 'v.reference_month']);
+
+        $byAmount = [];
+
+        foreach ($found as $entry) {
+            // "transaction_id" carries the installment id here.
+            $entry->same_invoice = $entry->reference_month === $invoiceMonth && $entry->installment_count > 1;
+            $byAmount[$entry->kind === 'refund' ? (int) $entry->amount_cents : -(int) $entry->amount_cents][] = $entry;
+        }
+
+        return $byAmount;
+    }
+
     /**
      * Writes the batch. By default a new line is imported and a possible match is linked;
      * $decisions (row number => import, skip or match) changes that. Duplicates never enter.
@@ -146,8 +207,10 @@ class Importer
      * @param  array{id: string, source_format: string, file_name: string, content: string, mapping: ?array}  $file
      * @return array{0: array<string, mixed>, 1: bool} the batch and whether it was written now
      */
-    public function commit(string $userId, object $account, array $file, array $rows, array $decisions): array
+    public function commit(string $userId, object $account, array $file, array $rows, array $decisions, ?string $invoiceMonth = null, bool $confirmPaid = false): array
     {
+        $this->purchases->confirmPaid = $confirmPaid;
+        $card = $invoiceMonth !== null;
         $this->transactions->lock($userId);
         $sha = hash('sha256', $file['content']);
         $existing = DB::table('import_batches')->where('user_id', $userId)->where('id', $file['id'])->first();
@@ -167,23 +230,25 @@ class Importer
             'status' => 'completed',
         ]);
 
-        foreach ($this->review($userId, $account, $file['source_format'], $rows) as $row) {
+        foreach ($this->review($userId, $account, $file['source_format'], $rows, $invoiceMonth) as $row) {
             $choice = $decisions[$row['row_number']]
-                ?? ['possible_match' => 'match', 'probable_duplicate' => 'skip'][$row['status']] ?? 'import';
+                ?? ['possible_match' => 'match', 'probable_duplicate' => 'skip'][$row['status']] ?? ($row['credit'] ? 'skip' : 'import');
             [$status, $transaction] = match (true) {
                 in_array($row['status'], ['error', 'duplicate'], true) => [$row['status'], null],
                 $choice === 'skip' => ['ignored', null],
                 $choice === 'match' && $row['match'] !== null => ['matched', $row['match']['transaction_id']],
                 // The suggestion is gone: do not create something the person did not ask for.
                 $choice === 'match' => ['ignored', null],
-                default => ['imported', $this->create($userId, $account->id, $row)],
+                default => ['imported', $card ? $this->charge($userId, $account->id, $row, $invoiceMonth) : $this->create($userId, $account->id, $row)],
             };
 
             DB::table('import_rows')->insert([
                 'id' => (string) Str::uuid7(), 'user_id' => $userId, 'batch_id' => $file['id'],
-                'row_number' => $row['row_number'], 'account_id' => $account->id, 'external_id' => $row['external_id'],
+                'row_number' => $row['row_number'], 'account_id' => $card ? null : $account->id, 'card_id' => $card ? $account->id : null,
+                'external_id' => $row['external_id'],
                 'dedup_key' => $row['dedup_key'], 'occurred_on' => $row['occurred_on'], 'amount_cents' => $row['amount_cents'],
-                'description' => $row['description'], 'status' => $status, 'transaction_id' => $transaction,
+                'description' => $row['description'], 'status' => $status,
+                'transaction_id' => $card ? null : $transaction, 'card_installment_id' => $card ? $transaction : null,
                 'error_message' => $row['error'],
             ]);
         }
@@ -207,20 +272,70 @@ class Importer
         return $id;
     }
 
+    /** One statement line is one charge (or refund) on the chosen invoice. Returns the installment. */
+    private function charge(string $userId, string $cardId, array $row, string $invoiceMonth): string
+    {
+        $id = (string) Str::uuid7();
+        $this->purchases->invoiceMonth = $invoiceMonth;
+
+        try {
+            $this->purchases->create($userId, [
+                'id' => $id, 'card_id' => $cardId, 'category_id' => null, 'kind' => $row['amount_cents'] < 0 ? 'purchase' : 'refund',
+                'description' => $row['description'], 'purchased_on' => $row['occurred_on'], 'total_cents' => abs($row['amount_cents']),
+                'installment_count' => 1, 'first_installment_number' => 1, 'recurrence_occurrence_id' => null, 'plan_item_id' => null,
+            ]);
+        } finally {
+            $this->purchases->invoiceMonth = null;
+        }
+
+        return CardPurchaseWriter::installmentId($id, 1);
+    }
+
+    /** The purchases a batch created. One edited or with a moved installment stays, with its line. */
+    private function undoCharges(string $userId, string $batchId, array &$kept): int
+    {
+        $created = DB::table('import_rows as r')
+            ->join('card_installments as i', fn ($join) => $join->on('i.id', 'r.card_installment_id')->on('i.user_id', 'r.user_id'))
+            ->where('r.user_id', $userId)->where('r.batch_id', $batchId)->where('r.status', 'imported')->whereNull('r.deleted_at')
+            ->pluck('i.purchase_id', 'r.id');
+        $removed = 0;
+
+        foreach ($created as $line => $id) {
+            $row = $this->purchases->find($userId, $id);
+
+            if ($row === null) {
+                continue;
+            }
+
+            if ($row->updated_at !== $row->created_at || DB::table('card_installments')->where('user_id', $userId)
+                ->where('purchase_id', $id)->whereColumn('updated_at', '<>', 'created_at')->exists()) {
+                $kept[] = $line;
+
+                continue;
+            }
+
+            $this->purchases->delete($userId, $id, $this->purchases->etag($row));
+            $removed++;
+        }
+
+        return $removed;
+    }
+
     /**
      * Deletes what the batch created and frees its lines. Matched entries stay, and so does an
      * entry edited after the import: its line stays too, so reading the file again does not repeat it.
      *
      * @return array{removed: int, kept_edited: int}
      */
-    public function undo(string $userId, string $batchId): array
+    public function undo(string $userId, string $batchId, bool $confirmPaid = false): array
     {
+        $this->purchases->confirmPaid = $confirmPaid;
         $this->transactions->lock($userId);
         DB::table('import_batches')->where('user_id', $userId)->where('id', $batchId)->whereNull('deleted_at')->exists()
             || throw new ProblemException('not_found', 404);
 
         $created = DB::table('import_rows')->where('user_id', $userId)->where('batch_id', $batchId)
-            ->where('status', 'imported')->whereNull('deleted_at')->pluck('transaction_id', 'id');
+            ->where('status', 'imported')->whereNotNull('transaction_id')->whereNull('deleted_at')->pluck('transaction_id', 'id');
         $removed = 0;
         $kept = [];
 
@@ -241,6 +356,8 @@ class Importer
             $this->transactions->delete($userId, $id, $this->transactions->etag($row));
             $removed++;
         }
+
+        $removed += $this->undoCharges($userId, $batchId, $kept);
 
         $gone = ['deleted_at' => now('UTC')->format('Y-m-d H:i:s.uP'), 'updated_at' => now('UTC')->format('Y-m-d H:i:s.uP')];
         DB::table('import_rows')->where('user_id', $userId)->where('batch_id', $batchId)->whereNull('deleted_at')
