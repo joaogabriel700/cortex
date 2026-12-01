@@ -152,4 +152,5 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::get('/backup/export', [BackupController::class, 'export'])->middleware('throttle:6,1')->name('backup.export');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notification-preferences', [NotificationController::class, 'update'])->name('notifications.preferences');
+    Route::post('/card-purchases/{id}/anticipate', [CardPurchaseController::class, 'anticipate'])->whereUuid('id')->name('purchases.anticipate');
 });

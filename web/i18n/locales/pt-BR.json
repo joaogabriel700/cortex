@@ -177,7 +177,8 @@
     "same_password": "A nova senha precisa ser diferente da atual.",
     "password_mismatch": "As senhas não são iguais.",
     "demo_account_locked": "A conta de demonstração não permite essa ação.",
-    "too_many_requests": "Muitas tentativas em pouco tempo. Espere um pouco e tente de novo."
+    "too_many_requests": "Muitas tentativas em pouco tempo. Espere um pouco e tente de novo.",
+    "nothing_to_anticipate": "Não há parcelas depois da fatura aberta para antecipar."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -522,7 +523,13 @@
     "originalDate": "Data original da compra",
     "originalDateHint": "Use o dia em que a compra foi feita, não hoje: ele define a fatura de cada parcela.",
     "overpayWarning": "Este pagamento passa {excess} do que falta nesta fatura ({due}). A diferença fica como crédito no cartão. Confira o valor antes de continuar.",
-    "payAnyway": "Pagar mesmo assim"
+    "payAnyway": "Pagar mesmo assim",
+    "anticipate": "Antecipar parcelas",
+    "anticipateOf": "Antecipar parcelas de {name}",
+    "anticipateCount": "Quantas parcelas (vazio: todas as futuras)",
+    "anticipateHint": "As últimas parcelas vêm para a fatura aberta hoje. O valor não muda: se o banco der desconto, lance um estorno. Não há botão para desfazer.",
+    "anticipatePaid": "Isso muda uma fatura já paga ou com pagamento. Toque de novo para confirmar.",
+    "anticipated": "Parcelas antecipadas."
   },
   "planning": {
     "subtitle": "Previsto x realizado por categoria. No cartão, conta no mês em que a fatura vence.",

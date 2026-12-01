@@ -312,6 +312,7 @@ it('exposes only the routes built so far', function () {
         'DELETE api/v1/cards/{id}', 'PUT api/v1/card-invoices/{id}', 'PUT api/v1/card-purchases/{id}',
         'DELETE api/v1/budgets/{id}', 'GET api/v1/budgets', 'GET api/v1/finance/months/{month}', 'POST api/v1/budgets/copy',
         'PUT api/v1/budgets/{id}',
+        'POST api/v1/card-purchases/{id}/anticipate',
         'GET api/v1/notifications', 'PATCH api/v1/notification-preferences',
         'GET api/v1/backup/export',
         'POST api/v1/account/password',

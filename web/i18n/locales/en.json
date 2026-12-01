@@ -177,7 +177,8 @@
     "same_password": "The new password must differ from the current one.",
     "password_mismatch": "The passwords do not match.",
     "demo_account_locked": "The demo account does not allow this.",
-    "too_many_requests": "Too many attempts in a short time. Wait a little and try again."
+    "too_many_requests": "Too many attempts in a short time. Wait a little and try again.",
+    "nothing_to_anticipate": "There are no installments after the open invoice to anticipate."
   },
   "finance": {
     "sections": "Finance sections",
@@ -522,7 +523,13 @@
     "originalDate": "Original purchase date",
     "originalDateHint": "Use the day of the purchase, not today: it decides the invoice of every installment.",
     "overpayWarning": "This payment is {excess} more than what is left on this invoice ({due}). The difference stays as credit on the card. Check the amount before going on.",
-    "payAnyway": "Pay anyway"
+    "payAnyway": "Pay anyway",
+    "anticipate": "Anticipate installments",
+    "anticipateOf": "Anticipate installments of {name}",
+    "anticipateCount": "How many installments (empty: all later ones)",
+    "anticipateHint": "The last installments come to the invoice open today. The amount does not change: if the bank gives a discount, add a refund. There is no undo button.",
+    "anticipatePaid": "This changes a paid invoice or one with a payment. Press again to confirm.",
+    "anticipated": "Installments anticipated."
   },
   "planning": {
     "subtitle": "Planned against actual by category. Card purchases count in the month the invoice is due.",
