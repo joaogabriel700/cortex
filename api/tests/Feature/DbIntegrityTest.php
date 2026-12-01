@@ -51,6 +51,7 @@ function fullGraph(string $u): array
     $ids['job_applications'] = row('job_applications', $u, ['company' => 'Co']);
     $ids['achievements'] = row('achievements', $u, ['title' => 'A', 'happened_on' => '2026-02-01']);
     $ids['ideas'] = row('ideas', $u, ['content' => 'Idea']);
+    $ids['notification_preferences'] = row('notification_preferences', $u, ['id' => $u]);
     $ids['task_checks'] = row('task_checks', $u, ['task_id' => $ids['tasks'], 'done_on' => '2026-02-01']);
 
     return $ids;

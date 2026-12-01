@@ -953,5 +953,24 @@
     "leave": "Sign out and erase",
     "leaveText": "{count} change(s) are waiting. Signing out erases them from this device.",
     "serverFailed": "The server failed on this item (error {status}). It is still kept and will be sent again."
+  },
+  "notices": {
+    "title": "Notifications",
+    "open": "Notifications ({count} new)",
+    "empty": "Nothing pending now.",
+    "unavailable": "Could not load the notifications. Check your connection.",
+    "late": "late",
+    "many": "You have {count} new alerts.",
+    "preferences": "What to notify",
+    "browser": "Browser alerts on this device",
+    "browserHint": "They work only while Cortex is open, even in another tab. While on, your session stays active with the app open. Alerts show the item name, without amounts.",
+    "blocked": "The browser did not allow alerts. Check the site permission.",
+    "types": {
+      "bills": "Bills and card invoices due",
+      "tasks": "Tasks for today",
+      "habits": "Habits for today",
+      "reviews": "Study reviews",
+      "interviews": "Interviews"
+    }
   }
 }

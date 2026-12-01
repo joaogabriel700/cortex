@@ -953,5 +953,24 @@
     "leave": "Sair e apagar",
     "leaveText": "Há {count} alteração(ões) esperando envio. Sair apaga-as deste aparelho.",
     "serverFailed": "O servidor falhou ao receber este item (erro {status}). Continua guardado e será enviado de novo."
+  },
+  "notices": {
+    "title": "Notificações",
+    "open": "Notificações ({count} novas)",
+    "empty": "Nada pendente agora.",
+    "unavailable": "Não deu para carregar as notificações. Confira a conexão.",
+    "late": "atrasado",
+    "many": "Você tem {count} novos avisos.",
+    "preferences": "O que avisar",
+    "browser": "Avisos do navegador neste aparelho",
+    "browserHint": "Funcionam só com o Cortex aberto, mesmo em outra aba. Enquanto ligados, a sessão continua ativa com o app aberto. Os avisos mostram o nome do item, sem valores.",
+    "blocked": "O navegador não liberou os avisos. Verifique a permissão do site.",
+    "types": {
+      "bills": "Contas e faturas a vencer",
+      "tasks": "Tarefas do dia",
+      "habits": "Hábitos do dia",
+      "reviews": "Revisões de estudo",
+      "interviews": "Entrevistas"
+    }
   }
 }

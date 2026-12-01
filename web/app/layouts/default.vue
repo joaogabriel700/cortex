@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Bell } from '@lucide/vue'
+
 const { t, locale } = useI18n()
 const route = useRoute()
 const session = useSession()
@@ -8,6 +10,9 @@ const online = useOnline()
 const preferencesOpen = ref(false)
 const preferencesMode = ref<'preferences' | 'more'>('preferences')
 const profileOpen = ref(false)
+const noticesOpen = ref(false)
+const notices = useNotices()
+notices.watchNotices()
 
 function openProfile() {
   preferencesOpen.value = false
@@ -68,6 +73,11 @@ async function retrySession() {
           <span v-if="inFinance" class="t-eyebrow hide-m">{{ t('nav.module') }}</span>
           <div class="t-h3">{{ t(`nav.${current.key}`) }}</div>
         </div>
+        <div class="spacer" />
+        <button v-if="session.status.value === 'in'" type="button" class="notice-bell" :aria-label="t('notices.open', { count: notices.unseen.value })" @click="noticesOpen = true">
+          <Bell aria-hidden="true" />
+          <span v-if="notices.unseen.value" class="notice-count" aria-hidden="true">{{ notices.unseen.value > 99 ? '99+' : notices.unseen.value }}</span>
+        </button>
       </header>
       <div class="container" :class="hasRecords && route.path !== '/financas/extrato' && 'narrow'">
         <template v-if="session.status.value === 'in'">
@@ -93,6 +103,7 @@ async function retrySession() {
     <UiConfirm v-if="leaving" :title="t('offline.leaveTitle')" :confirm="t('offline.leave')" danger @confirm="logout" @cancel="leaving = false">
       <p>{{ t('offline.leaveText', { count: pending.length }) }}</p>
     </UiConfirm>
+    <AppNoticesModal v-if="noticesOpen && session.status.value === 'in'" @close="noticesOpen = false" />
     <UiToaster />
   </div>
 </template>

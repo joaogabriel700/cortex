@@ -17,7 +17,7 @@ class Export
         'investment_balance_checks', 'recurrences', 'recurrence_occurrences', 'monthly_plans', 'monthly_plan_items',
         'card_purchases', 'card_installments', 'transactions', 'budgets', 'import_batches', 'import_rows',
         'goals', 'tasks', 'task_checks', 'courses', 'concepts', 'concept_links', 'goal_links', 'job_applications',
-        'achievements', 'ideas',
+        'achievements', 'ideas', 'notification_preferences',
     ];
 
     /** Columns that never leave: the owner, sync internals and the raw lines of imported files. */
@@ -34,7 +34,7 @@ class Export
             $with[] = "x_{$table} AS (SELECT coalesce(jsonb_agg(to_jsonb(t) - ".self::HIDDEN." ORDER BY t.id), '[]'::jsonb) AS items, count(*) AS n FROM public.{$table} t WHERE t.user_id = ?)";
         }
 
-        // PostgreSQL takes at most 100 arguments per call: 27 tables are 54.
+        // PostgreSQL takes at most 100 arguments per call: 28 tables are 56.
         foreach (self::TABLES as $table) {
             $data[] = "'{$table}', (SELECT items FROM x_{$table})";
             $counts[] = "'{$table}', (SELECT n FROM x_{$table})";
