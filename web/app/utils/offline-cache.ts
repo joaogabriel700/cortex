@@ -11,8 +11,8 @@ export interface Cached<T> {
   at: string
 }
 
-/** The session itself and the files of the import are never kept. */
-export const isCacheable = (path: string) => !path.startsWith('/auth/') && !path.startsWith('/imports')
+/** The session itself, the files of the import and the export are never kept. */
+export const isCacheable = (path: string) => !['/auth/', '/imports', '/backup'].some((start) => path.startsWith(start))
 
 export function cacheName(path: string, query: Record<string, unknown> = {}): string {
   const pairs = Object.entries(query)

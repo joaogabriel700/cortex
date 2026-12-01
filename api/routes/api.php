@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Career\AchievementController;
@@ -147,4 +148,5 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::delete('/ideas/{id}', [IdeaController::class, 'destroy'])->whereUuid('id')->name('ideas.destroy');
     Route::post('/ideas/{id}/convert', [IdeaController::class, 'convert'])->whereUuid('id')->name('ideas.convert');
     Route::post('/account/password', [PasswordController::class, 'update'])->name('account.password');
+    Route::get('/backup/export', [BackupController::class, 'export'])->middleware('throttle:6,1')->name('backup.export');
 });

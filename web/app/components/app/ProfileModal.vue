@@ -40,5 +40,9 @@ function save() {
       <summary>{{ t('profile.changePassword') }}</summary>
       <AppPasswordForm @done="open = false" />
     </details>
+    <details class="profile-section">
+      <summary>{{ t('profile.exportTitle') }}</summary>
+      <AppExportData />
+    </details>
   </UiModal>
 </template>
