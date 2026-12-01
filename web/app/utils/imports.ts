@@ -24,6 +24,8 @@ export interface PreviewRow {
   /** Card lines: a credit starts left out; an installment is warned about. */
   credit?: boolean
   installment?: boolean
+  /** The same line was read before with the opposite sign. */
+  inverted?: boolean
   match: { transaction_id: string; occurred_on: string; description: string } | null
 }
 

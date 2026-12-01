@@ -24,7 +24,9 @@ const card = ref('')
 watch(cardOptions, (list) => {
   if (!card.value) card.value = list[0]?.value ?? ''
 })
-const invoiceMonth = ref(new Date().toISOString().slice(0, 7))
+// The month where the person is, not in UTC: late on the last day they differ.
+const { user } = useSessionState()
+const invoiceMonth = ref(todayIn(user.value?.timezone).slice(0, 7))
 // Null until the first preview, which suggests it.
 const positiveIsPurchase = ref<boolean | null>(null)
 const sign = computed({
@@ -206,7 +208,7 @@ const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
               </div>
               <div class="meta">
                 {{ row.occurred_on ? formatDate(row.occurred_on, locale) : t('imports.line', { n: row.row_number }) }}
-                <template v-if="row.status === 'probable_duplicate'"> · {{ t('imports.probableHint') }}</template>
+                <template v-if="row.status === 'probable_duplicate'"> · {{ t(row.inverted ? 'imports.invertedHint' : 'imports.probableHint') }}</template>
                 <template v-if="row.error"> · {{ t(`imports.errors.${row.error}`) }}</template>
                 <template v-if="row.match"> · {{ t('imports.looksLike', { name: row.match.description || '—', date: formatDate(row.match.occurred_on, locale) }) }}</template>
                 <template v-if="row.before_opening"> · {{ t('imports.beforeOpening') }}</template>

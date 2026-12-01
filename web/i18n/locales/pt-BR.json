@@ -722,7 +722,8 @@
     "creditHint": "Crédito: pode ser o pagamento da fatura. Só importe se for um estorno.",
     "installmentHint": "Parcela: entra como cobrança única desta fatura; as próximas vêm nos próximos arquivos.",
     "paidImport": "Isso muda uma fatura já paga ou com pagamento. Toque em importar de novo para confirmar.",
-    "paidUndo": "Desfazer muda uma fatura já paga. Toque em desfazer de novo para confirmar."
+    "paidUndo": "Desfazer muda uma fatura já paga. Toque em desfazer de novo para confirmar.",
+    "invertedHint": "Já foi lida com o sinal contrário. Confira a opção de como a compra aparece no arquivo."
   },
   "tasks": {
     "new": "Nova tarefa",

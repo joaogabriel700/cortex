@@ -722,7 +722,8 @@
     "creditHint": "Credit: it may be the invoice payment. Import it only if it is a refund.",
     "installmentHint": "Installment: entered as a single charge of this invoice; the next ones come in later files.",
     "paidImport": "This changes a paid invoice or one with a payment. Press import again to confirm.",
-    "paidUndo": "Undoing changes a paid invoice. Press undo again to confirm."
+    "paidUndo": "Undoing changes a paid invoice. Press undo again to confirm.",
+    "invertedHint": "Already read with the opposite sign. Check how a purchase shows in the file."
   },
   "tasks": {
     "new": "New task",

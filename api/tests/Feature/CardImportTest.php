@@ -99,3 +99,21 @@ it('asks before changing a paid invoice and keeps cards private', function () {
     $browser->delete("/api/v1/imports/{$batch}?confirm_paid=1", as_($user))->assertOk()->assertJsonPath('data.removed', 1);
     expect(invoicesOf($browser, $card)[0]['items_cents'])->toBe(23000);
 });
+
+it('warns instead of entering backwards a file read again with the sign inverted', function () {
+    [$user, $browser] = owner($this);
+    $card = newCard($browser, $user);
+    $file = cardFile($card);
+    importCard($browser, $user, $file)->assertCreated();
+    $total = fn () => array_sum(array_column(invoicesOf($browser, $card), 'items_cents'));
+    expect($total())->toBe(23000);
+
+    foreach (['2026-03-01', '2026-04-01'] as $month) {
+        $inverted = ['positive_is_purchase' => false, 'invoice_month' => $month] + $file;
+        $rows = $browser->post('/api/v1/imports/inspect', $inverted, as_($user))->assertOk()->json('data.rows');
+        expect(array_unique(array_column($rows, 'status')))->toBe(['probable_duplicate'])
+            ->and(array_unique(array_column($rows, 'inverted')))->toBe([true]);
+        importCard($browser, $user, $inverted)->assertCreated()->assertJsonPath('data.counts.imported', 0);
+        expect($total())->toBe(23000);
+    }
+});
