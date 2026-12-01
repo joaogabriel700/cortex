@@ -53,3 +53,29 @@ it('asks before changing an invoice that has a payment', function () {
     $browser->post($url.'?confirm_paid=1', ['count' => null], as_($user, ['If-Match' => $etag]))->assertOk();
     expect(invoicesOf($browser, $card)[0]['items_cents'])->toBe(100000);
 });
+
+it('adds up the installments that share a paid invoice before an edit or a removal', function () {
+    [$user, $browser] = owner($this);
+    $account = newAccount($browser, $user, ['opening_balance_cents' => 500000, 'opening_date' => '2026-01-01']);
+    $card = newCard($browser, $user);
+    $body = purchaseBody($card, ['purchased_on' => '2026-01-10', 'total_cents' => 100000, 'installment_count' => 10]);
+    $etag = $browser->post('/api/v1/card-purchases', $body, as_($user))->assertCreated()->headers->get('ETag');
+    // Installments 8 to 10 join the third one on the March invoice.
+    $etag = $browser->post("/api/v1/card-purchases/{$body['id']}/anticipate", ['count' => 3], as_($user, ['If-Match' => $etag]))->assertOk()->headers->get('ETag');
+    $march = fn () => collect(invoicesOf($browser, $card))->firstWhere('reference_month', '2026-03-01');
+    expect($march()['items_cents'])->toBe(40000);
+    $browser->post('/api/v1/transactions', txBody($account, ['kind' => 'card_payment', 'amount_cents' => 40000, 'card_invoice_id' => $march()['id']]), as_($user))->assertCreated();
+
+    $edit = ['installment_count' => 9, 'total_cents' => 90000] + $body;
+    unset($edit['id']);
+    $url = "/api/v1/card-purchases/{$body['id']}";
+    $answer = $browser->put($url, $edit, as_($user, ['If-Match' => $etag]))->assertStatus(409)->assertJsonPath('code', 'paid_invoice_change');
+    expect(collect($answer->json('invoices'))->firstWhere('reference_month', '2026-03-01'))
+        ->toMatchArray(['before_cents' => 40000, 'after_cents' => 30000]);
+    $answer = $browser->delete($url, as_($user, ['If-Match' => $etag]))->assertStatus(409);
+    expect(collect($answer->json('invoices'))->firstWhere('reference_month', '2026-03-01')['before_cents'])->toBe(40000)
+        ->and($march()['items_cents'])->toBe(40000);
+
+    $browser->put($url.'?confirm_paid=1', $edit, as_($user, ['If-Match' => $etag]))->assertOk();
+    expect($march()['items_cents'])->toBe(30000);
+});

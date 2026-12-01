@@ -150,7 +150,9 @@ class CardPurchaseWriter extends RecordWriter
         $amounts = [];
 
         foreach ($this->placement($userId, $id, $data, $stored) as ['month' => $month, 'cents' => $cents]) {
-            $amounts["{$data['card_id']}|{$month}"] = $data['kind'] === 'refund' ? -$cents : $cents;
+            // After an anticipation several installments share one invoice: they add up.
+            $key = "{$data['card_id']}|{$month}";
+            $amounts[$key] = ($amounts[$key] ?? 0) + ($data['kind'] === 'refund' ? -$cents : $cents);
         }
 
         return $amounts;
@@ -167,7 +169,8 @@ class CardPurchaseWriter extends RecordWriter
         $amounts = [];
 
         foreach ($this->current($userId, $purchase->id) as $item) {
-            $amounts["{$purchase->card_id}|{$item->reference_month}"] = (int) ($purchase->kind === 'refund' ? -$item->amount_cents : $item->amount_cents);
+            $key = "{$purchase->card_id}|{$item->reference_month}";
+            $amounts[$key] = ($amounts[$key] ?? 0) + (int) ($purchase->kind === 'refund' ? -$item->amount_cents : $item->amount_cents);
         }
 
         return $amounts;
