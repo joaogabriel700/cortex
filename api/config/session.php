@@ -34,6 +34,9 @@ return [
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
+    // Minutes from sign in after which a session ends even if it is used every day.
+    'absolute_lifetime' => (int) env('SESSION_ABSOLUTE_LIFETIME', 20160),
+
     /*
     |--------------------------------------------------------------------------
     | Session Encryption
