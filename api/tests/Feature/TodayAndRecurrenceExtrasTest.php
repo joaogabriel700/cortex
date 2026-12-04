@@ -33,7 +33,8 @@ it('lists the late and upcoming bills and the month, only of the owner', functio
         ->and($bills['totals'])->toBe([['currency' => 'BRL', 'cents' => 3000]])
         ->and($data['blocks']['month_summary']['data']['expense_planned_cents'])->toBe(7700)
         ->and($data['blocks']['month_summary']['data']['income_planned_cents'])->toBe(9000)
-        ->and($data['blocks']['quick_capture'])->toBe(['status' => 'coming_soon']);
+        ->and($data['blocks']['quick_capture'])->toBe(['status' => 'coming_soon'])
+        ->and($data['blocks']['focus_goal'])->toBe(['status' => 'ready', 'data' => null]);
 
     $this->travelTo('2026-03-20 12:00:00');
     $browser->signIn($user->email, UserFactory::PASSWORD)->assertOk();
@@ -79,4 +80,19 @@ it('keeps extending the other users when one fails', function () {
 
     $browser->signIn($user->email, UserFactory::PASSWORD)->assertOk();
     expect(occurrencesOf($browser, '2027-06-01', '2027-06-30'))->toHaveCount(1);
+});
+
+it('shows the open goal in focus with its progress, never from another person', function () {
+    [$user, $browser] = owner($this);
+    $browser->post('/api/v1/goals', goalBody(['name' => 'Bought', 'priority' => 1, 'purchased_at' => '2026-01-10T12:00:00Z']), as_($user))->assertCreated();
+    $browser->post('/api/v1/goals', goalBody(['name' => 'Later', 'priority' => 3]), as_($user))->assertCreated();
+    $browser->post('/api/v1/goals', goalBody(['name' => 'Trip', 'priority' => 2, 'unit_price_cents' => 10000, 'quantity' => 1, 'saved_cents' => 2500]), as_($user))->assertCreated();
+
+    $focus = $browser->get('/api/v1/today')->assertOk()->json('data.blocks.focus_goal');
+    expect($focus['status'])->toBe('ready')
+        ->and([$focus['data']['name'], $focus['data']['current_cents'], $focus['data']['target_cents'], $focus['data']['progress']['percent']])->toBe(['Trip', 2500, 10000, 25])
+        ->and(array_column($browser->get('/api/v1/goals')->json('data'), 'name'))->toBe(['Trip', 'Later', 'Bought']);
+
+    [, $stranger] = owner($this);
+    expect($stranger->get('/api/v1/today')->json('data.blocks.focus_goal.data'))->toBeNull();
 });

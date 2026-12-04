@@ -574,7 +574,10 @@
     "seeStudies": "Abrir Estudos",
     "allReviews": "Ver os {count} para revisar",
     "interviews": "Próximas entrevistas",
-    "noInterviews": "Nenhuma entrevista nos próximos 14 dias."
+    "noInterviews": "Nenhuma entrevista nos próximos 14 dias.",
+    "focusGoal": "Meta em foco",
+    "noFocusGoal": "Nenhuma meta aberta. Crie uma em Objetivos.",
+    "seeGoals": "Ver objetivos"
   },
   "investments": {
     "subtitle": "Aportes, resgates e rendimento. Entre as conferências o valor é estimado.",

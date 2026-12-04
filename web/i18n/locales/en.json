@@ -574,7 +574,10 @@
     "seeStudies": "Open Studies",
     "allReviews": "See all {count} to review",
     "interviews": "Next interviews",
-    "noInterviews": "No interviews in the next 14 days."
+    "noInterviews": "No interviews in the next 14 days.",
+    "focusGoal": "Goal in focus",
+    "noFocusGoal": "No open goal. Create one in Goals.",
+    "seeGoals": "See goals"
   },
   "investments": {
     "subtitle": "Contributions, redemptions and yield. Between balance checks the value is an estimate.",
