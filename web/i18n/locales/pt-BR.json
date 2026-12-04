@@ -955,7 +955,11 @@
     "copied": "Texto copiado",
     "copyName": "Copiar o texto de {name}",
     "noAchievementsTitle": "Nenhuma conquista ainda",
-    "noAchievementsText": "Anote enquanto está fresco: ajuda a atualizar o currículo."
+    "noAchievementsText": "Anote enquanto está fresco: ajuda a atualizar o currículo.",
+    "nextInterview": "Entrevista {n}",
+    "addInterview": "Adicionar outra entrevista",
+    "removeInterview": "Remover entrevista {n}",
+    "moreInterviews": "e mais {count}"
   },
   "ideas": {
     "subtitle": "Anote agora e decida depois.",

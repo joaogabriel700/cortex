@@ -955,7 +955,11 @@
     "copied": "Text copied",
     "copyName": "Copy the text of {name}",
     "noAchievementsTitle": "No achievements yet",
-    "noAchievementsText": "Write it down while it is fresh: it helps update your resume."
+    "noAchievementsText": "Write it down while it is fresh: it helps update your resume.",
+    "nextInterview": "Interview {n}",
+    "addInterview": "Add another interview",
+    "removeInterview": "Remove interview {n}",
+    "moreInterviews": "and {count} more"
   },
   "ideas": {
     "subtitle": "Write it now, decide later.",

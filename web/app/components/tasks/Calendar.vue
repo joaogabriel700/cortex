@@ -47,7 +47,7 @@ const entries = computed(() => {
     }
   }
   for (const item of data.interviews) {
-    push({ key: item.id, kind: 'interview', date: item.interview_on, title: t('career.interviewWith', { company: item.company }), time: item.interview_time, minutes: 60, done: false })
+    push({ key: `${item.id}|${item.interview_on}|${item.interview_time}`, kind: 'interview', date: item.interview_on, title: t('career.interviewWith', { company: item.company }), time: item.interview_time, minutes: 60, done: false })
   }
   for (const list of map.values()) list.sort((a, b) => (a.time ?? '').localeCompare(b.time ?? '') || a.title.localeCompare(b.title))
 

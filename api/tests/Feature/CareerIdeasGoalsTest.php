@@ -101,3 +101,24 @@ it('turns an idea into a concept to study, once and only for its owner', functio
         ->and($concepts[0])->toMatchArray(['id' => $record, 'title' => 'Ownership em Rust', 'note' => "Ownership em Rust\nver o livro", 'level' => 'want'])
         ->and($other->get('/api/v1/concepts')->json('data'))->toBe([]);
 });
+
+it('keeps more than one interview per process and shows each one on its day, only to its owner', function () {
+    [$user, $browser] = owner($this);
+    $body = applicationBody(['more_interviews' => [['on' => '2026-03-20', 'time' => null], ['on' => '2026-03-14', 'time' => '10:00'], ['on' => '2026-03-14', 'time' => '10:00']]]);
+    $etag = $browser->post('/api/v1/job-applications', $body, as_($user))->assertCreated()
+        ->assertJsonPath('data.more_interviews', [['on' => '2026-03-14', 'time' => '10:00'], ['on' => '2026-03-20', 'time' => null]])->headers->get('ETag');
+    // An app saved before them keeps them.
+    $browser->put("/api/v1/job-applications/{$body['id']}", collect($body)->except(['id', 'more_interviews'])->all(), as_($user, ['If-Match' => $etag]))
+        ->assertOk()->assertJsonPath('data.more_interviews.1.on', '2026-03-20');
+
+    $week = $browser->get('/api/v1/tasks/calendar?from=2026-03-09&to=2026-03-22')->assertOk()->json('data.interviews');
+    expect(array_column($week, 'interview_on'))->toBe(['2026-03-12', '2026-03-14', '2026-03-20'])
+        ->and(array_column($week, 'interview_time'))->toBe(['14:30', '10:00', null]);
+    foreach ([[['on' => 'x', 'time' => null]], [['on' => '2026-03-01', 'time' => '25:00']], [['on' => '2026-03-01']]] as $wrong) {
+        $browser->post('/api/v1/job-applications', applicationBody(['more_interviews' => $wrong]), as_($user))->assertUnprocessable();
+    }
+    $browser->post('/api/v1/job-applications', applicationBody(['interview_on' => null, 'interview_time' => null, 'more_interviews' => [['on' => '2026-03-01', 'time' => null]]]), as_($user))->assertUnprocessable();
+
+    [, $stranger] = owner($this);
+    expect($stranger->get('/api/v1/tasks/calendar?from=2026-03-09&to=2026-03-22')->json('data.interviews'))->toBe([]);
+});

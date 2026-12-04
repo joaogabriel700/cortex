@@ -16,6 +16,8 @@ export interface ApplicationFields {
   resume_name: string | null
   resume_link: string | null
   notes: string | null
+  /** The interviews after the first one (interview_on). */
+  more_interviews: { on: string; time: string | null }[]
 }
 export type Application = Synced & ApplicationFields
 
@@ -38,9 +40,9 @@ export interface Interview {
 }
 
 export function applicationBody(item: ApplicationFields): ApplicationFields {
-  const { company, role, stage, link, applied_on, interview_on, interview_time, salary, contacts, resume_name, resume_link, notes } = item
+  const { company, role, stage, link, applied_on, interview_on, interview_time, salary, contacts, resume_name, resume_link, notes, more_interviews } = item
 
-  return { company, role, stage, link, applied_on, interview_on, interview_time, salary, contacts, resume_name, resume_link, notes }
+  return { company, role, stage, link, applied_on, interview_on, interview_time, salary, contacts, resume_name, resume_link, notes, more_interviews }
 }
 
 export const byStage = <T extends { stage: JobStage }>(items: readonly T[]) =>
