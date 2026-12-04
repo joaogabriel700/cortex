@@ -1044,5 +1044,16 @@
     "onCard": "no cartão",
     "linked": "Item vinculado.",
     "unlinked": "Vínculo removido."
+  },
+  "palette": {
+    "title": "Comandos",
+    "open": "Comandos (Ctrl+K)",
+    "search": "Ir para ou criar…",
+    "none": "Nada encontrado.",
+    "hint": "Setas para escolher, Enter para abrir, Esc para fechar.",
+    "goTo": "Ir para {name}",
+    "newTransaction": "Novo lançamento",
+    "newTask": "Nova tarefa",
+    "newIdea": "Nova ideia"
   }
 }

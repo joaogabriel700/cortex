@@ -24,3 +24,15 @@ export const IDEAS: NavItem = { key: 'ideas', icon: Inbox, to: '/ideias' }
 export function isActive(item: NavItem, path: string): boolean {
   return !!item.to && (item.to === '/' ? path === '/' : path === item.to || path.startsWith(`${item.to}/`))
 }
+
+/** The finance screens, in the order of their menu; key is under finance. in the texts. */
+export const FINANCE_SECTIONS = [
+  { to: '/financas', key: 'month' },
+  { to: '/financas/extrato', key: 'statement' },
+  { to: '/financas/recorrentes', key: 'recurrences' },
+  { to: '/financas/cartoes', key: 'cards' },
+  { to: '/financas/investimentos', key: 'investments' },
+  { to: '/financas/importar', key: 'imports' },
+  { to: '/financas/contas', key: 'accounts' },
+  { to: '/financas/categorias', key: 'categories' },
+] as const

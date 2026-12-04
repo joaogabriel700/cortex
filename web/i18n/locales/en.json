@@ -1044,5 +1044,16 @@
     "onCard": "on card",
     "linked": "Item linked.",
     "unlinked": "Link removed."
+  },
+  "palette": {
+    "title": "Commands",
+    "open": "Commands (Ctrl+K)",
+    "search": "Go to or create…",
+    "none": "Nothing found.",
+    "hint": "Arrows to choose, Enter to open, Esc to close.",
+    "goTo": "Go to {name}",
+    "newTransaction": "New transaction",
+    "newTask": "New task",
+    "newIdea": "New idea"
   }
 }
