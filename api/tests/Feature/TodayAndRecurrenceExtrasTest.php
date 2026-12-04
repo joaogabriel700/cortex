@@ -96,3 +96,19 @@ it('shows the open goal in focus with its progress, never from another person', 
     [, $stranger] = owner($this);
     expect($stranger->get('/api/v1/today')->json('data.blocks.focus_goal.data'))->toBeNull();
 });
+
+it('reschedules one date of a recurrence without moving the next ones', function () {
+    [$user, $browser] = owner($this);
+    $account = newAccount($browser, $user, ['opening_date' => '2026-01-01']);
+    $browser->post('/api/v1/recurrences', recurrenceBody($account, ['start_date' => '2026-03-01']), as_($user))->assertCreated();
+    [$first, $second] = occurrencesOf($browser);
+    $url = "/api/v1/recurrence-occurrences/{$first['id']}";
+    $moved = date('Y-m-d', strtotime($first['due_on'].' +3 days'));
+
+    $browser->put($url, ['due_on' => $moved, 'amount_cents' => $first['amount_cents'], 'skipped_at' => null], as_($user, ['If-Match' => '"'.$first['sync_version'].'"']))
+        ->assertOk()->assertJsonPath('data.due_on', $moved);
+    $after = collect(occurrencesOf($browser));
+    expect($after->firstWhere('id', $first['id'])['due_on'])->toBe($moved)
+        ->and($after->firstWhere('id', $second['id'])['due_on'])->toBe($second['due_on'])
+        ->and($after->where('id', '!=', $first['id'])->pluck('due_on')->contains($first['due_on']))->toBeFalse();
+});

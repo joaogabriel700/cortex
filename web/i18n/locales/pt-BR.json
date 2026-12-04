@@ -445,7 +445,13 @@
     "resumedDone": "Vencimento retomado",
     "deleted": "Recorrente excluído",
     "deleteAgain": "Toque de novo para excluir",
-    "paidMonthWarning": "Este mês já foi pago. Com a mudança pode aparecer outro vencimento neste mês; se for o caso, pule-o."
+    "paidMonthWarning": "Este mês já foi pago. Com a mudança pode aparecer outro vencimento neste mês; se for o caso, pule-o.",
+    "move": "Reagendar",
+    "moveName": "Reagendar {name}",
+    "moveTitle": "Reagendar esta data",
+    "moveHint": "Só esta ocorrência muda; as próximas seguem o dia de sempre.",
+    "newDate": "Nova data",
+    "movedDone": "Reagendado para {date}."
   },
   "cards": {
     "card": "Cartão",

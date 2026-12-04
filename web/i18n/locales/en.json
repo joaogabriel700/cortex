@@ -445,7 +445,13 @@
     "resumedDone": "Due date resumed",
     "deleted": "Recurring entry deleted",
     "deleteAgain": "Press again to delete",
-    "paidMonthWarning": "This month is already paid. The change may add another due date this month; skip it if so."
+    "paidMonthWarning": "This month is already paid. The change may add another due date this month; skip it if so.",
+    "move": "Reschedule",
+    "moveName": "Reschedule {name}",
+    "moveTitle": "Reschedule this date",
+    "moveHint": "Only this one changes; the next ones keep their usual day.",
+    "newDate": "New date",
+    "movedDone": "Rescheduled to {date}."
   },
   "cards": {
     "card": "Card",
