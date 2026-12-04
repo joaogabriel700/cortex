@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Finance;
 use App\Http\Controllers\Controller;
 use App\Modules\Finance\Imports\Importer;
 use App\Modules\Finance\Imports\StatementFile;
+use App\Modules\Finance\Imports\Workbook;
 use App\Modules\Finance\Support\Values;
 use App\Support\Http\Fields;
 use App\Support\Http\ProblemException;
@@ -35,9 +36,10 @@ class ImportController extends Controller
         $account = $this->target($request, $data);
         $result = ['columns' => [], 'mapping' => $data['mapping'], 'rows' => []];
 
-        if ($data['source_format'] === 'csv') {
-            $delimiter = $data['mapping']['delimiter'] ?? StatementFile::guessDelimiter($data['content']);
-            [$result['columns'], $lines] = StatementFile::csvLines($data['content'], $delimiter);
+        if ($data['source_format'] !== 'ofx') {
+            $delimiter = $data['mapping']['delimiter'] ?? ($data['source_format'] === 'xlsx' ? ',' : StatementFile::guessDelimiter($data['content']));
+            [$result['columns'], $lines] = $data['source_format'] === 'xlsx'
+                ? Workbook::lines($this->bytes($data)) : StatementFile::csvLines($data['content'], $delimiter);
 
             // The first call has no mapping: it only suggests one.
             if ($data['mapping'] === null) {
@@ -99,7 +101,7 @@ class ImportController extends Controller
         ];
 
         return $target + [
-            'source_format' => Values::oneOf(['csv', 'ofx']),
+            'source_format' => Values::oneOf(['csv', 'ofx', 'xlsx']),
             'file_name' => Values::text(255),
             'content' => fn (mixed $v): ?string => is_string($v) && $v !== '' && strlen($v) <= self::MAX_CONTENT ? null : 'invalid',
             'mapping' => function (mixed $v): ?string {
@@ -122,14 +124,23 @@ class ImportController extends Controller
 
     private function read(array $data): array
     {
-        if ($data['source_format'] === 'csv' && $data['mapping'] === null) {
+        if ($data['source_format'] !== 'ofx' && $data['mapping'] === null) {
             throw Fields::failure([['mapping', 'required']]);
         }
 
         $rows = $data['source_format'] === 'ofx'
-            ? StatementFile::ofx($data['content']) : StatementFile::csv($data['content'], $data['mapping']);
+            ? StatementFile::ofx($data['content'])
+            : StatementFile::csv($data['content'], $data['mapping'], $data['source_format'] === 'xlsx' ? Workbook::lines($this->bytes($data)) : null);
 
         return $rows !== [] ? $rows : throw Fields::failure([['content', 'invalid']]);
+    }
+
+    /** An .xlsx file travels as base64. */
+    private function bytes(array $data): string
+    {
+        $bytes = base64_decode($data['content'], true);
+
+        return $bytes !== false && str_starts_with($bytes, "PK") ? $bytes : throw Fields::failure([['content', 'invalid']]);
     }
 
     private function target(Request $request, array $data): object

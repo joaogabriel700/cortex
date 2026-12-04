@@ -672,7 +672,7 @@
     "moneyLoss": "This erases the amount, quantity, saved value and the linked account or investment of this goal. Save again to confirm."
   },
   "imports": {
-    "subtitle": "Bank statement in OFX or CSV. You review it before saving, and importing again does not duplicate.",
+    "subtitle": "Bank statement in OFX, CSV or spreadsheet (.xlsx, first sheet; only values are read). You check before saving, and importing again does not duplicate.",
     "file": "Statement file",
     "tooLarge": "The file is too large (up to 1.9 MB). Export a shorter period.",
     "columns": "Columns of the file",

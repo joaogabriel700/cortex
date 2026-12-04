@@ -41,7 +41,7 @@ watch(accountOptions, (list) => {
   if (!account.value) account.value = list[0]?.value ?? ''
 })
 
-const file = shallowRef<{ source_format: 'csv' | 'ofx'; file_name: string; content: string } | null>(null)
+const file = shallowRef<{ source_format: 'csv' | 'ofx' | 'xlsx'; file_name: string; content: string } | null>(null)
 const columns = ref<string[]>([])
 const mapping = ref<Mapping | null>(null)
 const preview = shallowRef<PreviewRow[] | null>(null)
@@ -62,9 +62,15 @@ async function pick(event: Event) {
   mapping.value = null
   positiveIsPurchase.value = null
   columns.value = []
-  tooLarge.value = !!chosen && chosen.size > 1_900_000
+  tooLarge.value = !!chosen && chosen.size > (/\.xlsx$/i.test(chosen.name) ? 1_400_000 : 1_900_000)
   if (!chosen || tooLarge.value) return
-  const content = decodeStatement(await chosen.arrayBuffer())
+  const bytes = await chosen.arrayBuffer()
+  // A spreadsheet goes as it is (base64); the server reads only its values.
+  if (/\.xlsx$/i.test(chosen.name)) {
+    file.value = { source_format: 'xlsx', file_name: chosen.name.slice(0, 255), content: toBase64(bytes) }
+    return void (await inspect())
+  }
+  const content = decodeStatement(bytes)
   file.value = { source_format: /\.ofx$/i.test(chosen.name) || content.includes('<OFX>') ? 'ofx' : 'csv', file_name: chosen.name.slice(0, 255), content }
   await inspect()
 }
@@ -175,7 +181,7 @@ const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
           <UiField v-model="invoiceMonth" type="month" :label="t('imports.invoiceMonth')" :hint="t('imports.invoiceMonthHint')" />
           <UiSelect v-if="positiveIsPurchase !== null" v-model="sign" :label="t('imports.sign')" :options="signOptions" />
         </template>
-        <label class="field"><span>{{ t('imports.file') }}</span><input type="file" accept=".csv,.ofx,.txt" :disabled="busy || !online" @change="pick"></label>
+        <label class="field"><span>{{ t('imports.file') }}</span><input type="file" accept=".csv,.ofx,.txt,.xlsx" :disabled="busy || !online" @change="pick"></label>
         <p v-if="tooLarge" class="neg" role="alert">{{ t('imports.tooLarge') }}</p>
         <template v-if="file && mapping">
           <b>{{ t('imports.columns') }}</b>

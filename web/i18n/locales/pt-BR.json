@@ -672,7 +672,7 @@
     "moneyLoss": "Isto apaga o valor, a quantidade, o já guardado e a ligação com conta ou investimento deste objetivo. Salve de novo para confirmar."
   },
   "imports": {
-    "subtitle": "Extrato do banco em OFX ou CSV. Você confere antes de gravar, e importar de novo não duplica.",
+    "subtitle": "Extrato do banco em OFX, CSV ou planilha (.xlsx, primeira aba; só os valores são lidos). Você confere antes de gravar, e importar de novo não duplica.",
     "file": "Arquivo do extrato",
     "tooLarge": "Arquivo grande demais (até 1,9 MB). Exporte um período menor.",
     "columns": "Colunas do arquivo",

@@ -1,0 +1,185 @@
+<?php
+
+namespace App\Modules\Finance\Imports;
+
+use App\Support\Http\Fields;
+use XMLReader;
+use ZipArchive;
+
+/**
+ * Reads the first sheet of an .xlsx file as a table of text, like a CSV. Only stored values are
+ * read: formulas are never evaluated (their last saved result is used) and macros never run.
+ * The XML is read without network and without entity expansion, and every part has a size cap.
+ */
+class Workbook
+{
+    /** Uncompressed size of one part of the file. Stops a small file that unpacks into gigabytes. */
+    private const MAX_PART = 20_000_000;
+
+    /** @return array{0: list<string>, 1: list<list<string>>} column names and lines */
+    public static function lines(string $bytes): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+
+        try {
+            file_put_contents($path, $bytes);
+            $zip = new ZipArchive;
+
+            if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+                throw Fields::failure([['content', 'invalid']]);
+            }
+
+            try {
+                $shared = self::sharedStrings(self::part($zip, 'xl/sharedStrings.xml', optional: true));
+                $rows = self::sheet(self::part($zip, self::firstSheet($zip)), $shared);
+            } finally {
+                $zip->close();
+            }
+        } finally {
+            @unlink($path);
+        }
+
+        $rows = array_values(array_filter($rows, fn (array $row) => trim(implode('', $row)) !== ''));
+        $width = $rows === [] ? 0 : max(array_map('count', $rows));
+        $rows = array_map(fn (array $row) => array_map(fn (int $i) => trim($row[$i] ?? ''), range(0, max(0, $width - 1))), $rows);
+
+        return [array_shift($rows) ?? [], $rows];
+    }
+
+    private static function part(ZipArchive $zip, string $name, bool $optional = false): string
+    {
+        $stat = $zip->statName($name);
+
+        if ($stat === false) {
+            return $optional ? '' : throw Fields::failure([['content', 'invalid']]);
+        }
+
+        if ($stat['size'] > self::MAX_PART) {
+            throw Fields::failure([['content', 'max']]);
+        }
+
+        return (string) $zip->getFromName($name);
+    }
+
+    /** The first sheet in the order of the workbook, through its relationship. */
+    private static function firstSheet(ZipArchive $zip): string
+    {
+        $workbook = self::reader(self::part($zip, 'xl/workbook.xml'));
+        $id = null;
+
+        while ($workbook->read()) {
+            if ($workbook->nodeType === XMLReader::ELEMENT && $workbook->localName === 'sheet') {
+                $id = $workbook->getAttributeNs('id', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships');
+                break;
+            }
+        }
+
+        $rels = self::reader(self::part($zip, 'xl/_rels/workbook.xml.rels', optional: true) ?: '<r/>');
+
+        while ($id !== null && $rels->read()) {
+            if ($rels->nodeType === XMLReader::ELEMENT && $rels->localName === 'Relationship' && $rels->getAttribute('Id') === $id) {
+                $target = ltrim((string) $rels->getAttribute('Target'), '/');
+
+                // Only a sheet inside the package.
+                if (preg_match('~^(xl/)?worksheets/[A-Za-z0-9_]+\.xml$~', $target) === 1) {
+                    return str_starts_with($target, 'xl/') ? $target : "xl/{$target}";
+                }
+            }
+        }
+
+        return 'xl/worksheets/sheet1.xml';
+    }
+
+    /** @return list<string> */
+    private static function sharedStrings(string $xml): array
+    {
+        if ($xml === '') {
+            return [];
+        }
+
+        $reader = self::reader($xml);
+        $strings = [];
+        $current = null;
+
+        while ($reader->read()) {
+            if ($reader->nodeType === XMLReader::ELEMENT && $reader->localName === 'si') {
+                $current = '';
+            } elseif ($reader->nodeType === XMLReader::ELEMENT && $reader->localName === 't' && $current !== null) {
+                $current .= $reader->readString();
+            } elseif ($reader->nodeType === XMLReader::END_ELEMENT && $reader->localName === 'si') {
+                $strings[] = $current;
+                $current = null;
+            }
+        }
+
+        return $strings;
+    }
+
+    /** @return list<array<int, string>> */
+    private static function sheet(string $xml, array $shared): array
+    {
+        $reader = self::reader($xml);
+        $rows = [];
+        $row = null;
+        $cell = null;
+
+        while ($reader->read()) {
+            $open = $reader->nodeType === XMLReader::ELEMENT;
+            $close = $reader->nodeType === XMLReader::END_ELEMENT;
+
+            if ($open && $reader->localName === 'row') {
+                $row = [];
+
+                if ($reader->isEmptyElement) {
+                    $rows[] = $row;
+                    $row = null;
+                }
+            } elseif ($open && $reader->localName === 'c' && $row !== null) {
+                $cell = ['col' => self::column((string) $reader->getAttribute('r'), count($row)), 'type' => (string) $reader->getAttribute('t'), 'value' => ''];
+
+                if ($reader->isEmptyElement) {
+                    $cell = null;
+                }
+            } elseif ($open && $cell !== null && ($reader->localName === 'v' || ($reader->localName === 't' && $cell['type'] === 'inlineStr'))) {
+                // <f> (the formula) is skipped: only the saved result counts.
+                $cell['value'] .= $reader->readString();
+            } elseif ($close && $reader->localName === 'c' && $cell !== null) {
+                $row[$cell['col']] = match ($cell['type']) {
+                    's' => $shared[(int) $cell['value']] ?? '',
+                    'e' => '',
+                    default => $cell['value'],
+                };
+                $cell = null;
+            } elseif ($close && $reader->localName === 'row' && $row !== null) {
+                $rows[] = $row;
+                $row = null;
+                StatementFile::limit(count($rows) - 1);
+            }
+        }
+
+        return $rows;
+    }
+
+    /** "C7" is column 2. Without a reference, the next one. */
+    private static function column(string $reference, int $next): int
+    {
+        if (preg_match('/^([A-Z]{1,3})\d*$/', $reference, $found) !== 1) {
+            return $next;
+        }
+
+        $index = 0;
+
+        foreach (str_split($found[1]) as $letter) {
+            $index = $index * 26 + ord($letter) - 64;
+        }
+
+        return min($index - 1, 200);
+    }
+
+    private static function reader(string $xml): XMLReader
+    {
+        $reader = XMLReader::XML($xml, 'UTF-8', LIBXML_NONET | LIBXML_COMPACT);
+
+        return $reader ?: throw Fields::failure([['content', 'invalid']]);
+    }
+}
