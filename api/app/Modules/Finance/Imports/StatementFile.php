@@ -111,9 +111,10 @@ class StatementFile
     }
 
     /** @return list<array<string, mixed>> */
-    public static function csv(string $content, array $mapping): array
+    /** $table: names and lines already read (a spreadsheet). */
+    public static function csv(string $content, array $mapping, ?array $table = null): array
     {
-        [$names, $lines] = self::csvLines($content, $mapping['delimiter']);
+        [$names, $lines] = $table ?? self::csvLines($content, $mapping['delimiter']);
         $column = [];
         $errors = [];
 
@@ -152,7 +153,10 @@ class StatementFile
 
             $rows[] = self::row(
                 $index + 1,
-                self::date(substr($cell('date'), 0, 10), self::DATE_FORMATS[$mapping['date_format']]),
+                preg_match('/^\d{5}(\.\d+)?$/D', $cell('date')) === 1
+                    // A spreadsheet date: days since 1899-12-30.
+                    ? self::date(date('Y-m-d', (int) floor((float) $cell('date')) * 86400 - 2209161600), 'Y-m-d')
+                    : self::date(substr($cell('date'), 0, 10), self::DATE_FORMATS[$mapping['date_format']]),
                 $cents,
                 $cell('description'),
                 $cell('external_id') === '' ? null : $cell('external_id'),
@@ -215,7 +219,7 @@ class StatementFile
         ];
     }
 
-    private static function limit(int $count): void
+    public static function limit(int $count): void
     {
         if ($count > self::MAX_ROWS) {
             throw Fields::failure([['content', 'max']]);

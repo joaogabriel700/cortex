@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'link_plan_item_mismatch' => 'The record that fulfils the item must stay in the currency of the plan',
     'link_plan_item_twice' => 'This item is already fulfilled',
     'record_already_linked' => 'This record is already tied to another item or recurring entry',
     'link_plan_kind' => 'The type of the record does not match the item',

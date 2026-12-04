@@ -182,8 +182,9 @@
     "link_plan_item_twice": "Este item já foi cumprido.",
     "record_already_linked": "Este lançamento já está ligado a outro item ou recorrente.",
     "link_plan_kind": "O tipo do lançamento não combina com o item.",
-    "link_plan_currency": "A moeda não combina com o plano.",
-    "link_plan_product": "O aporte é de outro investimento."
+    "link_plan_currency": "Este registro cumpre um item do plano em outra moeda. Desvincule o item antes de trocar a conta.",
+    "link_plan_product": "Este aporte cumpre um item planejado para outro investimento. Desvincule o item antes de trocar o produto.",
+    "link_plan_item_mismatch": "Este registro cumpre um item do plano: ele precisa ficar na moeda do plano. Desvincule o item antes de trocar."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -347,7 +348,8 @@
     "rowLabel": "{kind}: {title}, {amount}, {date}. Abrir para editar ou excluir.",
     "deleteTitle": "Excluir lançamento?",
     "deleteSingle": "O saldo da conta é recalculado. Não dá para desfazer.",
-    "deleteTransfer": "O saldo das duas contas é recalculado. Não dá para desfazer."
+    "deleteTransfer": "O saldo das duas contas é recalculado. Não dá para desfazer.",
+    "planReopened": "A data saiu do mês do plano: o item previsto voltou a ficar em aberto."
   },
   "periods": {
     "month": "Este mês",
@@ -572,7 +574,10 @@
     "seeStudies": "Abrir Estudos",
     "allReviews": "Ver os {count} para revisar",
     "interviews": "Próximas entrevistas",
-    "noInterviews": "Nenhuma entrevista nos próximos 14 dias."
+    "noInterviews": "Nenhuma entrevista nos próximos 14 dias.",
+    "focusGoal": "Meta em foco",
+    "noFocusGoal": "Nenhuma meta aberta. Crie uma em Objetivos.",
+    "seeGoals": "Ver objetivos"
   },
   "investments": {
     "subtitle": "Aportes, resgates e rendimento. Entre as conferências o valor é estimado.",
@@ -670,7 +675,7 @@
     "moneyLoss": "Isto apaga o valor, a quantidade, o já guardado e a ligação com conta ou investimento deste objetivo. Salve de novo para confirmar."
   },
   "imports": {
-    "subtitle": "Extrato do banco em OFX ou CSV. Você confere antes de gravar, e importar de novo não duplica.",
+    "subtitle": "Extrato do banco em OFX, CSV ou planilha (.xlsx, primeira aba; só os valores são lidos). Você confere antes de gravar, e importar de novo não duplica.",
     "file": "Arquivo do extrato",
     "tooLarge": "Arquivo grande demais (até 1,9 MB). Exporte um período menor.",
     "columns": "Colunas do arquivo",
@@ -1042,5 +1047,16 @@
     "onCard": "no cartão",
     "linked": "Item vinculado.",
     "unlinked": "Vínculo removido."
+  },
+  "palette": {
+    "title": "Comandos",
+    "open": "Comandos (Ctrl+K)",
+    "search": "Ir para ou criar…",
+    "none": "Nada encontrado.",
+    "hint": "Setas para escolher, Enter para abrir, Esc para fechar.",
+    "goTo": "Ir para {name}",
+    "newTransaction": "Novo lançamento",
+    "newTask": "Nova tarefa",
+    "newIdea": "Nova ideia"
   }
 }

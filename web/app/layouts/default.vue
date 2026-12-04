@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell } from '@lucide/vue'
+import { Bell, Search } from '@lucide/vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -56,6 +56,17 @@ async function logout() {
   }
 }
 
+// Ctrl+K (or ⌘K) opens the command palette anywhere once signed in.
+const paletteOpen = ref(false)
+function onKey(event: KeyboardEvent) {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k' && session.status.value === 'in') {
+    event.preventDefault()
+    paletteOpen.value = true
+  }
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
 async function retrySession() {
   await session.ensure()
   if (session.status.value === 'out') await navigateTo('/login', { replace: true })
@@ -74,6 +85,9 @@ async function retrySession() {
           <div class="t-h3">{{ t(`nav.${current.key}`) }}</div>
         </div>
         <div class="spacer" />
+        <button v-if="session.status.value === 'in'" type="button" class="notice-bell" aria-haspopup="dialog" aria-keyshortcuts="Control+K" :aria-label="t('palette.open')" :title="t('palette.open')" @click="paletteOpen = true">
+          <Search aria-hidden="true" />
+        </button>
         <button v-if="session.status.value === 'in'" type="button" class="notice-bell" :aria-label="t('notices.open', { count: notices.unseen.value })" @click="noticesOpen = true">
           <Bell aria-hidden="true" />
           <span v-if="notices.unseen.value" class="notice-count" aria-hidden="true">{{ notices.unseen.value > 99 ? '99+' : notices.unseen.value }}</span>
@@ -104,6 +118,7 @@ async function retrySession() {
       <p>{{ t('offline.leaveText', { count: pending.length }) }}</p>
     </UiConfirm>
     <AppNoticesModal v-if="noticesOpen && session.status.value === 'in'" @close="noticesOpen = false" />
+    <AppCommandPalette v-if="session.status.value === 'in'" v-model:open="paletteOpen" />
     <UiToaster />
   </div>
 </template>

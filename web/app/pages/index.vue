@@ -22,6 +22,7 @@ interface Today {
     tasks_and_habits: { data: Pick<Day, 'routines' | 'tasks'> }
     interviews: { data: Interview[] }
     study_reviews: { data: { id: string; title: string; review_on: string }[] }
+    focus_goal: { data: Goal | null }
   }
 }
 
@@ -38,6 +39,7 @@ const { busy } = actions
 const dayTasks = computed(() => data.value?.blocks.tasks_and_habits.data)
 const interviews = computed(() => data.value?.blocks.interviews.data ?? [])
 const reviews = computed(() => data.value?.blocks.study_reviews.data ?? [])
+const focus = computed(() => data.value?.blocks.focus_goal?.data ?? null)
 
 const money = (cents: number, currency = data.value?.currency ?? 'BRL') => formatMoney(cents, locale.value, currency)
 const summary = computed(() => data.value?.blocks.month_summary.data)
@@ -70,6 +72,24 @@ const billName = (bill: Bill) =>
           <NuxtLink to="/tarefas">{{ t('today.seeTasks') }}</NuxtLink>
         </div>
       </template>
+
+      <h2 class="t-h3 section-title">{{ t('today.focusGoal') }}</h2>
+      <div class="card">
+        <template v-if="focus">
+          <div class="name">{{ focus.name }}</div>
+          <div class="bar" role="progressbar" :aria-label="focus.name" :aria-valuenow="focus.progress.percent" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: `${focus.progress.percent}%` }" /></div>
+          <p class="meta">
+            <b>{{ focus.progress.percent }}%</b>
+            <template v-for="part in focus.progress.parts" :key="part.type">
+              · {{ part.type === 'money' ? t('goals.partMoney', { saved: money(part.done, focus.currency), target: money(part.total, focus.currency) }) : t(`goals.parts.${part.type}`, { done: part.done, total: part.total }) }}
+            </template>
+            <template v-if="!focus.progress.parts.length"> · {{ t('goals.nothingLinked') }}</template>
+            <template v-if="focus.target_date"> · {{ t('goals.until', { date: formatDate(focus.target_date, locale) }) }}</template>
+          </p>
+        </template>
+        <p v-else class="muted">{{ t('today.noFocusGoal') }}</p>
+        <NuxtLink to="/objetivos">{{ t('today.seeGoals') }}</NuxtLink>
+      </div>
 
       <h2 class="t-h3 section-title">{{ t('today.interviews') }}</h2>
       <div class="card">

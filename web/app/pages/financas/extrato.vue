@@ -126,9 +126,18 @@ const isManual = (record: Transaction) => (TX_KINDS as readonly string[]).includ
 
 const editor = useEditor<Transaction>()
 const { editing } = editor
+// Asked before the lists arrived (the command palette): opens when they do.
+let asked = false
 function create() {
   if (lookups.status.value === 'ready') editor.open()
+  else asked = true
 }
+watch(() => lookups.status.value, (status) => {
+  if (status === 'ready' && asked) {
+    asked = false
+    editor.open()
+  }
+})
 useFabAction(create)
 
 async function saved() {
