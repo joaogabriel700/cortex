@@ -445,7 +445,13 @@
     "resumedDone": "Due date resumed",
     "deleted": "Recurring entry deleted",
     "deleteAgain": "Press again to delete",
-    "paidMonthWarning": "This month is already paid. The change may add another due date this month; skip it if so."
+    "paidMonthWarning": "This month is already paid. The change may add another due date this month; skip it if so.",
+    "move": "Reschedule",
+    "moveName": "Reschedule {name}",
+    "moveTitle": "Reschedule this date",
+    "moveHint": "Only this one changes; the next ones keep their usual day.",
+    "newDate": "New date",
+    "movedDone": "Rescheduled to {date}."
   },
   "cards": {
     "card": "Card",
@@ -839,7 +845,20 @@
     "discarded": "Task discarded",
     "discardedList": "Discarded ({count})",
     "restore": "Restore",
-    "restoreName": "Restore {title}"
+    "restoreName": "Restore {title}",
+    "priorityLabel": "Priority",
+    "noPriority": "No priority",
+    "priority": {
+      "1": "High",
+      "2": "Medium",
+      "3": "Low"
+    },
+    "steps": "Subtasks",
+    "addStep": "Add subtask",
+    "stepTitle": "Subtask {n}",
+    "stepDone": "Done: {title}",
+    "stepsDone": "{done} of {total} subtasks done",
+    "forGoal": "Counts for the goal {name}"
   },
   "studies": {
     "subtitle": "Courses and concepts, with spaced review.",
@@ -936,7 +955,11 @@
     "copied": "Text copied",
     "copyName": "Copy the text of {name}",
     "noAchievementsTitle": "No achievements yet",
-    "noAchievementsText": "Write it down while it is fresh: it helps update your resume."
+    "noAchievementsText": "Write it down while it is fresh: it helps update your resume.",
+    "nextInterview": "Interview {n}",
+    "addInterview": "Add another interview",
+    "removeInterview": "Remove interview {n}",
+    "moreInterviews": "and {count} more"
   },
   "ideas": {
     "subtitle": "Write it now, decide later.",
@@ -948,13 +971,16 @@
     "toGoal": "Make a goal",
     "converted": {
       "task": "It became a task for today",
-      "goal": "It became a goal"
+      "goal": "It became a goal",
+      "concept": "Became a concept to study"
     },
     "done": "Already converted ({count})",
     "became": {
       "task": "Task",
-      "goal": "Goal"
-    }
+      "goal": "Goal",
+      "concept": "Concept"
+    },
+    "toConcept": "Make it a concept"
   },
   "offline": {
     "title": "Waiting to be sent",

@@ -196,7 +196,7 @@ const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
           </div>
           <div class="two">
             <UiSelect v-model="mapping.date_format" :label="t('imports.dateFormat')" :options="dateFormats" />
-            <UiSelect v-model="mapping.decimal_separator" :label="t('imports.numberFormat')" :options="separators" />
+            <UiSelect v-if="file?.source_format !== 'xlsx'" v-model="mapping.decimal_separator" :label="t('imports.numberFormat')" :options="separators" />
           </div>
         </template>
         <UiButton v-if="file && !preview" type="submit" variant="primary" :loading="busy" :disabled="!online">{{ t('imports.preview') }}</UiButton>

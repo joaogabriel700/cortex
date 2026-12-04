@@ -39,8 +39,14 @@ class TaskController extends RecordController
     {
         $rows = DB::table('tasks')->where('user_id', $request->user()->id)->whereNull('deleted_at')->whereNull('discarded_at')
             ->orderByDesc('created_at')->orderBy('id')->get();
+        // The goals each task counts for, to show on its card.
+        $goals = DB::table('goal_links as l')->join('goals as g', fn ($join) => $join->on('g.id', 'l.goal_id')->on('g.user_id', 'l.user_id'))
+            ->where('l.user_id', $request->user()->id)->whereNotNull('l.task_id')->whereNull('l.deleted_at')->whereNull('g.deleted_at')
+            ->orderBy('g.priority')->orderBy('g.name')->get(['l.task_id', 'g.id', 'g.name'])->groupBy('task_id');
 
-        return response()->json(['data' => $rows->map($this->writer->toArray(...))->all()]);
+        return response()->json(['data' => $rows->map(fn (object $row) => $this->writer->toArray($row) + [
+            'goals' => ($goals[$row->id] ?? collect())->map(fn (object $goal) => ['id' => $goal->id, 'name' => $goal->name])->values()->all(),
+        ])->all()]);
     }
 
     public function calendar(Request $request): JsonResponse

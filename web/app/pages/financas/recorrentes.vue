@@ -80,6 +80,32 @@ async function setSkipped(item: Occurrence, skip: boolean) {
   await reload()
 }
 
+// Reschedule one date only; the recurrence keeps its day.
+const moving = shallowRef<Occurrence | null>(null)
+const movingOpen = computed({ get: () => !!moving.value, set: (value) => { if (!value) moving.value = null } })
+const movedTo = ref('')
+function askMove(item: Occurrence) {
+  movedTo.value = item.due_on
+  moving.value = item
+}
+async function move() {
+  const item = moving.value
+  if (!item || !movedTo.value || skipping.value) return
+  skipping.value = item.id
+  try {
+    await api.request('PUT', apiPath`/recurrence-occurrences/${item.id}`, {
+      body: { due_on: movedTo.value, amount_cents: item.amount_cents, skipped_at: null },
+      version: item.sync_version,
+    })
+    moving.value = null
+    show(t('recurrences.movedDone', { date: formatDate(movedTo.value, locale.value) }), { tone: 'info' })
+  } catch (error) {
+    show(t(`errors.${describeFailure(error).key}`), { tone: 'danger' })
+  }
+  skipping.value = ''
+  await reload()
+}
+
 async function reopen() {
   const id = editing.value?.record?.id
   editor.close()
@@ -139,6 +165,9 @@ async function reopen() {
             <UiButton v-if="item.status === 'skipped'" variant="ghost" size="sm" :disabled="!online || !!skipping" @press="setSkipped(item, false)">
               {{ t('recurrences.resume') }}
             </UiButton>
+            <UiButton v-if="item.status === 'pending'" variant="ghost" size="sm" :disabled="!online || !!skipping" :label="t('recurrences.moveName', { name: item.description || t(`kinds.${item.kind}`) })" @press="askMove(item)">
+              {{ t('recurrences.move') }}
+            </UiButton>
             <UiButton v-if="item.status === 'pending'" variant="secondary" size="sm" :disabled="!online" :label="t('recurrences.confirmName', { name: item.description || t(`kinds.${item.kind}`) })" @press="confirming = item">
               <Check aria-hidden="true" /><span class="hide-m">{{ t('recurrences.confirm') }}</span>
             </UiButton>
@@ -186,5 +215,15 @@ async function reopen() {
       @close="confirming = null"
       @reload="reopen"
     />
+    <UiModal v-if="moving" v-model:open="movingOpen" :title="t('recurrences.moveTitle')">
+      <form class="form" novalidate @submit.prevent="move">
+        <p class="muted">{{ moving.description || t(`kinds.${moving.kind}`) }} · {{ t('recurrences.moveHint') }}</p>
+        <UiField v-model="movedTo" type="date" :label="t('recurrences.newDate')" />
+        <div class="modal-foot">
+          <UiButton variant="ghost" @press="moving = null">{{ t('common.cancel') }}</UiButton>
+          <UiButton type="submit" variant="primary" :loading="!!skipping" :disabled="!online || !movedTo">{{ t('common.save') }}</UiButton>
+        </div>
+      </form>
+    </UiModal>
   </div>
 </template>

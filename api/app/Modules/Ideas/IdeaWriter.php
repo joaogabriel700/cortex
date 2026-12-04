@@ -6,6 +6,7 @@ use App\Modules\Finance\Goals\GoalWriter;
 use App\Modules\Finance\Recurrences\OccurrenceGenerator;
 use App\Modules\Finance\Support\RecordWriter;
 use App\Modules\Finance\Support\Values;
+use App\Modules\Studies\ConceptWriter;
 use App\Modules\Tasks\TaskWriter;
 use App\Support\Http\Fields;
 use App\Support\Http\ProblemException;
@@ -15,7 +16,7 @@ use Illuminate\Support\Str;
 /** The inbox of ideas (decision 17), and turning one into a task or a goal. */
 class IdeaWriter extends RecordWriter
 {
-    public function __construct(private readonly TaskWriter $tasks, private readonly GoalWriter $goals) {}
+    public function __construct(private readonly TaskWriter $tasks, private readonly GoalWriter $goals, private readonly ConceptWriter $concepts) {}
 
     protected function table(): string
     {
@@ -28,13 +29,13 @@ class IdeaWriter extends RecordWriter
     }
 
     /**
-     * Creates the task (for today) or the goal (without money) from the first line, and keeps the
+     * Creates the task (for today), the goal (without money) or the concept to study from the first line, and keeps the
      * idea marked. A repeat with the same record_id returns the same result.
      */
     public function convert(string $userId, string $id, array $input): object
     {
         $data = Fields::check($input, [
-            'target' => Values::oneOf(['task', 'goal']),
+            'target' => Values::oneOf(['task', 'goal', 'concept']),
             'record_id' => fn (mixed $v): ?string => is_string($v) && Str::isUuid($v, 7) ? null : 'uuid',
         ]);
         $this->lock($userId);
@@ -54,6 +55,12 @@ class IdeaWriter extends RecordWriter
                 'id' => $recordId, 'title' => mb_substr($title, 0, 200), 'area' => null, 'kind' => 'once',
                 'due_on' => OccurrenceGenerator::today($userId), 'completed_on' => null, 'discarded_at' => null,
                 'frequency' => null, 'weekdays' => null, 'times_per_week' => null, 'start_on' => null, 'ended_on' => null,
+            ]);
+        } elseif ($data['target'] === 'concept') {
+            // The first line is the title; the whole idea stays as the note.
+            $this->concepts->create($userId, [
+                'id' => $recordId, 'title' => mb_substr($title, 0, 160), 'note' => trim($idea->content), 'sources' => [], 'tags' => [],
+                'cards' => [], 'level' => 'want', 'course_ids' => [], 'related_ids' => [],
             ]);
         } else {
             $this->goals->create($userId, [

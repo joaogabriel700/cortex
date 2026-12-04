@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ListChecks, Target, Trash2 } from '@lucide/vue'
+import { BookOpen, ListChecks, Target, Trash2 } from '@lucide/vue'
 
 const { t } = useI18n()
 const api = useApi()
@@ -45,7 +45,7 @@ function capture() {
 
 // The record id stays the same for one idea and target, so a retry converts once.
 const records = new Map<string, string>()
-function convert(idea: Idea, target: 'task' | 'goal') {
+function convert(idea: Idea, target: 'task' | 'goal' | 'concept') {
   const key = `${idea.id}:${target}`
   const recordId = records.get(key) ?? uuidv7()
   records.set(key, recordId)
@@ -91,6 +91,7 @@ function remove(idea: Idea) {
             <div class="row-wrap task-late">
               <UiButton variant="ghost" size="sm" :disabled="!online || !!busy" @press="convert(idea, 'task')"><ListChecks aria-hidden="true" />{{ t('ideas.toTask') }}</UiButton>
               <UiButton variant="ghost" size="sm" :disabled="!online || !!busy" @press="convert(idea, 'goal')"><Target aria-hidden="true" />{{ t('ideas.toGoal') }}</UiButton>
+              <UiButton variant="ghost" size="sm" :disabled="!online || !!busy" @press="convert(idea, 'concept')"><BookOpen aria-hidden="true" />{{ t('ideas.toConcept') }}</UiButton>
               <UiButton variant="ghost" size="sm" :disabled="!online || !!busy" @press="remove(idea)"><Trash2 aria-hidden="true" />{{ t(removing === idea.id ? 'recurrences.deleteAgain' : 'common.delete') }}</UiButton>
             </div>
           </div>
@@ -102,7 +103,7 @@ function remove(idea: Idea) {
         <ul class="card entity-list study-list" role="list">
           <li v-for="idea in converted" :key="idea.id" class="entity archived">
             <div class="grow"><div class="pre">{{ idea.content }}</div></div>
-            <NuxtLink :to="idea.converted_to === 'task' ? '/tarefas' : '/objetivos'">{{ t(`ideas.became.${idea.converted_to}`) }}</NuxtLink>
+            <NuxtLink :to="idea.converted_to === 'task' ? '/tarefas' : idea.converted_to === 'concept' ? { path: '/estudos', query: { conceito: idea.converted_id } } : '/objetivos'">{{ t(`ideas.became.${idea.converted_to}`) }}</NuxtLink>
           </li>
         </ul>
       </details>

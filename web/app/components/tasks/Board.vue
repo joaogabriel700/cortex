@@ -68,6 +68,9 @@ function when(task: Task) {
           <div class="row-wrap">
             <span v-if="task.area" class="chip">{{ task.area }}</span>
             <span v-if="when(task)" class="badge" :class="`badge-${when(task)!.tone}`">{{ when(task)!.text }}</span>
+            <span v-if="task.priority" class="badge" :class="task.priority === 1 ? 'badge-danger' : 'badge-neutral'">{{ t(`tasks.priority.${task.priority}`) }}</span>
+            <span v-if="task.checklist?.length" class="badge badge-neutral" :aria-label="t('tasks.stepsDone', { done: task.checklist.filter((step) => step.done).length, total: task.checklist.length })">☑ {{ task.checklist.filter((step) => step.done).length }}/{{ task.checklist.length }}</span>
+            <NuxtLink v-for="goal in task.goals ?? []" :key="goal.id" to="/objetivos" class="chip" :aria-label="t('tasks.forGoal', { name: goal.name })">🎯 {{ goal.name }}</NuxtLink>
           </div>
           <div class="job-actions">
             <select class="choice" :value="column.column" :aria-label="t('tasks.moveName', { title: task.title })" :disabled="!online || busy === task.id" @change="emit('move', task, ($event.target as HTMLSelectElement).value as Column)">

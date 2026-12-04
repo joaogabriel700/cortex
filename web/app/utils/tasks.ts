@@ -20,9 +20,11 @@ export interface TaskFields {
   board_stage: 'doing' | null
   start_time: string | null
   duration_minutes: number | null
+  priority: 1 | 2 | 3 | null
+  checklist: { title: string; done: boolean }[]
 }
 
-export type Task = Synced & TaskFields
+export type Task = Synced & TaskFields & { goals?: { id: string; name: string }[] }
 export type OnceTask = Task & { done: boolean; late: boolean; moved: boolean }
 /** `deleted_at` set: a past day of a routine that was deleted, only to look at. */
 export type RoutineTask = Task & { done: boolean; week_done: number; streak: number; deleted_at?: string | null }
@@ -39,14 +41,15 @@ export interface Day {
 }
 
 export function taskBody(task: TaskFields): TaskFields {
-  const { title, area, kind, due_on, completed_on, discarded_at, frequency, weekdays, times_per_week, start_on, ended_on, board_stage, start_time, duration_minutes } = task
+  const { title, area, kind, due_on, completed_on, discarded_at, frequency, weekdays, times_per_week, start_on, ended_on, board_stage, start_time, duration_minutes, priority, checklist } = task
 
-  return { title, area, kind, due_on, completed_on, discarded_at, frequency, weekdays, times_per_week, start_on, ended_on, board_stage, start_time, duration_minutes }
+  return { title, area, kind, due_on, completed_on, discarded_at, frequency, weekdays, times_per_week, start_on, ended_on, board_stage, start_time, duration_minutes, priority, checklist }
 }
 
 export const emptyTask: TaskFields = {
   title: '', area: null, kind: 'once', due_on: null, completed_on: null, discarded_at: null, frequency: null,
   weekdays: null, times_per_week: null, start_on: null, ended_on: null, board_stage: null, start_time: null, duration_minutes: null,
+  priority: null, checklist: [],
 }
 
 /** Bit 0 is Monday, as in the API. */

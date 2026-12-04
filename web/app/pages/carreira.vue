@@ -58,7 +58,12 @@ async function copy(item: Achievement) {
   }
 }
 
-const interview = (job: Application) => (job.interview_on ? t('career.interviewAt', { date: formatDate(job.interview_on, locale.value), time: job.interview_time ?? '' }) : '')
+const interview = (job: Application) => {
+  if (!job.interview_on) return ''
+  const first = t('career.interviewAt', { date: formatDate(job.interview_on, locale.value), time: job.interview_time ?? '' })
+  const others = job.more_interviews?.length ?? 0
+  return others ? `${first} ${t('career.moreInterviews', { count: others })}` : first
+}
 </script>
 
 <template>

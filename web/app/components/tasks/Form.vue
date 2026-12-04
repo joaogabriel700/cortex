@@ -29,7 +29,17 @@ const form = reactive({
   times: String(current?.times_per_week ?? 3),
   start: current?.start_on ?? props.today,
   end: current?.ended_on ?? '',
+  priority: String(current?.priority ?? ''),
+  steps: (current?.checklist ?? []).map((step) => ({ ...step })),
+  step: '',
 })
+const priorities = computed(() => [{ value: '', label: t('tasks.noPriority') }, ...['1', '2', '3'].map((value) => ({ value, label: t(`tasks.priority.${value}`) }))])
+function addStep() {
+  const title = form.step.trim()
+  if (!title || form.steps.length >= 20) return
+  form.steps.push({ title, done: false })
+  form.step = ''
+}
 const kinds = computed(() => (['once', 'routine'] as const).map((value) => ({ value, label: t(`tasks.kinds.${value}`) })))
 const frequencies = computed(() => FREQUENCIES_OF_ROUTINE.map((value) => ({ value, label: t(`tasks.frequency.${value}`) })))
 // Monday first; 2024-01-01 was a Monday.
@@ -62,6 +72,8 @@ function save() {
       kind: form.kind,
       start_time: form.time.slice(0, 5) || null,
       duration_minutes: form.time && form.minutes.trim() ? Number(form.minutes) : null,
+      priority: form.priority ? (Number(form.priority) as 1 | 2 | 3) : null,
+      checklist: form.steps.filter((step) => step.title.trim()).map((step) => ({ title: step.title.trim().slice(0, 200), done: step.done })),
       board_stage: once && form.due ? (current?.board_stage ?? null) : null,
       ...(once
         ? { due_on: form.due || null, completed_on: current?.completed_on ?? null, discarded_at: current?.discarded_at ?? null }
@@ -123,6 +135,16 @@ function remove() {
         <UiField v-model="form.time" type="time" :label="t('tasks.startTime')" :note="t('common.optional')" :error="message('start_time')" />
         <UiField v-model="form.minutes" :label="t('tasks.duration')" :note="t('common.optional')" inputmode="numeric" maxlength="4" :disabled="!form.time" :error="message('duration_minutes')" />
       </div>
+      <UiSelect v-model="form.priority" :label="t('tasks.priorityLabel')" :options="priorities" />
+      <fieldset class="field steps">
+        <legend>{{ t('tasks.steps') }}</legend>
+        <div v-for="(step, index) in form.steps" :key="index" class="row-wrap step">
+          <input v-model="step.done" type="checkbox" :aria-label="t('tasks.stepDone', { title: step.title })">
+          <input v-model="step.title" class="grow" maxlength="200" :aria-label="t('tasks.stepTitle', { n: index + 1 })">
+          <UiButton variant="ghost" size="sm" :label="t('common.delete')" @press="form.steps.splice(index, 1)">×</UiButton>
+        </div>
+        <input v-if="form.steps.length < 20" v-model="form.step" maxlength="200" :aria-label="t('tasks.addStep')" :placeholder="t('tasks.addStep')" @keydown.enter.prevent="addStep" @blur="addStep">
+      </fieldset>
       <div class="modal-foot">
         <UiButton v-if="record" variant="danger" class="left" :disabled="busy || !online" @press="remove">{{ t(removing ? 'recurrences.deleteAgain' : 'common.delete') }}</UiButton>
         <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>
@@ -131,3 +153,9 @@ function remove() {
     </form>
   </UiModal>
 </template>
+
+<style scoped>
+.steps { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.step { align-items: center; gap: 8px; }
+.step .grow { flex: 1; min-width: 0; }
+</style>

@@ -208,19 +208,28 @@ it('renames only the signed-in user, never the e-mail', function () {
     $second->signIn($other->email, UserFactory::PASSWORD)->assertOk()->assertJsonPath('data.user.name', $other->name);
 });
 
-it('ends a session after 14 days without use, renewing it on every use', function () {
+it('ends a session after 14 days without use, and 14 days after sign in even if used every day', function () {
     $user = person();
     $browser = new Browser($this);
     $browser->signIn($user->email, UserFactory::PASSWORD)->assertOk();
 
-    expect(config('session.lifetime'))->toBe(14 * 24 * 60)->and(config('session.expire_on_close'))->toBeFalse();
+    expect(config('session.lifetime'))->toBe(14 * 24 * 60)->and(config('session.absolute_lifetime'))->toBe(14 * 24 * 60)
+        ->and(config('session.expire_on_close'))->toBeFalse();
 
-    // Two gaps just under the limit: 27 days in total, still signed in.
-    foreach ([1, 2] as $ignored) {
-        $this->travel(14 * 24 * 60 - 5)->minutes();
-        $browser->get('/api/v1/auth/session')->assertOk();
+    // Used every day, as the alerts do: still signed in on day 13.
+    foreach (range(1, 13) as $ignored) {
+        $this->travel(1)->days();
+        $browser->get('/api/v1/notifications')->assertOk();
     }
+    $this->travel(24 * 60 - 5)->minutes();
+    $browser->get('/api/v1/auth/session')->assertOk();
+    $this->travel(10)->minutes();
+    $browser->get('/api/v1/auth/session')->assertUnauthorized();
+    $browser->get('/api/v1/notifications')->assertUnauthorized();
 
+    // Signing in again starts a new period; a gap longer than 14 days also ends it.
+    $browser->signIn($user->email, UserFactory::PASSWORD)->assertOk();
+    $browser->get('/api/v1/auth/session')->assertOk();
     $this->travel(14 * 24 * 60 + 5)->minutes();
     $browser->get('/api/v1/auth/session')->assertUnauthorized();
 });

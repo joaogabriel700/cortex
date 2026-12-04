@@ -194,7 +194,7 @@ const level = (item: { done: number; total: number }) => (item.total ? 0.12 + (0
       </div>
 
       <div class="card">
-        <NuxtLink v-for="item in day.interviews" :key="item.id" to="/carreira" class="entity bill">
+        <NuxtLink v-for="item in day.interviews" :key="`${item.id}|${item.interview_on}|${item.interview_time}`" to="/carreira" class="entity bill">
           <span class="grow"><span class="name">{{ t('career.interviewWith', { company: item.company }) }}</span><span class="meta entry-meta">{{ [item.interview_time, item.role].filter(Boolean).join(' · ') }}</span></span>
         </NuxtLink>
         <TasksItems :routines="shown(day.routines)" :tasks="shown(day.tasks)" :date="date" :today="day.today" :busy="busy"

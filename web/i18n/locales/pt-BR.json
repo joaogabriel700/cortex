@@ -445,7 +445,13 @@
     "resumedDone": "Vencimento retomado",
     "deleted": "Recorrente excluído",
     "deleteAgain": "Toque de novo para excluir",
-    "paidMonthWarning": "Este mês já foi pago. Com a mudança pode aparecer outro vencimento neste mês; se for o caso, pule-o."
+    "paidMonthWarning": "Este mês já foi pago. Com a mudança pode aparecer outro vencimento neste mês; se for o caso, pule-o.",
+    "move": "Reagendar",
+    "moveName": "Reagendar {name}",
+    "moveTitle": "Reagendar esta data",
+    "moveHint": "Só esta ocorrência muda; as próximas seguem o dia de sempre.",
+    "newDate": "Nova data",
+    "movedDone": "Reagendado para {date}."
   },
   "cards": {
     "card": "Cartão",
@@ -839,7 +845,20 @@
     "discarded": "Tarefa descartada",
     "discardedList": "Descartadas ({count})",
     "restore": "Recuperar",
-    "restoreName": "Recuperar {title}"
+    "restoreName": "Recuperar {title}",
+    "priorityLabel": "Prioridade",
+    "noPriority": "Sem prioridade",
+    "priority": {
+      "1": "Alta",
+      "2": "Média",
+      "3": "Baixa"
+    },
+    "steps": "Subtarefas",
+    "addStep": "Adicionar subtarefa",
+    "stepTitle": "Subtarefa {n}",
+    "stepDone": "Concluída: {title}",
+    "stepsDone": "{done} de {total} subtarefas feitas",
+    "forGoal": "Conta para o objetivo {name}"
   },
   "studies": {
     "subtitle": "Cursos e conceitos, com revisão espaçada.",
@@ -936,7 +955,11 @@
     "copied": "Texto copiado",
     "copyName": "Copiar o texto de {name}",
     "noAchievementsTitle": "Nenhuma conquista ainda",
-    "noAchievementsText": "Anote enquanto está fresco: ajuda a atualizar o currículo."
+    "noAchievementsText": "Anote enquanto está fresco: ajuda a atualizar o currículo.",
+    "nextInterview": "Entrevista {n}",
+    "addInterview": "Adicionar outra entrevista",
+    "removeInterview": "Remover entrevista {n}",
+    "moreInterviews": "e mais {count}"
   },
   "ideas": {
     "subtitle": "Anote agora e decida depois.",
@@ -948,13 +971,16 @@
     "toGoal": "Virar objetivo",
     "converted": {
       "task": "Virou uma tarefa de hoje",
-      "goal": "Virou um objetivo"
+      "goal": "Virou um objetivo",
+      "concept": "Virou um conceito para estudar"
     },
     "done": "Já convertidas ({count})",
     "became": {
       "task": "Tarefa",
-      "goal": "Objetivo"
-    }
+      "goal": "Objetivo",
+      "concept": "Conceito"
+    },
+    "toConcept": "Virar conceito"
   },
   "offline": {
     "title": "Aguardando envio",

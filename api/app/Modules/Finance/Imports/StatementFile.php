@@ -154,8 +154,8 @@ class StatementFile
             $rows[] = self::row(
                 $index + 1,
                 preg_match('/^\d{5}(\.\d+)?$/D', $cell('date')) === 1
-                    // A spreadsheet date: days since 1899-12-30.
-                    ? self::date(date('Y-m-d', (int) floor((float) $cell('date')) * 86400 - 2209161600), 'Y-m-d')
+                    // A spreadsheet date: days since 1899-12-30 (or 1904-01-01, 1462 days later).
+                    ? self::date(date('Y-m-d', ((int) floor((float) $cell('date')) + (($table[2] ?? false) ? 1462 : 0)) * 86400 - 2209161600), 'Y-m-d')
                     : self::date(substr($cell('date'), 0, 10), self::DATE_FORMATS[$mapping['date_format']]),
                 $cents,
                 $cell('description'),

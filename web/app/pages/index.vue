@@ -94,7 +94,7 @@ const billName = (bill: Bill) =>
       <h2 class="t-h3 section-title">{{ t('today.interviews') }}</h2>
       <div class="card">
         <p v-if="!interviews.length" class="muted">{{ t('today.noInterviews') }}</p>
-        <NuxtLink v-for="item in interviews" :key="item.id" to="/carreira" class="entity bill">
+        <NuxtLink v-for="item in interviews" :key="`${item.id}|${item.interview_on}|${item.interview_time}`" to="/carreira" class="entity bill">
           <span class="grow">
             <span class="name">{{ item.company }}<template v-if="item.role"> · {{ item.role }}</template></span>
             <span class="meta entry-meta">{{ formatDate(item.interview_on, locale) }}<template v-if="item.interview_time"> · {{ item.interview_time }}</template></span>
