@@ -353,6 +353,34 @@ class CardPurchaseWriter extends RecordWriter
         return ($previous !== null && $date < $previous ? $month->subMonthNoOverflow() : $month)->toDateString();
     }
 
+
+    /**
+     * A record that fulfils a plan item counts in its own month. Moved out of the month of the
+     * plan, it would leave the item with neither the planned nor the real amount: the item opens again.
+     */
+    protected function change(string $userId, object $current, array $data, string $updatedAt): void
+    {
+        parent::change($userId, $current, $data, $updatedAt);
+
+        if ($current->plan_item_id === null || isset($data['deleted_at'])) {
+            return;
+        }
+
+        $month = DB::table('monthly_plan_items as i')->join('monthly_plans as m', fn ($join) => $join->on('m.id', 'i.plan_id')->on('m.user_id', 'i.user_id'))
+            ->where('i.user_id', $userId)->where('i.id', $current->plan_item_id)->value('m.month');
+
+        if ($month !== null && ! $this->countsIn($userId, $current->id, $month)) {
+            DB::table($this->table())->where('user_id', $userId)->where('id', $current->id)->update(['plan_item_id' => null]);
+        }
+    }
+
+    /** A purchase counts through its installments, in the month each invoice is due. */
+    private function countsIn(string $userId, string $id, string $month): bool
+    {
+        return DB::table('card_installments as n')->join('card_invoices as v', fn ($join) => $join->on('v.id', 'n.invoice_id')->on('v.user_id', 'n.user_id'))
+            ->where('n.user_id', $userId)->where('n.purchase_id', $id)->whereNull('n.deleted_at')->where('v.reference_month', $month)->exists();
+    }
+
     protected function writeChildren(string $userId, string $id, array $data, string $at): void
     {
         if ($this->moves !== null) {

@@ -148,3 +148,40 @@ it('lets a real record take the place of the planned item, without counting twic
     expect($summary()['expense_planned_cents'])->toBe(35000)
         ->and(collect($browser->get('/api/v1/monthly-plans/2026-03')->json('data.items'))->pluck('fulfilled')->all())->toBe([false, false]);
 });
+
+it('opens the item again when its record leaves the month, and refuses another currency clearly', function () {
+    [$user, $browser] = owner($this);
+    $account = newAccount($browser, $user, ['opening_balance_cents' => 100000, 'opening_date' => '2026-01-01']);
+    $dollars = newAccount($browser, $user, ['currency' => 'USD', 'opening_date' => '2026-01-01']);
+    $card = newCard($browser, $user);
+    $plan = planOf($browser, $user, '2026-03');
+    $summary = fn () => $browser->get('/api/v1/monthly-plans/2026-03')->json('data.summary');
+    $linkTo = function (array $item, string $type, string $id, int $version) use ($browser, $user) {
+        $browser->post('/api/v1/monthly-plan-items', $item, as_($user))->assertCreated();
+        $browser->put("/api/v1/monthly-plan-items/{$item['id']}/fulfilment", ['record_type' => $type, 'record_id' => $id, 'record_sync_version' => $version], as_($user))->assertOk();
+    };
+    $paid = txBody($account, ['amount_cents' => 28000]);
+    $version = $browser->post('/api/v1/transactions', $paid, as_($user))->assertCreated()->json('data.sync_version');
+    $linkTo(plannedBody($plan, 'expense', 30000), 'transaction', $paid['id'], $version);
+    $record = fn () => $browser->get("/api/v1/transactions/{$paid['id']}")->json('data');
+    $put = fn (array $change) => $browser->put("/api/v1/transactions/{$paid['id']}", array_diff_key($change + $record(), array_flip(['id', 'created_at', 'updated_at', 'deleted_at', 'sync_version', 'last_device_id'])),
+        as_($user, ['If-Match' => "\"{$record()['sync_version']}\""]));
+    expect($summary()['expense_planned_cents'])->toBe(28000);
+
+    $put(['account_id' => $dollars])->assertUnprocessable()->assertJsonPath('code', 'link_plan_currency');
+    $put(['occurred_on' => '2026-03-28'])->assertOk()->assertJsonPath('data.plan_item_id', fn ($v) => $v !== null);
+    $put(['occurred_on' => '2026-04-02'])->assertOk()->assertJsonPath('data.plan_item_id', null);
+    // The planned amount comes back instead of disappearing.
+    expect($summary()['expense_planned_cents'])->toBe(30000);
+
+    $purchase = purchaseBody($card, ['total_cents' => 5000, 'installment_count' => 1]);
+    $version = $browser->post('/api/v1/card-purchases', $purchase, as_($user))->assertCreated()->json('data.sync_version');
+    $linkTo(plannedBody($plan, 'expense', 6000), 'card_purchase', $purchase['id'], $version);
+    expect($summary()['expense_planned_cents'])->toBe(35000);
+    $edit = ['purchased_on' => '2026-03-25'] + $purchase;
+    unset($edit['id']);
+    $edit['plan_item_id'] = $browser->get("/api/v1/card-purchases/{$purchase['id']}")->json('data.plan_item_id');
+    $etag = '"'.$browser->get("/api/v1/card-purchases/{$purchase['id']}")->json('data.sync_version').'"';
+    $browser->put("/api/v1/card-purchases/{$purchase['id']}", $edit, as_($user, ['If-Match' => $etag]))->assertOk()->assertJsonPath('data.plan_item_id', null);
+    expect($summary()['expense_planned_cents'])->toBe(36000);
+});

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'link_plan_item_mismatch' => 'O registro que cumpre o item precisa ficar na moeda do plano',
     'link_plan_item_twice' => 'Este item já foi cumprido',
     'record_already_linked' => 'Este lançamento já está ligado a outro item ou recorrente',
     'link_plan_kind' => 'O tipo do lançamento não combina com o item',

@@ -77,6 +77,10 @@ function save() {
       ? { kind: 'tx_update', recordId: props.record.id, method: 'PUT', path: apiPath`/transactions/${props.record.id}`, body: { ...body }, version: props.record.sync_version, label }
       : { kind: 'tx_create', recordId: newId, method: 'POST', path: '/transactions', body: { id: newId, ...body }, label })
     show(t(result === 'queued' ? 'offline.kept' : props.record ? 'statement.saved' : 'statement.created'))
+    // The server opens the planned item again when its record leaves the month of the plan.
+    if (result === 'sent' && props.record?.plan_item_id && props.record.occurred_on.slice(0, 7) !== body.occurred_on.slice(0, 7)) {
+      show(t('statement.planReopened'), { tone: 'info' })
+    }
     emit('saved')
   })
 }
