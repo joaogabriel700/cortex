@@ -16,7 +16,7 @@ class Workbook
     /** Uncompressed size of one part of the file. Stops a small file that unpacks into gigabytes. */
     private const MAX_PART = 20_000_000;
 
-    /** @return array{0: list<string>, 1: list<list<string>>} column names and lines */
+    /** @return array{0: list<string>, 1: list<list<string>>, 2: bool} column names, lines and whether dates count from 1904 */
     public static function lines(string $bytes): array
     {
         $path = tempnam(sys_get_temp_dir(), 'xlsx');
@@ -32,6 +32,8 @@ class Workbook
             try {
                 $shared = self::sharedStrings(self::part($zip, 'xl/sharedStrings.xml', optional: true));
                 $rows = self::sheet(self::part($zip, self::firstSheet($zip)), $shared);
+                // Old Mac workbooks count dates from 1904-01-01 instead of 1899-12-30.
+                $from1904 = preg_match('/<(?:\w+:)?workbookPr\b[^>]*\bdate1904="(?:1|true)"/', self::part($zip, 'xl/workbook.xml')) === 1;
             } finally {
                 $zip->close();
             }
@@ -43,7 +45,7 @@ class Workbook
         $width = $rows === [] ? 0 : max(array_map('count', $rows));
         $rows = array_map(fn (array $row) => array_map(fn (int $i) => trim($row[$i] ?? ''), range(0, max(0, $width - 1))), $rows);
 
-        return [array_shift($rows) ?? [], $rows];
+        return [array_shift($rows) ?? [], $rows, $from1904];
     }
 
     private static function part(ZipArchive $zip, string $name, bool $optional = false): string
@@ -147,6 +149,9 @@ class Workbook
                 $row[$cell['col']] = match ($cell['type']) {
                     's' => $shared[(int) $cell['value']] ?? '',
                     'e' => '',
+                    // A number is stored with "." and up to 17 digits: rounded to cents, always with ".".
+                    'n', '' => is_numeric($cell['value']) && preg_match('/[.eE]/', $cell['value']) === 1
+                        ? number_format(round((float) $cell['value'], 2), 2, '.', '') : $cell['value'],
                     default => $cell['value'],
                 };
                 $cell = null;

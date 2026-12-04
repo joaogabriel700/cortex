@@ -32,7 +32,7 @@ class ImportController extends Controller
     public function inspect(Request $request): JsonResponse
     {
         $input = $request->json()->all();
-        $data = Fields::check($input, $this->rules($input));
+        $data = $this->spreadsheet(Fields::check($input, $this->rules($input)));
         $account = $this->target($request, $data);
         $result = ['columns' => [], 'mapping' => $data['mapping'], 'rows' => []];
 
@@ -43,7 +43,7 @@ class ImportController extends Controller
 
             // The first call has no mapping: it only suggests one.
             if ($data['mapping'] === null) {
-                $result['mapping'] = StatementFile::suggestMapping($result['columns'], $lines[0] ?? [], $delimiter);
+                $result['mapping'] = $this->spreadsheet(['mapping' => StatementFile::suggestMapping($result['columns'], $lines[0] ?? [], $delimiter)] + $data)['mapping'];
 
                 return response()->json(['data' => $result]);
             }
@@ -72,6 +72,7 @@ class ImportController extends Controller
             'decisions' => fn (mixed $v): ?string => is_array($v)
                 && array_filter($v, fn (mixed $choice) => ! in_array($choice, ['import', 'skip', 'match'], true)) === [] ? null : 'invalid',
         ]);
+        $data = $this->spreadsheet($data);
         $account = $this->target($request, $data);
 
         if (array_key_exists('card_id', $data) && $data['positive_is_purchase'] === null) {
@@ -133,6 +134,16 @@ class ImportController extends Controller
             : StatementFile::csv($data['content'], $data['mapping'], $data['source_format'] === 'xlsx' ? Workbook::lines($this->bytes($data)) : null);
 
         return $rows !== [] ? $rows : throw Fields::failure([['content', 'invalid']]);
+    }
+
+    /** A spreadsheet keeps numbers with "." whatever the mapping says: "1.234" is never one thousand. */
+    private function spreadsheet(array $data): array
+    {
+        if ($data['source_format'] === 'xlsx' && $data['mapping'] !== null) {
+            $data['mapping']['decimal_separator'] = '.';
+        }
+
+        return $data;
     }
 
     /** An .xlsx file travels as base64. */
