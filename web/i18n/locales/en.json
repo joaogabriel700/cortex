@@ -967,13 +967,16 @@
     "toGoal": "Make a goal",
     "converted": {
       "task": "It became a task for today",
-      "goal": "It became a goal"
+      "goal": "It became a goal",
+      "concept": "Became a concept to study"
     },
     "done": "Already converted ({count})",
     "became": {
       "task": "Task",
-      "goal": "Goal"
-    }
+      "goal": "Goal",
+      "concept": "Concept"
+    },
+    "toConcept": "Make it a concept"
   },
   "offline": {
     "title": "Waiting to be sent",

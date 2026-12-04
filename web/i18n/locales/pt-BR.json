@@ -967,13 +967,16 @@
     "toGoal": "Virar objetivo",
     "converted": {
       "task": "Virou uma tarefa de hoje",
-      "goal": "Virou um objetivo"
+      "goal": "Virou um objetivo",
+      "concept": "Virou um conceito para estudar"
     },
     "done": "Já convertidas ({count})",
     "became": {
       "task": "Tarefa",
-      "goal": "Objetivo"
-    }
+      "goal": "Objetivo",
+      "concept": "Conceito"
+    },
+    "toConcept": "Virar conceito"
   },
   "offline": {
     "title": "Aguardando envio",

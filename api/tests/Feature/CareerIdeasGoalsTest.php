@@ -83,3 +83,21 @@ it('accepts a concept at the limits of its texts', function () {
 
     $browser->post('/api/v1/concepts', conceptBody(['note' => str_repeat('é', 20000), 'cards' => $cards]), as_($user))->assertCreated();
 });
+
+it('turns an idea into a concept to study, once and only for its owner', function () {
+    [$user, $browser] = owner($this);
+    $idea = ['id' => (string) Str::uuid7(), 'content' => "Ownership em Rust\nver o livro"];
+    $browser->post('/api/v1/ideas', $idea, as_($user))->assertCreated();
+    $url = "/api/v1/ideas/{$idea['id']}/convert";
+    $record = (string) Str::uuid7();
+
+    [$intruder, $other] = owner($this);
+    $other->post($url, ['target' => 'concept', 'record_id' => $record], as_($intruder))->assertNotFound();
+    $browser->post($url, ['target' => 'concept', 'record_id' => $record], as_($user))->assertOk()->assertJsonPath('data.converted_to', 'concept');
+    $browser->post($url, ['target' => 'concept', 'record_id' => $record], as_($user))->assertOk();
+
+    $concepts = $browser->get('/api/v1/concepts')->assertOk()->json('data');
+    expect($concepts)->toHaveCount(1)
+        ->and($concepts[0])->toMatchArray(['id' => $record, 'title' => 'Ownership em Rust', 'note' => "Ownership em Rust\nver o livro", 'level' => 'want'])
+        ->and($other->get('/api/v1/concepts')->json('data'))->toBe([]);
+});

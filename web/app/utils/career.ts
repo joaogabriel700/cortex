@@ -51,6 +51,6 @@ export const achievementText = (item: AchievementFields) => [item.title, item.co
 
 export interface Idea extends Synced {
   content: string
-  converted_to: 'task' | 'goal' | null
+  converted_to: 'task' | 'goal' | 'concept' | null
   converted_id: string | null
 }
