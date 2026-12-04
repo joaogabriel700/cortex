@@ -839,7 +839,20 @@
     "discarded": "Tarefa descartada",
     "discardedList": "Descartadas ({count})",
     "restore": "Recuperar",
-    "restoreName": "Recuperar {title}"
+    "restoreName": "Recuperar {title}",
+    "priorityLabel": "Prioridade",
+    "noPriority": "Sem prioridade",
+    "priority": {
+      "1": "Alta",
+      "2": "Média",
+      "3": "Baixa"
+    },
+    "steps": "Subtarefas",
+    "addStep": "Adicionar subtarefa",
+    "stepTitle": "Subtarefa {n}",
+    "stepDone": "Concluída: {title}",
+    "stepsDone": "{done} de {total} subtarefas feitas",
+    "forGoal": "Conta para o objetivo {name}"
   },
   "studies": {
     "subtitle": "Cursos e conceitos, com revisão espaçada.",

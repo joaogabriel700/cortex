@@ -14,7 +14,9 @@ use Illuminate\Support\Str;
 class TaskWriter extends RecordWriter
 {
     /** Optional in the request, so an app saved before the board keeps working. */
-    private const OPTIONAL = ['board_stage', 'start_time', 'duration_minutes'];
+    private const OPTIONAL = ['board_stage', 'start_time', 'duration_minutes', 'priority', 'checklist'];
+
+    public const MAX_STEPS = 20;
 
     protected function table(): string
     {
@@ -24,6 +26,10 @@ class TaskWriter extends RecordWriter
     protected function columns(array $data): array
     {
         // A deletion made from now on keeps the past of a routine as it was on screen.
+        if (array_key_exists('checklist', $data)) {
+            $data['checklist'] = json_encode($data['checklist'] ?? [], JSON_UNESCAPED_UNICODE);
+        }
+
         return isset($data['deleted_at']) ? $data + ['keep_history' => true] : $data;
     }
 
@@ -38,8 +44,11 @@ class TaskWriter extends RecordWriter
 
         // What was not sent stays as it is; leaving the date also leaves the time.
         foreach (self::OPTIONAL as $field) {
-            $input += [$field => $current?->{$field} === null ? null
-                : ($field === 'duration_minutes' ? (int) $current->{$field} : $current->{$field})];
+            $input += [$field => $current?->{$field} === null ? null : match ($field) {
+                'duration_minutes', 'priority' => (int) $current->{$field},
+                'checklist' => self::steps($current->{$field}),
+                default => $current->{$field},
+            }];
         }
 
         $before = $this->find($userId, $id);
@@ -88,11 +97,19 @@ class TaskWriter extends RecordWriter
             'start_time' => fn (mixed $v): ?string => $v === null || (is_string($v)
                 && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $v) === 1) ? null : 'invalid',
             'duration_minutes' => $optional(Values::integer(5, 1440)),
+            'priority' => $optional(Values::integer(1, 3)),
+            // Steps of the task: a title and whether it is done, nothing else.
+            'checklist' => fn (mixed $v): ?string => $v === null || (is_array($v) && array_is_list($v) && count($v) <= self::MAX_STEPS
+                && array_filter($v, fn (mixed $step) => ! is_array($step) || array_keys($step) !== ['title', 'done']
+                    || ! is_string($step['title']) || trim($step['title']) === '' || mb_strlen($step['title']) > 200 || ! is_bool($step['done'])) === [])
+                ? null : 'invalid',
         ];
     }
 
     protected function normalize(array $data): array
     {
+        $data['checklist'] = array_map(fn (array $step) => ['title' => trim($step['title']), 'done' => $step['done']], $data['checklist'] ?? []);
+
         if ($data['discarded_at'] !== null) {
             $data['discarded_at'] = Values::instant($data['discarded_at']);
         }
@@ -213,6 +230,14 @@ class TaskWriter extends RecordWriter
             'board_stage' => $row->board_stage,
             'start_time' => $row->start_time,
             'duration_minutes' => $int($row->duration_minutes),
+            'priority' => $int($row->priority),
+            'checklist' => self::steps($row->checklist ?? '[]'),
         ];
+    }
+
+    /** The database keeps the keys in its own order: title first again. */
+    private static function steps(string $json): array
+    {
+        return array_map(fn (array $step) => ['title' => $step['title'], 'done' => $step['done']], json_decode($json, true));
     }
 }

@@ -107,3 +107,24 @@ it('does not bring a routine deleted before the history was kept back as missed 
         ->and($browser->get('/api/v1/tasks/day?date=2026-03-15')->json('data.routines'))->toBe([])
         ->and($browser->get('/api/v1/tasks/calendar?from=2026-03-14&to=2026-03-20')->json('data.routines.0.days'))->toBe(['2026-03-16']);
 });
+
+it('keeps priority and steps of a task, and shows the goals it counts for only to its owner', function () {
+    [$user, $browser] = owner($this);
+    $body = taskBody(['priority' => 1, 'checklist' => [['title' => ' Comprar ', 'done' => false], ['title' => 'Pagar', 'done' => true]]]);
+    $etag = $browser->post('/api/v1/tasks', $body, as_($user))->assertCreated()
+        ->assertJsonPath('data.checklist', [['title' => 'Comprar', 'done' => false], ['title' => 'Pagar', 'done' => true]])->headers->get('ETag');
+    // An app that does not know them keeps them.
+    $browser->put("/api/v1/tasks/{$body['id']}", ['title' => 'Outro'] + collect($body)->except(['id', 'priority', 'checklist'])->all(), as_($user, ['If-Match' => $etag]))
+        ->assertOk()->assertJsonPath('data.priority', 1)->assertJsonPath('data.checklist.1.done', true);
+    foreach ([['priority' => 4], ['checklist' => [['title' => '', 'done' => false]]], ['checklist' => [['title' => 'x', 'done' => 'yes']]],
+        ['checklist' => array_fill(0, 21, ['title' => 'x', 'done' => false])]] as $wrong) {
+        $browser->post('/api/v1/tasks', taskBody($wrong), as_($user))->assertUnprocessable();
+    }
+
+    $browser->post('/api/v1/goals', goalBody(['name' => 'Mudar', 'task_ids' => [$body['id']]]), as_($user))->assertCreated();
+    $task = collect($browser->get('/api/v1/tasks')->json('data'))->firstWhere('id', $body['id']);
+    expect(array_column($task['goals'], 'name'))->toBe(['Mudar']);
+
+    [, $stranger] = owner($this);
+    expect($stranger->get('/api/v1/tasks')->json('data'))->toBe([]);
+});

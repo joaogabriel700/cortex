@@ -839,7 +839,20 @@
     "discarded": "Task discarded",
     "discardedList": "Discarded ({count})",
     "restore": "Restore",
-    "restoreName": "Restore {title}"
+    "restoreName": "Restore {title}",
+    "priorityLabel": "Priority",
+    "noPriority": "No priority",
+    "priority": {
+      "1": "High",
+      "2": "Medium",
+      "3": "Low"
+    },
+    "steps": "Subtasks",
+    "addStep": "Add subtask",
+    "stepTitle": "Subtask {n}",
+    "stepDone": "Done: {title}",
+    "stepsDone": "{done} of {total} subtasks done",
+    "forGoal": "Counts for the goal {name}"
   },
   "studies": {
     "subtitle": "Courses and concepts, with spaced review.",
