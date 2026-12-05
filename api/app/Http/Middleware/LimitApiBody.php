@@ -31,7 +31,7 @@ class LimitApiBody
         }
 
         $max = match (true) {
-            $request->is('api/v1/imports', 'api/v1/imports/inspect') => self::MAX_IMPORT_BYTES,
+            $request->is('api/v1/imports', 'api/v1/imports/inspect', 'api/v1/imports/sheet', 'api/v1/imports/sheet/inspect') => self::MAX_IMPORT_BYTES,
             $request->is('api/v1/attachments') => self::MAX_ATTACHMENT_BYTES,
             $request->is('api/v1/concepts', 'api/v1/concepts/*') => self::MAX_CONCEPT_BYTES,
             default => self::MAX_BYTES,

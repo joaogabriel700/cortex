@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Finance\Imports\Importer;
+use App\Modules\Finance\Imports\SheetImport;
 use App\Modules\Finance\Imports\StatementFile;
 use App\Modules\Finance\Imports\Workbook;
 use App\Modules\Finance\Support\Values;
@@ -170,5 +171,32 @@ class ImportController extends Controller
         }
 
         return array_map(fn (array $row) => ['amount_cents' => $row['amount_cents'] === null ? null : -$row['amount_cents']] + $row, $rows);
+    }
+
+    /** The user's own workbook: investments, contributions and things to buy (preview only). */
+    public function inspectSheet(Request $request, SheetImport $sheets): JsonResponse
+    {
+        [$bytes, $mapping] = $this->sheetInput($request);
+
+        return response()->json(['data' => ['sheets' => $sheets->review($request->user()->id, $bytes, $mapping)]]);
+    }
+
+    public function storeSheet(Request $request, SheetImport $sheets): JsonResponse
+    {
+        [$bytes, $mapping] = $this->sheetInput($request);
+
+        return response()->json(['data' => ['counts' => $sheets->commit($request->user()->id, $bytes, $mapping)]]);
+    }
+
+    /** @return array{0: string, 1: ?array} */
+    private function sheetInput(Request $request): array
+    {
+        $data = Fields::check($request->json()->all(), [
+            'file_name' => Values::text(255),
+            'content' => fn (mixed $v): ?string => is_string($v) && $v !== '' && strlen($v) <= self::MAX_CONTENT ? null : 'invalid',
+            'mapping' => SheetImport::mappingRule(),
+        ]);
+
+        return [$this->bytes($data), $data['mapping']];
     }
 }

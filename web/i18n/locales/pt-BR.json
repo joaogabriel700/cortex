@@ -1124,5 +1124,40 @@
     "remove": "Remover {name}",
     "tooLarge": "Arquivo grande demais (até 5 MB).",
     "hint": "PDF, imagem ou HTML, até 5 MB. Páginas HTML só são baixadas, nunca abertas aqui."
+  },
+  "sheetImport": {
+    "title": "Minha planilha",
+    "subtitle": "Sua planilha de organização (.xlsx): abas de investimentos, aportes e \"quero comprar\" viram produtos, aportes e objetivos. Só os valores são lidos; fórmulas não são executadas. Importar de novo não duplica.",
+    "file": "Arquivo da planilha",
+    "tooLarge": "Arquivo grande demais (até 1,4 MB).",
+    "kinds": {
+      "products": "Produtos de investimento",
+      "contributions": "Aportes e resgates",
+      "wishes": "Quero comprar (objetivos)",
+      "ignore": "Ignorar esta aba"
+    },
+    "fields": {
+      "name": "Nome",
+      "opening": "Saldo inicial",
+      "date": "Data",
+      "goal": "Meta",
+      "product": "Produto",
+      "amount": "Valor",
+      "type": "Tipo (aporte/resgate)",
+      "price": "Preço",
+      "link": "Link",
+      "priority": "Prioridade"
+    },
+    "missing": "Escolha a coluna de: {fields}",
+    "investment_in": "aporte",
+    "investment_out": "resgate",
+    "errors": {
+      "name": "sem nome",
+      "amount": "valor não reconhecido",
+      "date": "data não reconhecida",
+      "product": "produto não encontrado"
+    },
+    "confirm": "Importar {n} novo(s)",
+    "done": "Importados: {products} produto(s), {contributions} aporte(s), {wishes} objetivo(s)"
   }
 }
