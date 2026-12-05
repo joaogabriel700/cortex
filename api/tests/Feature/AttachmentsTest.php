@@ -85,3 +85,17 @@ it('keeps the first file when the same id comes again, and sweeps files of delet
     $removed = app(\App\Modules\Attachments\AttachmentSweep::class)->sweep([$user->id], [$kept], time() + 7200);
     expect($removed)->toBe(2)->and(Storage::disk('attachments')->allFiles())->toBe([$kept]);
 });
+
+it('removes nothing when the list of users comes empty or wrong, and keeps recent folders', function () {
+    $sweep = app(\App\Modules\Attachments\AttachmentSweep::class);
+    $mine = (string) Str::uuid7();
+    $file = "{$mine}/".Str::uuid7();
+    Storage::disk('attachments')->put($file, 'kept');
+
+    expect($sweep->sweep([], [], time() + 7200))->toBe(0)
+        ->and($sweep->sweep([null], [], time() + 7200))->toBe(0)
+        ->and($sweep->sweep(['not-an-id'], [], time() + 7200))->toBe(0)
+        // Another user exists, this folder is unknown but was just written: the grace period keeps it.
+        ->and($sweep->sweep([(string) Str::uuid7()], [], time()))->toBe(0)
+        ->and(Storage::disk('attachments')->allFiles())->toBe([$file]);
+});
