@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Modules\Attachments\AttachmentSweep;
 use App\Modules\Finance\Recurrences\ExtendHorizon;
 use App\Support\Scheduling\RecurringTasks;
 use Illuminate\Support\Facades\Artisan;
@@ -26,6 +27,11 @@ class RecurringTaskServiceProvider extends ServiceProvider
     {
         $tasks->register('extend-recurrences', '20 3 * * *', function (): void {
             app(ExtendHorizon::class)();
+        });
+
+        // Files of deleted accounts and of interrupted uploads.
+        $tasks->register('sweep-attachments', '40 3 * * *', function (): void {
+            app(AttachmentSweep::class)();
         });
 
         // Failed jobs may hold SQL values: keep them for 7 days at most.

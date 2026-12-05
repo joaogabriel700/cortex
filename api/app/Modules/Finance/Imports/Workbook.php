@@ -16,10 +16,27 @@ class Workbook
     /** Uncompressed size of one part of the file. Stops a small file that unpacks into gigabytes. */
     private const MAX_PART = 20_000_000;
 
-    /** @return array{0: list<string>, 1: list<list<string>>, 2: bool} column names, lines and whether dates count from 1904 */
+    /** Most sheets read from one workbook. */
+    public const MAX_SHEETS = 20;
+
+    /** @return array{0: list<string>, 1: list<list<string>>, 2: bool} column names, lines and whether dates count from 1904, of the first sheet */
     public static function lines(string $bytes): array
     {
+        [$sheets, $from1904] = self::sheets($bytes, onlyFirst: true);
+
+        return [$sheets[0]['names'] ?? [], $sheets[0]['lines'] ?? [], $from1904];
+    }
+
+    /**
+     * Every sheet, in the order of the workbook: its name, the first line as column names and the
+     * other lines. Only stored values; formulas are never evaluated.
+     *
+     * @return array{0: list<array{name: string, names: list<string>, lines: list<list<string>>}>, 1: bool}
+     */
+    public static function sheets(string $bytes, bool $onlyFirst = false): array
+    {
         $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        $sheets = [];
 
         try {
             file_put_contents($path, $bytes);
@@ -31,9 +48,21 @@ class Workbook
 
             try {
                 $shared = self::sharedStrings(self::part($zip, 'xl/sharedStrings.xml', optional: true));
-                $rows = self::sheet(self::part($zip, self::firstSheet($zip)), $shared);
+                $book = self::part($zip, 'xl/workbook.xml');
                 // Old Mac workbooks count dates from 1904-01-01 instead of 1899-12-30.
-                $from1904 = preg_match('/<(?:\w+:)?workbookPr\b[^>]*\bdate1904="(?:1|true)"/', self::part($zip, 'xl/workbook.xml')) === 1;
+                $from1904 = preg_match('/<(?:\w+:)?workbookPr\b[^>]*\bdate1904="(?:1|true)"/', $book) === 1;
+
+                foreach (self::sheetParts($zip, $book) as [$name, $part]) {
+                    $rows = self::sheet(self::part($zip, $part), $shared);
+                    $rows = array_values(array_filter($rows, fn (array $row) => trim(implode('', $row)) !== ''));
+                    $width = $rows === [] ? 0 : max(array_map('count', $rows));
+                    $rows = array_map(fn (array $row) => array_map(fn (int $i) => trim($row[$i] ?? ''), range(0, max(0, $width - 1))), $rows);
+                    $sheets[] = ['name' => $name, 'names' => array_shift($rows) ?? [], 'lines' => $rows];
+
+                    if ($onlyFirst || count($sheets) >= self::MAX_SHEETS) {
+                        break;
+                    }
+                }
             } finally {
                 $zip->close();
             }
@@ -41,11 +70,7 @@ class Workbook
             @unlink($path);
         }
 
-        $rows = array_values(array_filter($rows, fn (array $row) => trim(implode('', $row)) !== ''));
-        $width = $rows === [] ? 0 : max(array_map('count', $rows));
-        $rows = array_map(fn (array $row) => array_map(fn (int $i) => trim($row[$i] ?? ''), range(0, max(0, $width - 1))), $rows);
-
-        return [array_shift($rows) ?? [], $rows, $from1904];
+        return [$sheets, $from1904];
     }
 
     private static function part(ZipArchive $zip, string $name, bool $optional = false): string
@@ -63,33 +88,49 @@ class Workbook
         return (string) $zip->getFromName($name);
     }
 
-    /** The first sheet in the order of the workbook, through its relationship. */
-    private static function firstSheet(ZipArchive $zip): string
+    /**
+     * Name and part of each sheet, through its relationship. Only parts inside the package.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    private static function sheetParts(ZipArchive $zip, string $book): array
     {
-        $workbook = self::reader(self::part($zip, 'xl/workbook.xml'));
-        $id = null;
+        $workbook = self::reader($book);
+        $ids = [];
 
         while ($workbook->read()) {
             if ($workbook->nodeType === XMLReader::ELEMENT && $workbook->localName === 'sheet') {
-                $id = $workbook->getAttributeNs('id', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships');
-                break;
+                $ids[] = [
+                    mb_substr((string) $workbook->getAttribute('name'), 0, 100),
+                    $workbook->getAttributeNs('id', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'),
+                ];
             }
         }
 
         $rels = self::reader(self::part($zip, 'xl/_rels/workbook.xml.rels', optional: true) ?: '<r/>');
+        $targets = [];
 
-        while ($id !== null && $rels->read()) {
-            if ($rels->nodeType === XMLReader::ELEMENT && $rels->localName === 'Relationship' && $rels->getAttribute('Id') === $id) {
+        while ($rels->read()) {
+            if ($rels->nodeType === XMLReader::ELEMENT && $rels->localName === 'Relationship') {
                 $target = ltrim((string) $rels->getAttribute('Target'), '/');
 
-                // Only a sheet inside the package.
                 if (preg_match('~^(xl/)?worksheets/[A-Za-z0-9_]+\.xml$~', $target) === 1) {
-                    return str_starts_with($target, 'xl/') ? $target : "xl/{$target}";
+                    $targets[(string) $rels->getAttribute('Id')] = str_starts_with($target, 'xl/') ? $target : "xl/{$target}";
                 }
             }
         }
 
-        return 'xl/worksheets/sheet1.xml';
+        $parts = [];
+
+        foreach ($ids as $index => [$name, $id]) {
+            $part = $targets[$id] ?? ($index === 0 ? 'xl/worksheets/sheet1.xml' : null);
+
+            if ($part !== null) {
+                $parts[] = [$name === '' ? 'Sheet'.($index + 1) : $name, $part];
+            }
+        }
+
+        return $parts ?: [['Sheet1', 'xl/worksheets/sheet1.xml']];
     }
 
     /** @return list<string> */

@@ -189,7 +189,8 @@
     "course_without_price": "Set the price of the course before planning it.",
     "unsupported_file": "Only PDF, image (PNG, JPEG, WebP, GIF) or HTML.",
     "file_type_mismatch": "The name extension does not match the file content.",
-    "too_many_attachments": "Limit of 20 files here."
+    "too_many_attachments": "Limit of 20 files here.",
+    "simulation_too_large": "The result is too large to simulate. Lower the amounts, rate or term."
   },
   "finance": {
     "sections": "Finance sections",
@@ -1123,5 +1124,40 @@
     "remove": "Remove {name}",
     "tooLarge": "File too large (up to 5 MB).",
     "hint": "PDF, image or HTML, up to 5 MB. HTML pages are only downloaded, never opened here."
+  },
+  "sheetImport": {
+    "title": "My spreadsheet",
+    "subtitle": "Your own workbook (.xlsx): sheets of investments, contributions and things to buy become products, contributions and goals. Only values are read; formulas never run. Importing again never duplicates.",
+    "file": "Spreadsheet file",
+    "tooLarge": "File too large (up to 1.4 MB).",
+    "kinds": {
+      "products": "Investment products",
+      "contributions": "Contributions and redemptions",
+      "wishes": "Want to buy (goals)",
+      "ignore": "Ignore this sheet"
+    },
+    "fields": {
+      "name": "Name",
+      "opening": "Opening balance",
+      "date": "Date",
+      "goal": "Goal",
+      "product": "Product",
+      "amount": "Amount",
+      "type": "Type (in/out)",
+      "price": "Price",
+      "link": "Link",
+      "priority": "Priority"
+    },
+    "missing": "Choose the column for: {fields}",
+    "investment_in": "contribution",
+    "investment_out": "redemption",
+    "errors": {
+      "name": "no name",
+      "amount": "amount not recognized",
+      "date": "date not recognized",
+      "product": "product not found"
+    },
+    "confirm": "Import {n} new",
+    "done": "Imported: {products} product(s), {contributions} contribution(s), {wishes} goal(s)"
   }
 }

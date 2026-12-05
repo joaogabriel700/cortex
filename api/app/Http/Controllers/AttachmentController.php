@@ -56,12 +56,13 @@ class AttachmentController extends Controller
         }
 
         $type = FileCheck::mediaType($bytes);
-        $key = "{$userId}/{$id}";
+        // A new key for every try: two requests with the same id never write or remove each other's file.
+        $key = "{$userId}/".Str::uuid7();
         $disk = Storage::disk('attachments');
         $disk->put($key, $bytes);
 
         try {
-            [$row] = $this->writer->create($userId, [
+            [$row, $created] = $this->writer->create($userId, [
                 'id' => $id, 'application_id' => $input['application_id'], 'concept_id' => $input['concept_id'],
                 'file_name' => FileCheck::name($input['file_name'], $type), 'media_type' => $type, 'size_bytes' => strlen($bytes),
                 'sha256' => hash('sha256', $bytes), 'storage_key' => $key,
@@ -71,7 +72,12 @@ class AttachmentController extends Controller
             throw $error;
         }
 
-        return $this->record($row, 201);
+        if (! $created) {
+            // The same id was stored meanwhile: keep that one, drop this copy.
+            $disk->delete($key);
+        }
+
+        return $this->record($row, $created ? 201 : 200);
     }
 
     public function download(Request $request, string $id): Response

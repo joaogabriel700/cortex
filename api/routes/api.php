@@ -115,6 +115,8 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::delete('/goals/{id}', [GoalController::class, 'destroy'])->whereUuid('id')->name('goals.destroy');
 
     Route::get('/imports', [ImportController::class, 'index'])->name('imports.index');
+    Route::post('/imports/sheet/inspect', [ImportController::class, 'inspectSheet'])->name('imports.sheet.inspect');
+    Route::post('/imports/sheet', [ImportController::class, 'storeSheet'])->name('imports.sheet.store');
     Route::post('/imports/inspect', [ImportController::class, 'inspect'])->name('imports.inspect');
     Route::post('/imports', [ImportController::class, 'store'])->name('imports.store');
     Route::delete('/imports/{id}', [ImportController::class, 'destroy'])->whereUuid('id')->name('imports.destroy');

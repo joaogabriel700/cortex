@@ -39,7 +39,7 @@
 
 		# Request body limits per route (API contract). Everything else gets 64 KiB.
 		@restore path /api/v1/backup/restore
-		@upload path /api/v1/imports /api/v1/imports/inspect
+		@upload path /api/v1/imports /api/v1/imports/inspect /api/v1/imports/sheet /api/v1/imports/sheet/inspect
 		@sync path /api/v1/sync/push
 		@confirm path_regexp ^/api/v1/imports/[^/]+/confirm$
 		@concept path /api/v1/concepts /api/v1/concepts/*

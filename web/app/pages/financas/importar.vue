@@ -249,5 +249,6 @@ const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
         </ul>
       </template>
     </template>
+    <FinanceSheetImport v-if="status === 'ready'" @done="load({ silent: true })" />
   </div>
 </template>

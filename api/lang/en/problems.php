@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'simulation_too_large' => 'The result is too large to simulate',
     'unsupported_file' => 'Only PDF, image (PNG, JPEG, WebP, GIF) or HTML files',
     'file_type_mismatch' => 'The file name does not match its content',
     'too_many_attachments' => 'Too many files here',
