@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'course_without_price' => 'This course has no price',
+    'course_already_planned' => 'This course is already in a plan',
     'link_plan_item_mismatch' => 'The record that fulfils the item must stay in the currency of the plan',
     'link_plan_item_twice' => 'This item is already fulfilled',
     'record_already_linked' => 'This record is already tied to another item or recurring entry',

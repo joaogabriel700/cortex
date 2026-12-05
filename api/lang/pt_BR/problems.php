@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'course_without_price' => 'Este curso não tem preço',
+    'course_already_planned' => 'Este curso já está no planejamento',
     'link_plan_item_mismatch' => 'O registro que cumpre o item precisa ficar na moeda do plano',
     'link_plan_item_twice' => 'Este item já foi cumprido',
     'record_already_linked' => 'Este lançamento já está ligado a outro item ou recorrente',

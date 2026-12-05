@@ -131,6 +131,7 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::post('/courses', [CourseController::class, 'store'])->name('courses.store');
     Route::put('/courses/{id}', [CourseController::class, 'update'])->whereUuid('id')->name('courses.update');
     Route::delete('/courses/{id}', [CourseController::class, 'destroy'])->whereUuid('id')->name('courses.destroy');
+    Route::post('/courses/{id}/plan', [CourseController::class, 'plan'])->whereUuid('id')->name('courses.plan');
     Route::get('/concepts', [ConceptController::class, 'index'])->name('concepts.index');
     Route::post('/concepts', [ConceptController::class, 'store'])->name('concepts.store');
     Route::put('/concepts/{id}', [ConceptController::class, 'update'])->whereUuid('id')->name('concepts.update');

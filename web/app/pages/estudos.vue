@@ -58,6 +58,24 @@ async function reviewed() {
 }
 
 const money = (cents: number) => formatMoney(cents, locale.value, 'BRL')
+// The price of a course goes to the plan of a month; the same item id makes a retry plan it once.
+const planning = shallowRef<Course | null>(null)
+const planOpen = computed({ get: () => !!planning.value, set: (value) => { if (!value) planning.value = null } })
+const planMonth = ref('')
+let planItem = uuidv7()
+const { show } = useToast()
+const { busy, failure, run } = useSubmit()
+function askPlan(course: Course) {
+  planMonth.value = todayIn(undefined).slice(0, 7)
+  planItem = uuidv7()
+  planning.value = course
+}
+const plan = () => run(async () => {
+  await api.request('POST', apiPath`/courses/${planning.value!.id}/plan`, { body: { month: `${planMonth.value}-01`, item_id: planItem } })
+  show(t('studies.planned', { month: planMonth.value }))
+  planning.value = null
+  await load({ silent: true })
+})
 const courseMeta = (course: Course) =>
   [t(`studies.stages.${course.stage}`), course.platform, course.area, course.price_cents === null ? '' : money(course.price_cents)].filter(Boolean).join(' · ')
 const conceptMeta = (concept: Concept) =>
@@ -83,7 +101,8 @@ const conceptMeta = (concept: Concept) =>
               <span v-if="course.priority === 1" class="badge badge-warning">{{ t('goals.priorities.1') }}</span>
               <a v-if="course.link && isWebLink(course.link)" :href="course.link" target="_blank" rel="noopener noreferrer" :aria-label="t('goals.openLink', { name: course.name })"><ExternalLink :size="14" aria-hidden="true" /></a>
             </div>
-            <div class="meta">{{ courseMeta(course) }}</div>
+            <div class="meta">{{ courseMeta(course) }}<template v-if="course.planned_month"> · {{ t('studies.inPlan', { month: course.planned_month.slice(0, 7) }) }}</template></div>
+            <UiButton v-if="course.price_cents && !course.planned_month && course.stage !== 'done'" variant="ghost" size="sm" :disabled="!online" @press="askPlan(course)">{{ t('studies.planPrice') }}</UiButton>
           </div>
           <div class="acts"><UiButton variant="ghost" size="sm" icon-only :label="t('common.editName', { name: course.name })" @press="courseEditor.open(course)"><Pencil aria-hidden="true" /></UiButton></div>
         </li>
@@ -110,5 +129,16 @@ const conceptMeta = (concept: Concept) =>
     <StudiesConceptView v-if="viewing && data" :key="viewing.id" :concept="viewing" :concepts="concepts" :courses="courses" :today="today" @reviewed="reviewed" @edit="edit" @open="(id) => (viewingId = id)" @close="viewingId = null" />
     <StudiesConceptForm v-if="editingConcept && data" :key="editingConcept.key" :record="editingConcept.record" :concepts="concepts" :courses="courses" @saved="saved" @close="conceptEditor.close()" />
     <StudiesCourseForm v-if="editingCourse && data" :key="editingCourse.key" :record="editingCourse.record" @saved="saved" @close="courseEditor.close()" />
+    <UiModal v-if="planning" v-model:open="planOpen" :title="t('studies.planPrice')">
+      <form class="form" novalidate @submit.prevent="plan">
+        <FinanceFormFailure :failure="failure" />
+        <p class="muted">{{ planning.name }} · {{ money(planning.price_cents ?? 0) }}</p>
+        <UiField v-model="planMonth" type="month" :label="t('studies.planMonth')" />
+        <div class="modal-foot">
+          <UiButton variant="ghost" @press="planning = null">{{ t('common.cancel') }}</UiButton>
+          <UiButton type="submit" variant="primary" :loading="busy" :disabled="!online || !planMonth">{{ t('common.save') }}</UiButton>
+        </div>
+      </form>
+    </UiModal>
   </div>
 </template>

@@ -19,6 +19,19 @@ class PlanItemWriter extends RecordWriter
         return 'monthly_plan_items';
     }
 
+    /** course_id is optional in the request: the plan screen does not send it and keeps it. */
+    public function create(string $userId, array $input): array
+    {
+        return parent::create($userId, $input + ['course_id' => null]);
+    }
+
+    public function update(string $userId, string $id, ?string $ifMatch, array $input): object
+    {
+        $current = $this->find($userId, $id);
+
+        return parent::update($userId, $id, $ifMatch, $input + ['course_id' => $current?->course_id]);
+    }
+
     protected function rules(?object $current): array
     {
         $uuid = Values::nullableUuid();
@@ -31,12 +44,13 @@ class PlanItemWriter extends RecordWriter
             'category_id' => $uuid,
             'investment_product_id' => $uuid,
             'sort_order' => Values::int32(),
+            'course_id' => $uuid,
         ];
     }
 
     protected function normalize(array $data): array
     {
-        foreach (['plan_id', 'category_id', 'investment_product_id'] as $field) {
+        foreach (['plan_id', 'category_id', 'investment_product_id', 'course_id'] as $field) {
             if (is_string($data[$field])) {
                 $data[$field] = strtolower($data[$field]);
             }
@@ -68,6 +82,18 @@ class PlanItemWriter extends RecordWriter
             || ($data['investment_product_id'] !== null
                 && ! $own('investment_products', $data['investment_product_id'])->where('currency', $plan->currency)->exists())) {
             throw new ProblemException('invalid_reference', 422);
+        }
+
+        if ($data['course_id'] !== null) {
+            if ($data['kind'] !== 'expense' || ! $own('courses', $data['course_id'])->where('currency', $plan->currency)->exists()) {
+                throw new ProblemException('invalid_reference', 422);
+            }
+
+            // One live item per course: planning it again would count its price twice.
+            if (DB::table('monthly_plan_items')->where('user_id', $userId)->where('course_id', $data['course_id'])
+                ->whereNull('deleted_at')->where('id', '<>', $id)->exists()) {
+                throw new ProblemException('course_already_planned', 409);
+            }
         }
     }
 
@@ -226,6 +252,7 @@ class PlanItemWriter extends RecordWriter
     public function toArray(object $row): array
     {
         return $this->syncColumns($row) + [
+            'course_id' => $row->course_id ?? null,
             'plan_id' => $row->plan_id,
             'kind' => $row->kind,
             'description' => $row->description,

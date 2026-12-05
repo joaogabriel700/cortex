@@ -184,7 +184,9 @@
     "link_plan_kind": "O tipo do lançamento não combina com o item.",
     "link_plan_currency": "Este registro cumpre um item do plano em outra moeda. Desvincule o item antes de trocar a conta.",
     "link_plan_product": "Este aporte cumpre um item planejado para outro investimento. Desvincule o item antes de trocar o produto.",
-    "link_plan_item_mismatch": "Este registro cumpre um item do plano: ele precisa ficar na moeda do plano. Desvincule o item antes de trocar."
+    "link_plan_item_mismatch": "Este registro cumpre um item do plano: ele precisa ficar na moeda do plano. Desvincule o item antes de trocar.",
+    "course_already_planned": "Este curso já está no planejamento de um mês.",
+    "course_without_price": "Informe o preço do curso antes de planejar."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -913,7 +915,11 @@
     "noConceptsTitle": "Nenhum conceito ainda",
     "noConceptsText": "Anote o que você está aprendendo.",
     "noCoursesTitle": "Nenhum curso ainda",
-    "noCoursesText": "Cadastre cursos que você faz ou quer fazer."
+    "noCoursesText": "Cadastre cursos que você faz ou quer fazer.",
+    "planPrice": "Planejar compra",
+    "planMonth": "Mês do planejamento",
+    "inPlan": "no planejamento de {month}",
+    "planned": "Preço no planejamento de {month}."
   },
   "career": {
     "subtitle": "Processos seletivos e conquistas do trabalho.",

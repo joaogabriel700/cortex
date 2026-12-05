@@ -184,7 +184,9 @@
     "link_plan_kind": "The type of the record does not match the item.",
     "link_plan_currency": "This record fulfils a plan item in another currency. Unlink the item before changing the account.",
     "link_plan_product": "This contribution fulfils an item planned for another investment. Unlink the item before changing the product.",
-    "link_plan_item_mismatch": "This record fulfils a plan item: it must stay in the currency of the plan. Unlink the item before changing it."
+    "link_plan_item_mismatch": "This record fulfils a plan item: it must stay in the currency of the plan. Unlink the item before changing it.",
+    "course_already_planned": "This course is already in the plan of a month.",
+    "course_without_price": "Set the price of the course before planning it."
   },
   "finance": {
     "sections": "Finance sections",
@@ -913,7 +915,11 @@
     "noConceptsTitle": "No concepts yet",
     "noConceptsText": "Write down what you are learning.",
     "noCoursesTitle": "No courses yet",
-    "noCoursesText": "Add courses you take or want to take."
+    "noCoursesText": "Add courses you take or want to take.",
+    "planPrice": "Plan the purchase",
+    "planMonth": "Month of the plan",
+    "inPlan": "planned for {month}",
+    "planned": "Price planned for {month}."
   },
   "career": {
     "subtitle": "Selection processes and achievements at work.",
