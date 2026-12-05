@@ -21,6 +21,9 @@ class Compound
 
     public const MAX_MONTHS = 600;
 
+    /** Largest balance a simulation may reach (a quadrillion in money); beyond it the answer is 422. */
+    public const MAX_BALANCE = 100_000_000_000_000_000;
+
     /** Months of real history used for the monthly contribution of a goal. */
     private const HISTORY = 3;
 
@@ -39,7 +42,14 @@ class Compound
         $whole = intdiv($balance, self::SCALE);
         $rest = $balance % self::SCALE;
 
-        return $balance + $whole * $rate + intdiv($rest * $rate + intdiv(self::SCALE, 2), self::SCALE) + $monthly;
+        // Checked before multiplying: PHP would turn an overflow into an inexact float.
+        if ($rate > 0 && $whole > intdiv(self::MAX_BALANCE, $rate)) {
+            throw new ProblemException('simulation_too_large', 422);
+        }
+
+        $next = $balance + $whole * $rate + intdiv($rest * $rate + intdiv(self::SCALE, 2), self::SCALE) + $monthly;
+
+        return $next <= self::MAX_BALANCE ? $next : throw new ProblemException('simulation_too_large', 422);
     }
 
     /** @return array<string, mixed> */

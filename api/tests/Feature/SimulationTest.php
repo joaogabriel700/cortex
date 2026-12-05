@@ -53,3 +53,10 @@ it('estimates when a goal is reached from what is saved and the real pace, only 
     [$intruder, $other] = owner($this);
     $other->get("/api/v1/goals/{$goal['id']}/projection")->assertNotFound();
 });
+
+it('answers 422, never 500, when a simulation grows beyond what it can count', function () {
+    [$user, $browser] = owner($this);
+    $browser->post('/api/v1/simulations/compound', ['initial_cents' => 100_000_000_000_000, 'monthly_cents' => 100_000_000_000_000,
+        'annual_rate_bp' => 10000, 'months' => 600, 'target_cents' => null], as_($user))
+        ->assertUnprocessable()->assertJsonPath('code', 'simulation_too_large');
+});

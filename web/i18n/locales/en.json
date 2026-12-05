@@ -189,7 +189,8 @@
     "course_without_price": "Set the price of the course before planning it.",
     "unsupported_file": "Only PDF, image (PNG, JPEG, WebP, GIF) or HTML.",
     "file_type_mismatch": "The name extension does not match the file content.",
-    "too_many_attachments": "Limit of 20 files here."
+    "too_many_attachments": "Limit of 20 files here.",
+    "simulation_too_large": "The result is too large to simulate. Lower the amounts, rate or term."
   },
   "finance": {
     "sections": "Finance sections",

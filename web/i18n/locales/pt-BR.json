@@ -189,7 +189,8 @@
     "course_without_price": "Informe o preço do curso antes de planejar.",
     "unsupported_file": "Só PDF, imagem (PNG, JPEG, WebP, GIF) ou HTML.",
     "file_type_mismatch": "A extensão do nome não combina com o conteúdo do arquivo.",
-    "too_many_attachments": "Limite de 20 arquivos aqui."
+    "too_many_attachments": "Limite de 20 arquivos aqui.",
+    "simulation_too_large": "O resultado fica grande demais para simular. Reduza valores, taxa ou prazo."
   },
   "finance": {
     "sections": "Seções de Finanças",

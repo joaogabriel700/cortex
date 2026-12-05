@@ -25,7 +25,7 @@ html[data-motion="full"]:not([data-lite="true"]) main .entity-list > li:nth-chil
 /* Bars grow from zero, and follow a new value */
 @keyframes grow { from { transform: scaleX(0); } }
 .bar i { transform-origin: left center; transition: width var(--d-slow) var(--ease-out); }
-html:not([data-motion="off"]) .bar i { animation: grow var(--d-scene) var(--ease-out) both; }
+html[data-motion="full"]:not([data-lite="true"]) .bar i { animation: grow var(--d-scene) var(--ease-out) both; }
 
 /* Press feedback */
 html[data-motion="full"] .entity:active, html[data-motion="full"] .chip:active, html[data-motion="full"] .kcard:active { transform: scale(.98); }
