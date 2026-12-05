@@ -185,3 +185,34 @@ it('opens the item again when its record leaves the month, and refuses another c
     $browser->put("/api/v1/card-purchases/{$purchase['id']}", $edit, as_($user, ['If-Match' => $etag]))->assertOk()->assertJsonPath('data.plan_item_id', null);
     expect($summary()['expense_planned_cents'])->toBe(36000);
 });
+
+it('plans the price of a course once, and paying it does not count twice', function () {
+    [$user, $browser] = owner($this);
+    $account = newAccount($browser, $user, ['opening_balance_cents' => 100000, 'opening_date' => '2026-01-01']);
+    $course = ['id' => (string) Str::uuid7(), 'name' => 'Curso de Rust', 'area' => null, 'platform' => null, 'link' => null,
+        'price_cents' => 29990, 'currency' => 'BRL', 'priority' => 2, 'stage' => 'wishlist'];
+    $browser->post('/api/v1/courses', $course, as_($user))->assertCreated();
+    $body = ['month' => '2026-03-01', 'item_id' => (string) Str::uuid7()];
+    $url = "/api/v1/courses/{$course['id']}/plan";
+
+    [$intruder, $other] = owner($this);
+    $other->post($url, $body, as_($intruder))->assertNotFound();
+    $item = $browser->post($url, $body, as_($user))->assertCreated()->json('data');
+    $browser->post($url, $body, as_($user))->assertOk();
+    $browser->post($url, ['item_id' => (string) Str::uuid7()] + $body, as_($user))->assertStatus(409)->assertJsonPath('code', 'course_already_planned');
+    expect($item)->toMatchArray(['kind' => 'expense', 'amount_cents' => 29990, 'course_id' => $course['id'], 'description' => 'Curso de Rust'])
+        ->and(collect($browser->get('/api/v1/courses')->json('data'))->firstWhere('id', $course['id'])['planned_month'])->toBe('2026-03-01');
+    $planned = fn () => $browser->get('/api/v1/monthly-plans/2026-03')->json('data.summary.expense_planned_cents');
+    expect($planned())->toBe(29990);
+
+    // Paid in March and linked to the planned item: still 299,90 planned, once.
+    $paid = newTx($browser, $user, $account, ['amount_cents' => 29990, 'occurred_on' => '2026-03-05', 'description' => 'Rust']);
+    $found = $browser->get("/api/v1/monthly-plan-items/{$item['id']}/candidates")->assertOk()->json('data');
+    $browser->put("/api/v1/monthly-plan-items/{$item['id']}/fulfilment", array_intersect_key($found[0], array_flip(['record_type', 'record_id', 'record_sync_version'])), as_($user))->assertOk();
+    expect($planned())->toBe(29990)
+        ->and($other->get('/api/v1/monthly-plans/2026-03')->json('data.items'))->toBe([]);
+
+    $free = ['id' => (string) Str::uuid7(), 'price_cents' => null] + $course;
+    $browser->post('/api/v1/courses', $free, as_($user))->assertCreated();
+    $browser->post("/api/v1/courses/{$free['id']}/plan", ['item_id' => (string) Str::uuid7()] + $body, as_($user))->assertUnprocessable()->assertJsonPath('code', 'course_without_price');
+});

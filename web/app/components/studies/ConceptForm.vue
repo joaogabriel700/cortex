@@ -105,6 +105,7 @@ function remove() {
       </div>
       <span v-if="message('cards')" class="neg" role="alert">{{ message('cards') }}</span>
       <UiButton v-if="form.cards.length < 30" variant="secondary" size="sm" @press="form.cards.push({ question: '', answer: '' })"><Plus aria-hidden="true" />{{ t('studies.addCard') }}</UiButton>
+      <AppAttachments v-if="record" :concept-id="record.id" />
       <div class="modal-foot">
         <UiButton v-if="record" variant="danger" class="left" :disabled="busy || !online" @press="remove">{{ t(removing ? 'recurrences.deleteAgain' : 'common.delete') }}</UiButton>
         <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>

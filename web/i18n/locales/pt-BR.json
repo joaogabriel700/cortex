@@ -184,7 +184,12 @@
     "link_plan_kind": "O tipo do lançamento não combina com o item.",
     "link_plan_currency": "Este registro cumpre um item do plano em outra moeda. Desvincule o item antes de trocar a conta.",
     "link_plan_product": "Este aporte cumpre um item planejado para outro investimento. Desvincule o item antes de trocar o produto.",
-    "link_plan_item_mismatch": "Este registro cumpre um item do plano: ele precisa ficar na moeda do plano. Desvincule o item antes de trocar."
+    "link_plan_item_mismatch": "Este registro cumpre um item do plano: ele precisa ficar na moeda do plano. Desvincule o item antes de trocar.",
+    "course_already_planned": "Este curso já está no planejamento de um mês.",
+    "course_without_price": "Informe o preço do curso antes de planejar.",
+    "unsupported_file": "Só PDF, imagem (PNG, JPEG, WebP, GIF) ou HTML.",
+    "file_type_mismatch": "A extensão do nome não combina com o conteúdo do arquivo.",
+    "too_many_attachments": "Limite de 20 arquivos aqui."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -196,7 +201,8 @@
     "cards": "Cartões",
     "investments": "Investimentos",
     "goals": "Objetivos",
-    "imports": "Importar"
+    "imports": "Importar",
+    "simulator": "Simulador"
   },
   "kinds": {
     "income": "Receita",
@@ -912,7 +918,11 @@
     "noConceptsTitle": "Nenhum conceito ainda",
     "noConceptsText": "Anote o que você está aprendendo.",
     "noCoursesTitle": "Nenhum curso ainda",
-    "noCoursesText": "Cadastre cursos que você faz ou quer fazer."
+    "noCoursesText": "Cadastre cursos que você faz ou quer fazer.",
+    "planPrice": "Planejar compra",
+    "planMonth": "Mês do planejamento",
+    "inPlan": "no planejamento de {month}",
+    "planned": "Preço no planejamento de {month}."
   },
   "career": {
     "subtitle": "Processos seletivos e conquistas do trabalho.",
@@ -1084,5 +1094,34 @@
     "newTransaction": "Novo lançamento",
     "newTask": "Nova tarefa",
     "newIdea": "Nova ideia"
+  },
+  "simulator": {
+    "subtitle": "Juros compostos em centavos. Livre, ou ligado a uma meta usando o saldo e o ritmo dos últimos 3 meses.",
+    "free": "Simulação livre",
+    "goal": "Meta",
+    "initial": "Valor inicial",
+    "monthly": "Aporte por mês",
+    "monthlyHint": "Em branco: usa o ritmo real dos últimos 3 meses.",
+    "rate": "Taxa ao ano (%)",
+    "months": "Prazo (meses, até 600)",
+    "run": "Simular",
+    "final": "Valor no fim",
+    "interest": "Juros ganhos",
+    "contributed": "Total aportado: {amount}",
+    "pace": "Guardado {saved} de {target}, com {monthly} por mês.",
+    "realPace": "Ritmo real: {amount}/mês.",
+    "reachIn": "Chega na meta em {time}.",
+    "notReached": "Nesse ritmo a meta não é alcançada em 50 anos.",
+    "duration": "{years} a e {months} m"
+  },
+  "attachments": {
+    "title": "Arquivos",
+    "none": "Nenhum arquivo.",
+    "add": "Adicionar arquivo",
+    "get": "Baixar",
+    "download": "Baixar {name}",
+    "remove": "Remover {name}",
+    "tooLarge": "Arquivo grande demais (até 5 MB).",
+    "hint": "PDF, imagem ou HTML, até 5 MB. Páginas HTML só são baixadas, nunca abertas aqui."
   }
 }

@@ -21,6 +21,9 @@ class LimitApiBody
     /** The two routes that receive a statement file; the web server has the same limit. */
     public const MAX_IMPORT_BYTES = 6 * 1024 * 1024;
 
+    /** An attachment of 5 MiB in base64, with its JSON; the web server has the same limit. */
+    public const MAX_ATTACHMENT_BYTES = 7 * 1024 * 1024;
+
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->is('api/v1/*') || $request->isMethodSafe()) {
@@ -29,6 +32,7 @@ class LimitApiBody
 
         $max = match (true) {
             $request->is('api/v1/imports', 'api/v1/imports/inspect') => self::MAX_IMPORT_BYTES,
+            $request->is('api/v1/attachments') => self::MAX_ATTACHMENT_BYTES,
             $request->is('api/v1/concepts', 'api/v1/concepts/*') => self::MAX_CONCEPT_BYTES,
             default => self::MAX_BYTES,
         };

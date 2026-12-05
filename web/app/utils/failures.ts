@@ -45,7 +45,7 @@ export function describeFailure(error: unknown): Failure {
 
     return failure('fields', 'validation', fields)
   }
-  if (['invalid_reference', 'write_rejected', 'identity_field_immutable', 'occurrence_already_confirmed', 'occurrence_skipped', 'has_live_children', 'goal_source_taken', 'card_has_history', 'nothing_to_anticipate', 'link_plan_item_twice', 'record_already_linked', 'link_plan_kind', 'link_plan_currency', 'link_plan_product', 'link_plan_item_mismatch', 'paid_invoice_change'].includes(error.code)) {
+  if (['invalid_reference', 'write_rejected', 'identity_field_immutable', 'occurrence_already_confirmed', 'occurrence_skipped', 'has_live_children', 'goal_source_taken', 'card_has_history', 'nothing_to_anticipate', 'link_plan_item_twice', 'record_already_linked', 'link_plan_kind', 'link_plan_currency', 'link_plan_product', 'link_plan_item_mismatch', 'course_already_planned', 'course_without_price', 'unsupported_file', 'file_type_mismatch', 'too_many_attachments', 'paid_invoice_change'].includes(error.code)) {
     return failure('refused', error.code)
   }
 

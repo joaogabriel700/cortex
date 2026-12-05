@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'unsupported_file' => 'Só arquivos PDF, imagem (PNG, JPEG, WebP, GIF) ou HTML',
+    'file_type_mismatch' => 'O nome do arquivo não combina com o conteúdo',
+    'too_many_attachments' => 'Arquivos demais aqui',
+    'course_without_price' => 'Este curso não tem preço',
+    'course_already_planned' => 'Este curso já está no planejamento',
     'link_plan_item_mismatch' => 'O registro que cumpre o item precisa ficar na moeda do plano',
     'link_plan_item_twice' => 'Este item já foi cumprido',
     'record_already_linked' => 'Este lançamento já está ligado a outro item ou recorrente',
@@ -37,6 +42,7 @@ return [
     'invalid_credentials' => 'E-mail ou senha incorretos',
     'method_not_allowed' => 'Método não permitido',
     'not_found' => 'Não encontrado',
+    'goal_without_money' => 'Esta meta não tem valor a alcançar',
     'payload_too_large' => 'Conteúdo grande demais',
     'temporarily_unavailable' => 'Serviço indisponível no momento. Tente de novo',
     'too_many_requests' => 'Muitas tentativas. Aguarde um pouco',

@@ -184,7 +184,12 @@
     "link_plan_kind": "The type of the record does not match the item.",
     "link_plan_currency": "This record fulfils a plan item in another currency. Unlink the item before changing the account.",
     "link_plan_product": "This contribution fulfils an item planned for another investment. Unlink the item before changing the product.",
-    "link_plan_item_mismatch": "This record fulfils a plan item: it must stay in the currency of the plan. Unlink the item before changing it."
+    "link_plan_item_mismatch": "This record fulfils a plan item: it must stay in the currency of the plan. Unlink the item before changing it.",
+    "course_already_planned": "This course is already in the plan of a month.",
+    "course_without_price": "Set the price of the course before planning it.",
+    "unsupported_file": "Only PDF, image (PNG, JPEG, WebP, GIF) or HTML.",
+    "file_type_mismatch": "The name extension does not match the file content.",
+    "too_many_attachments": "Limit of 20 files here."
   },
   "finance": {
     "sections": "Finance sections",
@@ -196,7 +201,8 @@
     "cards": "Cards",
     "investments": "Investments",
     "goals": "Goals",
-    "imports": "Import"
+    "imports": "Import",
+    "simulator": "Simulator"
   },
   "kinds": {
     "income": "Income",
@@ -912,7 +918,11 @@
     "noConceptsTitle": "No concepts yet",
     "noConceptsText": "Write down what you are learning.",
     "noCoursesTitle": "No courses yet",
-    "noCoursesText": "Add courses you take or want to take."
+    "noCoursesText": "Add courses you take or want to take.",
+    "planPrice": "Plan the purchase",
+    "planMonth": "Month of the plan",
+    "inPlan": "planned for {month}",
+    "planned": "Price planned for {month}."
   },
   "career": {
     "subtitle": "Selection processes and achievements at work.",
@@ -1084,5 +1094,34 @@
     "newTransaction": "New transaction",
     "newTask": "New task",
     "newIdea": "New idea"
+  },
+  "simulator": {
+    "subtitle": "Compound interest in cents. Free, or for a goal using its balance and the pace of the last 3 months.",
+    "free": "Free simulation",
+    "goal": "Goal",
+    "initial": "Initial amount",
+    "monthly": "Monthly contribution",
+    "monthlyHint": "Empty: uses the real pace of the last 3 months.",
+    "rate": "Yearly rate (%)",
+    "months": "Term (months, up to 600)",
+    "run": "Simulate",
+    "final": "Final amount",
+    "interest": "Interest earned",
+    "contributed": "Total contributed: {amount}",
+    "pace": "Saved {saved} of {target}, with {monthly} a month.",
+    "realPace": "Real pace: {amount}/month.",
+    "reachIn": "Reaches the goal in {time}.",
+    "notReached": "At this pace the goal is not reached in 50 years.",
+    "duration": "{years} y {months} m"
+  },
+  "attachments": {
+    "title": "Files",
+    "none": "No files.",
+    "add": "Add a file",
+    "get": "Download",
+    "download": "Download {name}",
+    "remove": "Remove {name}",
+    "tooLarge": "File too large (up to 5 MB).",
+    "hint": "PDF, image or HTML, up to 5 MB. HTML pages are only downloaded, never opened here."
   }
 }

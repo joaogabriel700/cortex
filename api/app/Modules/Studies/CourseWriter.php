@@ -6,7 +6,7 @@ use App\Modules\Finance\Support\RecordWriter;
 use App\Modules\Finance\Support\Values;
 use Illuminate\Support\Facades\DB;
 
-/** Courses (decision 10). Their price does not enter the financial plan yet. */
+/** Courses (decision 10). Their price enters the plan of a month through CoursePlanner. */
 class CourseWriter extends RecordWriter
 {
     protected function table(): string
@@ -45,6 +45,9 @@ class CourseWriter extends RecordWriter
             'name' => $row->name, 'area' => $row->area, 'platform' => $row->platform, 'link' => $row->link,
             'price_cents' => $row->price_cents === null ? null : (int) $row->price_cents,
             'currency' => $row->currency, 'priority' => (int) $row->priority, 'stage' => $row->stage,
+            // The month whose plan has the price, if any.
+            'planned_month' => DB::table('monthly_plan_items as i')->join('monthly_plans as p', fn ($join) => $join->on('p.id', 'i.plan_id')->on('p.user_id', 'i.user_id'))
+                ->where('i.user_id', $row->user_id)->where('i.course_id', $row->id)->whereNull('i.deleted_at')->value('p.month'),
         ];
     }
 }

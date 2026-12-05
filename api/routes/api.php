@@ -14,7 +14,9 @@ use App\Http\Controllers\Finance\CardController;
 use App\Http\Controllers\Finance\CardInvoiceController;
 use App\Http\Controllers\Finance\CardPurchaseController;
 use App\Http\Controllers\Finance\CategoryController;
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Finance\GoalController;
+use App\Http\Controllers\Finance\SimulationController;
 use App\Http\Controllers\Finance\IdentityController;
 use App\Http\Controllers\Finance\ImportController;
 use App\Http\Controllers\Finance\InvestmentController;
@@ -130,6 +132,7 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::post('/courses', [CourseController::class, 'store'])->name('courses.store');
     Route::put('/courses/{id}', [CourseController::class, 'update'])->whereUuid('id')->name('courses.update');
     Route::delete('/courses/{id}', [CourseController::class, 'destroy'])->whereUuid('id')->name('courses.destroy');
+    Route::post('/courses/{id}/plan', [CourseController::class, 'plan'])->whereUuid('id')->name('courses.plan');
     Route::get('/concepts', [ConceptController::class, 'index'])->name('concepts.index');
     Route::post('/concepts', [ConceptController::class, 'store'])->name('concepts.store');
     Route::put('/concepts/{id}', [ConceptController::class, 'update'])->whereUuid('id')->name('concepts.update');
@@ -162,4 +165,10 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::get('/monthly-plan-items/{id}/candidates', [PlanController::class, 'candidates'])->whereUuid('id')->name('plan-items.candidates');
     Route::put('/monthly-plan-items/{id}/fulfilment', [PlanController::class, 'link'])->whereUuid('id')->name('plan-items.link');
     Route::delete('/monthly-plan-items/{id}/fulfilment', [PlanController::class, 'unlink'])->whereUuid('id')->name('plan-items.unlink');
+    Route::post('/simulations/compound', [SimulationController::class, 'compound'])->name('simulations.compound');
+    Route::get('/goals/{id}/projection', [SimulationController::class, 'goal'])->whereUuid('id')->name('goals.projection');
+    Route::get('/attachments', [AttachmentController::class, 'index'])->name('attachments.index');
+    Route::post('/attachments', [AttachmentController::class, 'store'])->name('attachments.store');
+    Route::get('/attachments/{id}/file', [AttachmentController::class, 'download'])->whereUuid('id')->name('attachments.download');
+    Route::delete('/attachments/{id}', [AttachmentController::class, 'destroy'])->whereUuid('id')->name('attachments.destroy');
 });

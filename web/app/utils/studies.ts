@@ -15,7 +15,7 @@ export interface CourseFields {
   priority: number
   stage: Stage
 }
-export type Course = Synced & CourseFields
+export type Course = Synced & CourseFields & { planned_month?: string | null }
 
 export interface Flashcard {
   question: string
