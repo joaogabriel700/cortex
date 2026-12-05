@@ -186,7 +186,10 @@
     "link_plan_product": "Este aporte cumpre um item planejado para outro investimento. Desvincule o item antes de trocar o produto.",
     "link_plan_item_mismatch": "Este registro cumpre um item do plano: ele precisa ficar na moeda do plano. Desvincule o item antes de trocar.",
     "course_already_planned": "Este curso já está no planejamento de um mês.",
-    "course_without_price": "Informe o preço do curso antes de planejar."
+    "course_without_price": "Informe o preço do curso antes de planejar.",
+    "unsupported_file": "Só PDF, imagem (PNG, JPEG, WebP, GIF) ou HTML.",
+    "file_type_mismatch": "A extensão do nome não combina com o conteúdo do arquivo.",
+    "too_many_attachments": "Limite de 20 arquivos aqui."
   },
   "finance": {
     "sections": "Seções de Finanças",
@@ -1110,5 +1113,15 @@
     "reachIn": "Chega na meta em {time}.",
     "notReached": "Nesse ritmo a meta não é alcançada em 50 anos.",
     "duration": "{years} a e {months} m"
+  },
+  "attachments": {
+    "title": "Arquivos",
+    "none": "Nenhum arquivo.",
+    "add": "Adicionar arquivo",
+    "get": "Baixar",
+    "download": "Baixar {name}",
+    "remove": "Remover {name}",
+    "tooLarge": "Arquivo grande demais (até 5 MB).",
+    "hint": "PDF, imagem ou HTML, até 5 MB. Páginas HTML só são baixadas, nunca abertas aqui."
   }
 }

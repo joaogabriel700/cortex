@@ -94,6 +94,7 @@ function remove() {
         <UiField v-model="form.resume_link" :label="t('career.resumeLink')" type="url" maxlength="500" :error="message('resume_link')" />
       </div>
       <UiTextarea v-model="form.notes" :label="t('statement.notes')" maxlength="5000" />
+      <AppAttachments v-if="record" :application-id="record.id" />
       <div class="modal-foot">
         <UiButton v-if="record" variant="danger" class="left" :disabled="busy || !online" @press="remove">{{ t(removing ? 'recurrences.deleteAgain' : 'common.delete') }}</UiButton>
         <UiButton variant="ghost" :disabled="busy" @press="open = false">{{ t('common.cancel') }}</UiButton>

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'unsupported_file' => 'Only PDF, image (PNG, JPEG, WebP, GIF) or HTML files',
+    'file_type_mismatch' => 'The file name does not match its content',
+    'too_many_attachments' => 'Too many files here',
     'course_without_price' => 'This course has no price',
     'course_already_planned' => 'This course is already in a plan',
     'link_plan_item_mismatch' => 'The record that fulfils the item must stay in the currency of the plan',

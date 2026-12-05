@@ -51,6 +51,8 @@ function fullGraph(string $u): array
     $ids['job_applications'] = row('job_applications', $u, ['company' => 'Co']);
     $ids['achievements'] = row('achievements', $u, ['title' => 'A', 'happened_on' => '2026-02-01']);
     $ids['ideas'] = row('ideas', $u, ['content' => 'Idea']);
+    $ids['attachments'] = row('attachments', $u, ['application_id' => $ids['job_applications'], 'file_name' => 'cv.pdf',
+        'media_type' => 'application/pdf', 'size_bytes' => 10, 'sha256' => str_repeat('a', 64), 'storage_key' => $u.'/'.uid7()]);
     $ids['notification_preferences'] = row('notification_preferences', $u, ['id' => $u]);
     $ids['task_checks'] = row('task_checks', $u, ['task_id' => $ids['tasks'], 'done_on' => '2026-02-01']);
 

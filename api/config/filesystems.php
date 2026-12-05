@@ -30,6 +30,15 @@ return [
 
     'disks' => [
 
+        // Files of applications and concepts: private, inside the app_files volume, never served directly.
+        'attachments' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/attachments'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

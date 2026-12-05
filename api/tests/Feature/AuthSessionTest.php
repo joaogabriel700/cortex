@@ -321,6 +321,7 @@ it('exposes only the routes built so far', function () {
         'DELETE api/v1/cards/{id}', 'PUT api/v1/card-invoices/{id}', 'PUT api/v1/card-purchases/{id}',
         'DELETE api/v1/budgets/{id}', 'GET api/v1/budgets', 'GET api/v1/finance/months/{month}', 'POST api/v1/budgets/copy',
         'PUT api/v1/budgets/{id}',
+        'GET api/v1/attachments', 'POST api/v1/attachments', 'GET api/v1/attachments/{id}/file', 'DELETE api/v1/attachments/{id}',
         'POST api/v1/courses/{id}/plan',
         'POST api/v1/simulations/compound', 'GET api/v1/goals/{id}/projection',
         'GET api/v1/monthly-plan-items/{id}/candidates', 'PUT api/v1/monthly-plan-items/{id}/fulfilment', 'DELETE api/v1/monthly-plan-items/{id}/fulfilment',

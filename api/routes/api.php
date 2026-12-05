@@ -14,6 +14,7 @@ use App\Http\Controllers\Finance\CardController;
 use App\Http\Controllers\Finance\CardInvoiceController;
 use App\Http\Controllers\Finance\CardPurchaseController;
 use App\Http\Controllers\Finance\CategoryController;
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Finance\GoalController;
 use App\Http\Controllers\Finance\SimulationController;
 use App\Http\Controllers\Finance\IdentityController;
@@ -166,4 +167,8 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::delete('/monthly-plan-items/{id}/fulfilment', [PlanController::class, 'unlink'])->whereUuid('id')->name('plan-items.unlink');
     Route::post('/simulations/compound', [SimulationController::class, 'compound'])->name('simulations.compound');
     Route::get('/goals/{id}/projection', [SimulationController::class, 'goal'])->whereUuid('id')->name('goals.projection');
+    Route::get('/attachments', [AttachmentController::class, 'index'])->name('attachments.index');
+    Route::post('/attachments', [AttachmentController::class, 'store'])->name('attachments.store');
+    Route::get('/attachments/{id}/file', [AttachmentController::class, 'download'])->whereUuid('id')->name('attachments.download');
+    Route::delete('/attachments/{id}', [AttachmentController::class, 'destroy'])->whereUuid('id')->name('attachments.destroy');
 });

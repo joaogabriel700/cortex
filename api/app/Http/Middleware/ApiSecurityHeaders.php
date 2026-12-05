@@ -26,6 +26,11 @@ class ApiSecurityHeaders
 
         if ($request->is('api', 'api/*', 'sanctum/*', 'up')) {
             foreach (self::HEADERS as $name => $value) {
+                // A download that set a stricter policy (attachments: sandbox) keeps it.
+                if ($name === 'Content-Security-Policy' && str_contains((string) $response->headers->get($name), 'sandbox')) {
+                    continue;
+                }
+
                 $response->headers->set($name, $value);
             }
         }
