@@ -1,0 +1,32 @@
+/*
+ * Effects of decision 30, only CSS and one small counter: full motion moves and staggers,
+ * reduced motion only fades, "off" stops everything (tokens.css). A light device (data-lite)
+ * keeps fades and skips the movement.
+ */
+
+/* Between screens */
+.page-enter-active, .page-leave-active { transition: opacity var(--d-base) var(--ease-out), transform var(--d-base) var(--ease-out); }
+.page-enter-from, .page-leave-to { opacity: 0; }
+html[data-motion="full"]:not([data-lite="true"]) .page-enter-from { transform: translateY(8px); }
+html[data-motion="full"]:not([data-lite="true"]) .page-leave-to { transform: translateY(-4px); }
+html[data-motion="off"] .page-enter-active, html[data-motion="off"] .page-leave-active { transition: none; }
+
+/* Cards and lists come in one after the other */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade { from { opacity: 0; } }
+html[data-motion="full"]:not([data-lite="true"]) main .card,
+html[data-motion="full"]:not([data-lite="true"]) main .entity-list > li { animation: rise var(--d-slow) var(--ease-out) both; }
+html[data-motion="reduced"] main .card, html[data-lite="true"]:not([data-motion="off"]) main .card { animation: fade var(--d-base) var(--ease-out) both; }
+html[data-motion="full"]:not([data-lite="true"]) main .entity-list > li:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+html[data-motion="full"]:not([data-lite="true"]) main .entity-list > li:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+html[data-motion="full"]:not([data-lite="true"]) main .entity-list > li:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+html[data-motion="full"]:not([data-lite="true"]) main .entity-list > li:nth-child(n+5) { animation-delay: calc(var(--stagger) * 4); }
+
+/* Bars grow from zero, and follow a new value */
+@keyframes grow { from { transform: scaleX(0); } }
+.bar i { transform-origin: left center; transition: width var(--d-slow) var(--ease-out); }
+html:not([data-motion="off"]) .bar i { animation: grow var(--d-scene) var(--ease-out) both; }
+
+/* Press feedback */
+html[data-motion="full"] .entity:active, html[data-motion="full"] .chip:active, html[data-motion="full"] .kcard:active { transform: scale(.98); }
+.entity, .chip { transition: transform var(--d-fast) var(--ease-out), background var(--d-fast); }

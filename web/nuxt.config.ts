@@ -8,9 +8,11 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   ssr: false,
   modules: ['@nuxtjs/i18n', '@vite-pwa/nuxt'],
-  css: ['fonts', 'tokens', 'base', 'shell', 'components', 'crud', 'app', 'responsive'].map((name) => `~/assets/css/${name}.css`),
+  css: ['fonts', 'tokens', 'base', 'shell', 'components', 'crud', 'app', 'motion', 'responsive'].map((name) => `~/assets/css/${name}.css`),
 
   app: {
+    // Short and CSS only (motion.css); "off" in Preferences removes it.
+    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       title: 'Cortex',
       meta: [

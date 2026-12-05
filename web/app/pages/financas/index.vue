@@ -92,7 +92,7 @@ async function copyPrevious() {
         <div class="two">
           <div v-for="kind in (['expense', 'income'] as const)" :key="kind">
             <span class="t-eyebrow">{{ t(`kindsPlural.${kind}`) }}</span>
-            <div class="num total-value">{{ money(data.view.totals[`${kind}_actual_cents`]) }}</div>
+            <div class="num total-value"><UiCountUp :cents="data.view.totals[`${kind}_actual_cents`]" currency="BRL" /></div>
             <small class="muted">{{ t('planning.ofPlanned', { amount: money(data.view.totals[`${kind}_planned_cents`]) }) }}</small>
           </div>
         </div>
