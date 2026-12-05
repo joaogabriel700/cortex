@@ -37,6 +37,7 @@ return [
     'invalid_credentials' => 'Wrong e-mail or password',
     'method_not_allowed' => 'Method not allowed',
     'not_found' => 'Not found',
+    'goal_without_money' => 'This goal has no amount to reach',
     'payload_too_large' => 'Request too large',
     'temporarily_unavailable' => 'Temporarily unavailable. Try again',
     'too_many_requests' => 'Too many attempts. Wait a moment',

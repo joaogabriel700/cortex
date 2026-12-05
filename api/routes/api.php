@@ -15,6 +15,7 @@ use App\Http\Controllers\Finance\CardInvoiceController;
 use App\Http\Controllers\Finance\CardPurchaseController;
 use App\Http\Controllers\Finance\CategoryController;
 use App\Http\Controllers\Finance\GoalController;
+use App\Http\Controllers\Finance\SimulationController;
 use App\Http\Controllers\Finance\IdentityController;
 use App\Http\Controllers\Finance\ImportController;
 use App\Http\Controllers\Finance\InvestmentController;
@@ -162,4 +163,6 @@ Route::prefix('v1')->middleware(['authenticated', 'throttle:authenticated'])->gr
     Route::get('/monthly-plan-items/{id}/candidates', [PlanController::class, 'candidates'])->whereUuid('id')->name('plan-items.candidates');
     Route::put('/monthly-plan-items/{id}/fulfilment', [PlanController::class, 'link'])->whereUuid('id')->name('plan-items.link');
     Route::delete('/monthly-plan-items/{id}/fulfilment', [PlanController::class, 'unlink'])->whereUuid('id')->name('plan-items.unlink');
+    Route::post('/simulations/compound', [SimulationController::class, 'compound'])->name('simulations.compound');
+    Route::get('/goals/{id}/projection', [SimulationController::class, 'goal'])->whereUuid('id')->name('goals.projection');
 });

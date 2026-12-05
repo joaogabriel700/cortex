@@ -196,7 +196,8 @@
     "cards": "Cartões",
     "investments": "Investimentos",
     "goals": "Objetivos",
-    "imports": "Importar"
+    "imports": "Importar",
+    "simulator": "Simulador"
   },
   "kinds": {
     "income": "Receita",
@@ -1084,5 +1085,24 @@
     "newTransaction": "Novo lançamento",
     "newTask": "Nova tarefa",
     "newIdea": "Nova ideia"
+  },
+  "simulator": {
+    "subtitle": "Juros compostos em centavos. Livre, ou ligado a uma meta usando o saldo e o ritmo dos últimos 3 meses.",
+    "free": "Simulação livre",
+    "goal": "Meta",
+    "initial": "Valor inicial",
+    "monthly": "Aporte por mês",
+    "monthlyHint": "Em branco: usa o ritmo real dos últimos 3 meses.",
+    "rate": "Taxa ao ano (%)",
+    "months": "Prazo (meses, até 600)",
+    "run": "Simular",
+    "final": "Valor no fim",
+    "interest": "Juros ganhos",
+    "contributed": "Total aportado: {amount}",
+    "pace": "Guardado {saved} de {target}, com {monthly} por mês.",
+    "realPace": "Ritmo real: {amount}/mês.",
+    "reachIn": "Chega na meta em {time}.",
+    "notReached": "Nesse ritmo a meta não é alcançada em 50 anos.",
+    "duration": "{years} a e {months} m"
   }
 }

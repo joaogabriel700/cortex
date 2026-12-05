@@ -196,7 +196,8 @@
     "cards": "Cards",
     "investments": "Investments",
     "goals": "Goals",
-    "imports": "Import"
+    "imports": "Import",
+    "simulator": "Simulator"
   },
   "kinds": {
     "income": "Income",
@@ -1084,5 +1085,24 @@
     "newTransaction": "New transaction",
     "newTask": "New task",
     "newIdea": "New idea"
+  },
+  "simulator": {
+    "subtitle": "Compound interest in cents. Free, or for a goal using its balance and the pace of the last 3 months.",
+    "free": "Free simulation",
+    "goal": "Goal",
+    "initial": "Initial amount",
+    "monthly": "Monthly contribution",
+    "monthlyHint": "Empty: uses the real pace of the last 3 months.",
+    "rate": "Yearly rate (%)",
+    "months": "Term (months, up to 600)",
+    "run": "Simulate",
+    "final": "Final amount",
+    "interest": "Interest earned",
+    "contributed": "Total contributed: {amount}",
+    "pace": "Saved {saved} of {target}, with {monthly} a month.",
+    "realPace": "Real pace: {amount}/month.",
+    "reachIn": "Reaches the goal in {time}.",
+    "notReached": "At this pace the goal is not reached in 50 years.",
+    "duration": "{years} y {months} m"
   }
 }
