@@ -116,7 +116,7 @@ const billName = (bill: Bill) =>
         <div class="two">
           <div v-for="kind in (['expense', 'income'] as const)" :key="kind">
             <span class="t-eyebrow">{{ t(`kindsPlural.${kind}`) }}</span>
-            <div class="num total-value">{{ money(summary[`${kind}_actual_cents`]) }}</div>
+            <div class="num total-value"><UiCountUp :cents="summary[`${kind}_actual_cents`]" :currency="data?.currency" /></div>
             <small class="muted">{{ t('planning.ofPlanned', { amount: money(summary[`${kind}_planned_cents`]) }) }}</small>
           </div>
         </div>
